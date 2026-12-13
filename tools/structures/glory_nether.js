@@ -55,8 +55,11 @@ module.exports = function nether({ Struct, rng, loot, special }) {
       if (e) s.set(x, 2, z, (x + z) % 2 ? 'blast_furnace[facing=east,lit=true]' : 'polished_blackstone_brick_wall');
     }
     for (let z = Z0 + 9; z <= Z1 - 9; z += 2) s.set(X0 + 4, 5, z, 'hopper[enabled=true,facing=down]');
-    // the lava channels from the crucible to the moulds (a trench of lava, iron-barred over at the walkways)
-    for (let x = X0 + 9; x <= X0 + 22; x++) for (const z of [zm - 1, zm]) { s.set(x, 0, z, 'lava'); s.set(x, -1, z, 'blackstone'); s.set(x, 1, z, x % 4 === 0 ? 'iron_bars' : 'air'); }
+    // the lava channels from the crucible to the moulds (a trench of lava, iron-barred over at the walkways). The trench
+    // is cut into the floor layer, so its bottom is the ground under the template: the blackstone foundation
+    // (SpireStructures.TemplatePiece.foundation) fills any gap or lava under it down to solid ground. The blackstone set
+    // here at y -1 was outside the template and never placed (the warning from issue #54).
+    for (let x = X0 + 9; x <= X0 + 22; x++) for (const z of [zm - 1, zm]) { s.set(x, 0, z, 'lava'); s.set(x, 1, z, x % 4 === 0 ? 'iron_bars' : 'air'); }
     for (let x = X0 + 9; x <= X0 + 22; x++) { s.set(x, 0, zm - 2, 'polished_blackstone_bricks'); s.set(x, 0, zm + 1, 'polished_blackstone_bricks'); }
     for (let x = X0 + 14; x <= X0 + 22; x += 4) for (const z of [zm - 3, zm + 2]) { s.set(x, 1, z, 'anvil[facing=north]'); s.set(x, 1, z + (z < zm ? -1 : 1), 'smithing_table'); }
     // the conveyor lines (arrow tiles), presses and inspection gates, to the assembly bay
