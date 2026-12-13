@@ -731,7 +731,7 @@ public final class ScriptedDefs {
         ALL.get("queen").clearOnDeath.addAll(List.of(BOUND, WEAK, VULNERABLE, FRAIL));
         ALL.get("queen").pitch = 0.8F;
         ALL.get("queen").sleep = 1;          // v2: she waits on the top floor of her keep; the fight starts when you walk in
-        ALL.get("queen").wakeRoom = 14;
+        ALL.get("queen").wakeRoom = 28;      // issue #55: her throne room is 29 x 29 and she sits at its north end - all of it
         ALL.get("queen").drop(Items.AMETHYST_SHARD, 4, 8).drop(Items.GOLD_INGOT, 3, 6).drop(Items.EMERALD, 2, 5);
         def("torch_head_amalgam", "Torch Head Amalgam", "火炬头融合体").hp(150).speed(0.26F).armor(6).size(1.6F, 2.2F, 1).boss(BossEvent.BossBarColor.GREEN)
                 .moves(dash(10).wind(22).sound(SoundEvents.RAVAGER_ATTACK), melee(7).reach(3).anim(Anim.LUNGE).sound(SoundEvents.RAVAGER_ATTACK),
@@ -766,7 +766,7 @@ public final class ScriptedDefs {
         ALL.get("aeonglass").stationary = true;
         ALL.get("aeonglass").hover = true;
         ALL.get("aeonglass").sleep = 1;
-        ALL.get("aeonglass").wakeRoom = 12;
+        ALL.get("aeonglass").wakeRoom = 8;   // issue #55: the chamber is 11 x 11 round it - 8 reaches its corners, no further
         ALL.get("aeonglass").drop(Items.GLASS, 4, 8).drop(Items.PRISMARINE_CRYSTALS, 4, 10).drop(Items.GOLD_INGOT, 4, 8).drop(Items.ENDER_PEARL, 2, 4);
     }
 
@@ -810,7 +810,7 @@ public final class ScriptedDefs {
         ALL.get("test_subject").reviveTicks = 60;
         ALL.get("test_subject").pitch = 0.8F;
         ALL.get("test_subject").sleep = 1;   // v2: chained in its holding cell; it wakes when someone steps in
-        ALL.get("test_subject").wakeRoom = 9;
+        ALL.get("test_subject").wakeRoom = 9;   // issue #55: kept - its doors are ~10 away, open to the corridors; more would wake it from outside
         ALL.get("test_subject").wakeAbove = 6;
         ALL.get("test_subject").drop(Items.LEATHER, 3, 6).drop(Items.TURTLE_SCUTE, 1, 3).drop(Items.GOLD_INGOT, 3, 6);
     }

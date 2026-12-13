@@ -433,7 +433,8 @@ public class ScriptedMonster extends SpireMonster {
         var box = getBoundingBox().inflate(def.wakeRoom * (asleep ? 1 : 2), def.wakeAbove, def.wakeRoom * (asleep ? 1 : 2));
         var near = level.getEntitiesOfClass(Player.class, box, p -> p.isAlive() && !p.isSpectator() && !p.isCreative() && p.getY() > getY() - 3);
         if (asleep) {
-            for (Player p : near) if (Math.hypot(p.getX() - getX(), p.getZ() - getZ()) <= def.wakeRoom && hasLineOfSight(p)) { setTarget(p); wake(level); return; }
+            for (Player p : near)
+                if (Math.hypot(p.getX() - getX(), p.getZ() - getZ()) <= def.wakeRoom && !inGateway(level, p) && hasLineOfSight(p)) { setTarget(p); wake(level); return; }
             return;
         }
         if (!near.isEmpty()) { alone = 0; return; }
@@ -446,6 +447,17 @@ public class ScriptedMonster extends SpireMonster {
         setState(ASLEEP, true);
         sleepHits = 0;
         com.mockingjam.spirecraft.block.GloryGateBlock.setAll(level, blockPosition(), 40, false);
+    }
+
+    /** Issue #55: a player still in a doorway of the room - touching one of its glory gates, or on the ladder up to it -
+     *  has not walked in yet; waking then would drop the gate on them, or shut them out below it. */
+    private static boolean inGateway(ServerLevel level, Player p) {
+        if (p.onClimbable()) return true;
+        var box = p.getBoundingBox().inflate(0.3);
+        for (var b : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.util.Mth.floor(box.minX), net.minecraft.util.Mth.floor(box.minY), net.minecraft.util.Mth.floor(box.minZ),
+                net.minecraft.util.Mth.floor(box.maxX), net.minecraft.util.Mth.floor(box.maxY), net.minecraft.util.Mth.floor(box.maxZ)))
+            if (level.getBlockState(b).getBlock() instanceof com.mockingjam.spirecraft.block.GloryGateBlock) return true;
+        return false;
     }
 
     @Override
