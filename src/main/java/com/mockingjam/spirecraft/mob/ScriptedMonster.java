@@ -204,6 +204,13 @@ public class ScriptedMonster extends SpireMonster {
         return new Move(id, m.windup, m.duration(), m.cooldown, m.range(), m.hitTicks(), (level, self, target) -> perform(level, m, target));
     }
 
+    /** Issue #55: a room boss rooted in place (the Aeonglass) does not wait to see its target - it cannot walk round the
+     *  pillar the player hides behind, so it would wait for ever. Its moves go off anyway and the cover takes the bolts. */
+    @Override
+    protected boolean canStart(Move move, LivingEntity target) {
+        return (def.stationary && def.wakeRoom > 0) || super.canStart(move, target);
+    }
+
     int lastMove() {
         return last;
     }
@@ -437,7 +444,14 @@ public class ScriptedMonster extends SpireMonster {
                 if (Math.hypot(p.getX() - getX(), p.getZ() - getZ()) <= def.wakeRoom && !inGateway(level, p) && hasLineOfSight(p)) { setTarget(p); wake(level); return; }
             return;
         }
-        if (!near.isEmpty()) { alone = 0; return; }
+        if (!near.isEmpty()) {
+            alone = 0;
+            // issue #55: the vanilla target goal lets go of a target it has not seen for 3 s and only takes one it sees -
+            // a rooted boss cannot go looking: a player out of sight in its room (behind the Aeonglass's light pillars) would never be taken back
+            if (def.stationary && (getTarget() == null || !getTarget().isAlive()))
+                for (Player p : near) if (Math.hypot(p.getX() - getX(), p.getZ() - getZ()) <= def.wakeRoom && !inGateway(level, p)) { setTarget(p); break; }
+            return;
+        }
         if ((alone += 10) < 600) return;
         // nobody left in the room for 30 s: it settles down again, healed, and lets the way open
         alone = 0;

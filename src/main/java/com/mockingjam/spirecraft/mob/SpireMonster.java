@@ -99,12 +99,17 @@ public abstract class SpireMonster extends Monster {
         if (rest > 0) { rest--; return; }
         if (target == null || !target.isAlive()) return;
         if (planned == null) planned = nextMove();
-        if (distanceTo(target) <= planned.range() && (planned.range() > 30 || hasLineOfSight(target))) {
+        if (distanceTo(target) <= planned.range() && (planned.range() > 30 || canStart(planned, target))) {
             current = planned;
             moveTicks = 0;
             getNavigation().stop();
             entityData.set(MOVE, current.id());
         }
+    }
+
+    /** Whether a move in range may start: it must see the target. */
+    protected boolean canStart(Move move, LivingEntity target) {
+        return hasLineOfSight(target);
     }
 
     /** Ticks since the current move started (its wind-up counts from 0), or -1 with no move under way. */

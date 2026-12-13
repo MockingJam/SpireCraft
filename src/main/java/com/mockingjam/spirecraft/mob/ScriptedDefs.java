@@ -758,7 +758,7 @@ public final class ScriptedDefs {
         // ---- the Aeonglass (boss, the top of the Aeon Spire in the End): floats in place and turns; Ebb - Gaze - Escalate;
         // Wither presence: every sixth attack or item use near it pushes a grain of Wither Sand (GloryEffectEvents)
         def("aeonglass", "Aeonglass", "永世沙漏").hp(380).speed(0).armor(10).size(1.8F, 3.0F, 1).boss(BossEvent.BossBarColor.BLUE)
-                .moves(aoe(9, 7).absorb(12).wind(26).anim(Anim.SLAM).particle(ParticleTypes.FALLING_DRIPSTONE_LAVA).sound(SoundEvents.SAND_FALL),
+                .moves(aoe(9, 8).absorb(12).wind(26).anim(Anim.SLAM).particle(ParticleTypes.FALLING_DRIPSTONE_LAVA).sound(SoundEvents.SAND_FALL),
                         shot(4.4F, Items.PRISMARINE_CRYSTALS, SpireBolt.Kind.SPORE).hits(2, 10).wind(24).aimLine().anim(Anim.CAST).sound(SoundEvents.BEACON_ACTIVATE),
                         buff().str(1).witherSand(1).anim(Anim.CALL).sound(SoundEvents.BELL_RESONATE))
                 .pattern(seq(), m(1), m(2), m(3));
