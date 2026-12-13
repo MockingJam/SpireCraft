@@ -41,7 +41,7 @@ public final class ModPotions {
     public static final RegistryObject<Potion> VULNERABLE = potion("vulnerable", () -> eff(ModEffects.VULNERABLE, 90 * 20, 0));
     public static final RegistryObject<Potion> LONG_VULNERABLE = potion("long_vulnerable", "vulnerable", () -> eff(ModEffects.VULNERABLE, 4 * MIN, 0));
 
-    /** 4 stacks decay 4+3+2+1 = 10 damage over ~20 s; strong: 6 stacks = 21. Duration covers the whole decay. */
+    /** 4 stacks decay 4+3+2+1 = 10 damage over ~12 s (one pulse per 3 s turn); strong: 6 stacks = 21. Duration covers the whole decay. */
     public static final RegistryObject<Potion> POISON = potion("poison", () -> eff(ModEffects.POISON, 30 * 20, 3));
     public static final RegistryObject<Potion> STRONG_POISON = potion("strong_poison", "poison", () -> eff(ModEffects.POISON, 40 * 20, 5));
     public static final RegistryObject<Potion> DOOM = potion("doom", () -> eff(ModEffects.DOOM, 30 * 20, 9));

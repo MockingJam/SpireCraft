@@ -7,7 +7,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -40,12 +39,12 @@ public class BrimstoneItem extends Item {
 
     /** The relic effect itself; also used by the self-test. Returns how many enemies were empowered. */
     public static int ignite(ServerLevel level, LivingEntity user) {
-        var strength = ModEffects.holder(ModEffects.STRENGTH);
-        user.addEffect(new MobEffectInstance(strength, DURATION, 1));
+        // Issue #26 item 8: every mod source stacks through addStacks, so Brimstone adds to Strength already there.
+        ModEffects.addStacks(user, ModEffects.STRENGTH, 2, DURATION, 99);
         var enemies = level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(RADIUS),
                 e -> e instanceof Enemy && e.isAlive() && e != user);
         for (LivingEntity enemy : enemies) {
-            enemy.addEffect(new MobEffectInstance(strength, DURATION, 0), user);
+            ModEffects.addStacks(enemy, ModEffects.STRENGTH, 1, DURATION, 99);
         }
         level.sendParticles(ParticleTypes.LARGE_SMOKE, user.getX(), user.getY() + 1.0, user.getZ(), 20, 0.4, 0.4, 0.4, 0.02);
         level.sendParticles(ParticleTypes.FLAME, user.getX(), user.getY() + 1.0, user.getZ(), 12, 0.3, 0.3, 0.3, 0.02);

@@ -5,11 +5,11 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Disintegration (Knowledge Demon's curse; STS2 "at the end of your turn, take X damage"): every {@link #INTERVAL}
- * ticks, 1 / 1.5 / 2 magic damage for the first / second / third curse (amplifier 0-2).
+ * Disintegration (Knowledge Demon's curse; STS2 "at the end of your turn, take X damage"): once per turn
+ * ({@link Turns#TICKS}, 3 s), 1 / 1.5 / 2 magic damage for the first / second / third curse (amplifier 0-2).
  */
 public class DisintegrationEffect extends SpireEffect {
-    public static final int INTERVAL = 80;
+    public static final int INTERVAL = Turns.TICKS;
 
     public DisintegrationEffect(MobEffectCategory category, int color) {
         super(category, color);

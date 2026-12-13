@@ -46,7 +46,7 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> FROST_ORB = register("frost_orb", () -> new SpireEffect(MobEffectCategory.BENEFICIAL, 0xBFEFFF)
             .addAttributeModifier(Attributes.MAX_ABSORPTION, SpireCraft.id("effect.frost_orb"), 2.0, AttributeModifier.Operation.ADD_VALUE));
 
-    /** Dark orb (Shadow Shield): gathers 2 damage every 3 s; evoked, it releases it all on the nearest hostile mob. */
+    /** Dark orb (Shadow Shield): after 15 s, or pushed out early, it bursts on every hostile mob within 4 blocks (weapon/Orbs). */
     public static final RegistryObject<MobEffect> DARK_ORB = register("dark_orb", () -> new SpireEffect(MobEffectCategory.BENEFICIAL, 0x7A4AC0));
 
     /** Capacity (Potion of Capacity): +1 orb slot per level. */
@@ -80,7 +80,7 @@ public final class ModEffects {
     public static final RegistryObject<MobEffect> STOLEN_SPEED = register("stolen_speed", () -> new SpireEffect(MobEffectCategory.HARMFUL, 0x9A9AA4)
             .addAttributeModifier(Attributes.MOVEMENT_SPEED, SpireCraft.id("effect.stolen_speed"), -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
-    /** Disintegration (Knowledge Demon): magic damage every 4 seconds. */
+    /** Disintegration (Knowledge Demon): magic damage once per turn (3 seconds). */
     public static final RegistryObject<MobEffect> DISINTEGRATION = register("disintegration", () -> new DisintegrationEffect(MobEffectCategory.HARMFUL, 0x8A9A6A));
 
     private ModEffects() {}

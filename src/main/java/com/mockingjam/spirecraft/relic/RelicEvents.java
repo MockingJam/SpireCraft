@@ -2,6 +2,7 @@ package com.mockingjam.spirecraft.relic;
 
 import com.mockingjam.spirecraft.effect.ModEffects;
 import com.mockingjam.spirecraft.effect.SpireEffectEvents;
+import com.mockingjam.spirecraft.effect.Turns;
 import com.mockingjam.spirecraft.registry.ModItems;
 import java.util.List;
 import java.util.Map;
@@ -35,17 +36,17 @@ import net.minecraftforge.registries.RegistryObject;
 public final class RelicEvents {
     public static final int COMBAT_GAP = 200;            // 10 s
     public static final int BUFF_DURATION = 600;         // 30 s
-    public static final int DEBUFF_DURATION = 120;       // 6 s
+    public static final int DEBUFF_DURATION = Turns.ticks(2); // 2 turns = 6 s
     public static final double DEBUFF_RADIUS = 8.0;
     public static final float BURNING_BLOOD_HEAL = 4.0F;
     public static final float BLOOD_VIAL_HEAL = 2.0F;
     public static final int ANCHOR_DURATION = 300;       // vanilla Absorption I = 4 absorption, 15 s
     public static final int RED_SKULL_STRENGTH = 2;
     public static final int PEN_NIB_EVERY = 10;
-    public static final int MERCURY_PERIOD = 60;         // 3 s
+    public static final int MERCURY_PERIOD = Turns.TICKS; // once per turn (3 s)
     public static final double MERCURY_RADIUS = 6.0;
     public static final float MERCURY_DAMAGE = 1.0F;
-    public static final int SHURIKEN_WINDOW = 60;        // 3 attacks within 3 s
+    public static final int SHURIKEN_WINDOW = Turns.TICKS; // 3 attacks within one turn (3 s)
     public static final int SHURIKEN_MAX = 3;
     public static final long LIZARD_TAIL_REGROW = 24000; // one Minecraft day
 
