@@ -1815,7 +1815,9 @@ loot('ironclad_ruin', [
   { rolls: 1, items: [['empty', 85], ['spirecraft:bloodletting_dagger', 5], ['spirecraft:cleaver', 5], ['spirecraft:bludgeon', 5]] },
 ]);
 function ironcladRuin(seed) {
-  const r = rng(seed), n = 29, c = 14, R = 12.6, s = new Struct(n, 12, n);
+  // M blocks of margin round the ruin (29 x 29 without it): palisade logs that fell outwards reach 3 blocks past the ring,
+  // up to 2 past a 29-wide template, which cut their tips off (the warning from issue #54). Fixed positions below are +M.
+  const M = 2, r = rng(seed), n = 29 + 2 * M, c = 14 + M, R = 12.6, s = new Struct(n, 12, n);
   const FLOOR = ['coarse_dirt', 'gravel', 'packed_mud', 'dirt', 'soul_soil', 'coarse_dirt', 'gravel'];
   for (let x = 0; x < n; x++) for (let z = 0; z < n; z++) {
     const d = Math.hypot(x - c, z - c);
@@ -1837,33 +1839,33 @@ function ironcladRuin(seed) {
     for (let i = 0; i < 6; i++) { const x = x0 + r.pick([0, 1, 5, 6]), z = z0 + r.int(0, len - 1), y = r.int(1, 2); if (s.get(x, y, z) === 'air' || !s.get(x, y, z)) s.set(x, y, z, r.pick(['red_wool', 'red_wool', 'black_wool', 'red_carpet'])); }
     for (let z = z0 + 1; z < z0 + len - 1; z++) for (let x = x0 + 1; x <= x0 + 5; x++) if (r.chance(0.25)) s.set(x, 1, z, r.pick(['red_carpet', 'black_carpet']));
   };
-  frame(4, 6, 6); frame(17, 5, 6); frame(18, 16, 6);
+  frame(M + 4, M + 6, 6); frame(M + 17, M + 5, 6); frame(M + 18, M + 16, 6);
   // the forge fallen in: cracked deepslate rubble round a cold hearth
-  for (let x = 4; x <= 10; x++) for (let z = 16; z <= 21; z++) {
-    const d = Math.hypot(x - 7, z - 18.5);
+  for (let x = M + 4; x <= M + 10; x++) for (let z = M + 16; z <= M + 21; z++) {
+    const d = Math.hypot(x - M - 7, z - M - 18.5);
     if (d > 3.3) continue;
     s.set(x, 0, z, r.chance(0.5) ? 'cracked_deepslate_bricks' : 'blackstone');
     if (d > 1.6 && r.chance(0.5)) s.set(x, 1, z, r.pick(['cracked_deepslate_bricks', 'deepslate_bricks', 'cobbled_deepslate', 'deepslate_brick_slab[type=bottom]']));
     if (d > 2.3 && r.chance(0.3)) s.set(x, 2, z, 'cracked_deepslate_bricks');
   }
-  s.set(7, 0, 18, 'magma_block').set(7, 1, 18, 'campfire[lit=false,facing=south]').set(8, 1, 19, 'chipped_anvil[facing=north]');
+  s.set(M + 7, 0, M + 18, 'magma_block').set(M + 7, 1, M + 18, 'campfire[lit=false,facing=south]').set(M + 8, 1, M + 19, 'chipped_anvil[facing=north]');
   // cold braziers and burnt-out fires
-  for (const [x, z] of [[c - 2, n - 3], [c + 2, n - 3], [c, c]]) s.set(x, 1, z, 'campfire[lit=false,facing=south]');
+  for (const [x, z] of [[c - 2, c + 12], [c + 2, c + 12], [c, c]]) s.set(x, 1, z, 'campfire[lit=false,facing=south]');
   // where they fell: rusty armour (items lying flat in invisible frames), bones and skulls, a dropped shield
   const BYTE = v => ({ t: 1, v });
   const lying = (x, z, item, dmg) => s.entity(x, 1, z, { id: 'minecraft:item_frame', Facing: BYTE(1), Invisible: BYTE(1), Fixed: BYTE(1), ItemRotation: BYTE(r.int(0, 7)), Item: { id: 'minecraft:' + item, count: 1, components: { 'minecraft:damage': dmg } } });
-  const fallen = [[11, 12], [16, 22], [9, 24], [21, 11], [13, 8], [23, 21]];
+  const fallen = [[11, 12], [16, 22], [9, 24], [21, 11], [13, 8], [23, 21]].map(([x, z]) => [M + x, M + z]);
   fallen.forEach(([x, z], i) => {
     lying(x, z, ['iron_chestplate', 'chainmail_helmet', 'iron_helmet', 'chainmail_chestplate', 'iron_boots', 'shield'][i], 180 + i * 20);
     if (r.chance(0.6)) s.set(x + 1, 1, z, r.chance(0.5) ? 'skeleton_skull[rotation=' + r.int(0, 15) + ']' : 'bone_block[axis=x]');
   });
-  for (let i = 0; i < 8; i++) { const x = r.int(3, n - 4), z = r.int(3, n - 4); if (Math.hypot(x - c, z - c) < R - 1 && s.get(x, 1, z) === 'air') s.set(x, 1, z, r.pick(['bone_block[axis=x]', 'bone_block[axis=z]', 'iron_bars', 'iron_chain[axis=x]'])); }
+  for (let i = 0; i < 8; i++) { const x = r.int(M + 3, n - M - 4), z = r.int(M + 3, n - M - 4); if (Math.hypot(x - c, z - c) < R - 1 && s.get(x, 1, z) === 'air') s.set(x, 1, z, r.pick(['bone_block[axis=x]', 'bone_block[axis=z]', 'iron_bars', 'iron_chain[axis=x]'])); }
   // the flag torn down, its pole broken
   for (let y = 1; y <= 3; y++) s.set(c + 3, y, c - 1, 'dark_oak_fence');
   for (let x = c + 4; x <= c + 8; x++) s.set(x, 1, c - 1, x < c + 6 ? 'dark_oak_fence' : 'red_carpet');
   // the chest, half buried by the commander's tent
-  s.set(5, 0, 8, 'coarse_dirt');
-  s.chest(5, 1, 9, 'east', 'ironclad_ruin');
+  s.set(M + 5, 0, M + 8, 'coarse_dirt');
+  s.chest(M + 5, 1, M + 9, 'east', 'ironclad_ruin');
   return s.save(`ironclad_ruin/${seed}`);
 }
 const ironcladRuinTemplates = [ironcladRuin(1)];
