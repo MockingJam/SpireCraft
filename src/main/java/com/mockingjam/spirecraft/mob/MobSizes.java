@@ -111,7 +111,7 @@ public final class MobSizes {
         m.put("soul_nexus", new float[] {0.93F, 0.65F, 1.61F});
         m.put("test_subject", new float[] {0.98F, 1.3F, 1.03F});
         m.put("rhino_beetle", new float[] {0.79F, 1.04F, 1F});
-        m.put("frog_trainer", new float[] {0.45F, 0.5F, 1.05F});
+        m.put("frog_trainer", new float[] {0.61F, 0.5F, 1.42F});
         m.put("owl_magistrate", new float[] {0.84F, 0.87F, 1.8F});
         m.put("aeonglass", new float[] {0.97F, 0.98F, 2.51F});
     }
