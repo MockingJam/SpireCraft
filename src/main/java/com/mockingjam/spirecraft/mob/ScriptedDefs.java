@@ -66,6 +66,8 @@ public final class ScriptedDefs {
         public boolean growHits, wound;
         /** Glory G4: grains of Wither Sand pushed into every player in the room (the Aeonglass's Escalate). */
         public int witherSand;
+        /** Issue #55: the line of fire shows while it takes aim (the Aeonglass's Gaze) - ScriptedMonster.drawAimLine. */
+        public boolean aimLine;
         public String summon;
         public Supplier<Holder<MobEffect>> effect, effect2, selfEffect;
 
@@ -132,6 +134,7 @@ public final class ScriptedDefs {
         public MoveDef growHits() { growHits = true; return this; }
         public MoveDef wound() { wound = true; return this; }
         public MoveDef witherSand(int n) { witherSand = n; return this; }
+        public MoveDef aimLine() { aimLine = true; return this; }
     }
 
     static MoveDef melee(float dmg) { MoveDef m = new MoveDef(); m.kind = Kind.MELEE; m.damage = dmg; m.anim = Anim.STRIKE; m.windup = 12; return m; }
@@ -756,7 +759,7 @@ public final class ScriptedDefs {
         // Wither presence: every sixth attack or item use near it pushes a grain of Wither Sand (GloryEffectEvents)
         def("aeonglass", "Aeonglass", "永世沙漏").hp(380).speed(0).armor(10).size(1.8F, 3.0F, 1).boss(BossEvent.BossBarColor.BLUE)
                 .moves(aoe(9, 7).absorb(12).wind(26).anim(Anim.SLAM).particle(ParticleTypes.FALLING_DRIPSTONE_LAVA).sound(SoundEvents.SAND_FALL),
-                        shot(4.4F, Items.PRISMARINE_CRYSTALS, SpireBolt.Kind.SPORE).hits(2, 10).wind(24).anim(Anim.CAST).sound(SoundEvents.BEACON_ACTIVATE),
+                        shot(4.4F, Items.PRISMARINE_CRYSTALS, SpireBolt.Kind.SPORE).hits(2, 10).wind(24).aimLine().anim(Anim.CAST).sound(SoundEvents.BEACON_ACTIVATE),
                         buff().str(1).witherSand(1).anim(Anim.CALL).sound(SoundEvents.BELL_RESONATE))
                 .pattern(seq(), m(1), m(2), m(3));
         ALL.get("aeonglass").artifact = 3;

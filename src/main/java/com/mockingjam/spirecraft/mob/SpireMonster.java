@@ -107,6 +107,11 @@ public abstract class SpireMonster extends Monster {
         }
     }
 
+    /** Ticks since the current move started (its wind-up counts from 0), or -1 with no move under way. */
+    protected int moveTick() {
+        return current == null ? -1 : moveTicks;
+    }
+
     /** Starts a move immediately, interrupting whatever was going on (e.g. a boss being stunned). */
     protected void startMove(Move move) {
         current = move;

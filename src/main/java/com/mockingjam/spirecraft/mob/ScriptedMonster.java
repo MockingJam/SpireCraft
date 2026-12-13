@@ -6,6 +6,7 @@ import com.mockingjam.spirecraft.weapon.projectile.SpireBolt;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -28,10 +29,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -456,6 +459,7 @@ public class ScriptedMonster extends SpireMonster {
         boolean asleep = (state() & ASLEEP) != 0;
         int before = moveId();
         if (!asleep) super.customServerAiStep(level);   // asleep: no intents (its pause would only turn its head to you)
+        if (!asleep) drawAimLine(level);
         if (before != 0 && moveId() == 0) onMoveDone();
         if (bossBar != null) bossBar.setProgress(getHealth() / getMaxHealth());
         // bombs counting down: a ring of warning on the ground, then the blast
@@ -516,6 +520,26 @@ public class ScriptedMonster extends SpireMonster {
             setAbsorptionAmount(Math.max(getAbsorptionAmount(), plating));
             if (def.platingDecays) plating--;
         }
+    }
+
+    /** Issue #55: a move that takes aim (the Aeonglass's Gaze) shows its line of fire while it winds up and between its
+     *  shots - from where the bolt leaves to the target's chest, cut short by the first block in the way (step behind a
+     *  pillar and the line ends on the pillar). It flares white over the last 6 ticks before each shot. */
+    private void drawAimLine(ServerLevel level) {
+        int mid = moveId(), t = moveTick();
+        LivingEntity target = getTarget();
+        if (mid <= 0 || mid > def.moves.size() || t < 0 || t % 2 != 0 || target == null || !target.isAlive()) return;
+        ScriptedDefs.MoveDef m = def.moves.get(mid - 1);
+        if (!m.aimLine || t >= m.windup + (m.hits - 1) * m.gap) return;
+        int toShot = t < m.windup ? m.windup - t : m.gap - (t - m.windup) % m.gap;
+        Vec3 from = new Vec3(getX(), getEyeY() - 0.1, getZ()), to = target.position().add(0, target.getBbHeight() * 0.5, 0);
+        var hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        boolean blocked = hit.getType() != HitResult.Type.MISS, flare = toShot <= 6;
+        Vec3 end = blocked ? hit.getLocation() : to, dir = end.subtract(from).normalize();
+        double stop = from.distanceTo(end) - (blocked ? 0 : 0.5);   // not into the target's own face
+        var dust = new DustParticleOptions(flare ? 0xF4FFF8 : 0x5CEBD2, flare ? 1.4F : 1.0F);
+        for (double d = 1.0; d < stop; d += flare ? 0.2 : 0.3)
+            level.sendParticles(dust, from.x + dir.x * d, from.y + dir.y * d, from.z + dir.z * d, 1, 0, 0, 0, 0);
     }
 
     private void wake(ServerLevel level) {
