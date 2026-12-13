@@ -491,3 +491,9 @@ Defect: a cooling station on the snowy plains / ice spikes. A low white dome wit
   - 中军帐顶部压平，从 6 层降到 4 层。
   - 所有旗帜和旗杆上的旗子都改成纯红色，没有黑色图案。
   - 帐篷和新增的 5 堆云杉原木依次放在离已有东西最远的空地上，整个营地分布均匀。
+
+## 十六、模板越界修正（2026-12-13）Out-of-bounds template fixes
+
+#54 之后，`tools/structures/lib.js` 生成模板时会报告放到模板外面、被丢掉的方块。按报告修正：
+
+- **巨人遗骸** `necrobinder_giant`：脊椎尾端原先从模板北边外面一格（z −1）开始，那块骨块埋在地下 2 格，一直没有放出来。现在尾端从北边的 z 0 插进地里，地面上看到的样子不变；模板里只有地下的 (17, 8, 0) 一格从骨块变成泥土。

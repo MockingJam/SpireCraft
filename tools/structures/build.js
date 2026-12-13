@@ -1491,7 +1491,9 @@ function necrobinderGiant(seed) {
   // ---- the spine (v3, user: the ribs hang from the spine along their tops; towards the tail it slopes down to the
   // pelvis and into the ground; at the front it bends down into the back of the skull)
   const ribTop = new Map(RIBS.map(([z]) => [z, Math.max(...ribCells.get(z).map(([, y]) => y))]));
-  const SPINE = [[c, G - 2, -1], [c, G, 2], [c, G + 4, 5], [c, ribTop.get(10) - 1, 8], ...RIBS.map(([z]) => [c, ribTop.get(z), z]), [c + 1, ribTop.get(25) - 2, 27], [c + 3, G + 7, 29], [c + 4, G + 5, 31]];
+  // the tail goes into the ground at the template's north edge (z 0); it used to start at z -1, a bone buried two blocks
+  // deep past the edge that the template dropped (the warning from issue #54) - what shows above ground is the same
+  const SPINE = [[c, G - 1, 0], [c, G, 2], [c, G + 4, 5], [c, ribTop.get(10) - 1, 8], ...RIBS.map(([z]) => [c, ribTop.get(z), z]), [c + 1, ribTop.get(25) - 2, 27], [c + 3, G + 7, 29], [c + 4, G + 5, 31]];
   const line3 = ([ax, ay, az], [bx, by, bz]) => { const n = Math.max(Math.abs(bx - ax), Math.abs(by - ay), Math.abs(bz - az)) * 3; let prev = null;
     for (let i = 0; i <= n; i++) { const p = [Math.round(ax + (bx - ax) * i / n), Math.round(ay + (by - ay) * i / n), Math.round(az + (bz - az) * i / n)];
       if (prev && prev[1] !== p[1] && prev[2] !== p[2]) s.set(p[0], prev[1], p[2], BONE('z'));   // no diagonal gaps
