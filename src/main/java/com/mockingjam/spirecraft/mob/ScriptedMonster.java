@@ -126,7 +126,29 @@ public class ScriptedMonster extends SpireMonster {
     }
 
     @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (!STATE.equals(key) || !(level() instanceof ServerLevel)) return;
+        updateControlFlags();
+        if ((state() & ASLEEP) != 0) { getNavigation().stop(); getMoveControl().setWait(); }
+    }
+
+    /** Asleep it does not walk, jump or look round (Glory v2 bosses wait in their rooms). Its AI still runs, so it can
+     *  see a player walk in and wake (LivingEntity#aiStep skips the whole AI of an {@code isImmobile()} mob). */
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        if ((state() & ASLEEP) == 0) return;
+        goalSelector.setControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE, false);
+        goalSelector.setControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.JUMP, false);
+        goalSelector.setControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.LOOK, false);
+    }
+
+    @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
+        // set up here, so the structure setup on the first tick must not run as well: a /summon with no NBT loads it
+        // from an empty tag first (fresh), and a sleeper woken before that tick would fall asleep again
+        fresh = false;
         if (def.artifact > 0) ModEffects.addStacks(this, ModEffects.ARTIFACT, def.artifact, -1, def.artifact);
         if (def.sleep > 0) setState(ASLEEP, true);
         if (def.hatchAfter > 0) hatch = def.hatchAfter;
@@ -190,7 +212,8 @@ public class ScriptedMonster extends SpireMonster {
     /** Does what one move says: its damage (melee, shot, lobbed, all round, a charge), then its side effects. */
     private void perform(ServerLevel level, ScriptedDefs.MoveDef m, LivingEntity target) {
         if (m.once) onceUsed = true;
-        boolean first = hitIndex() == 0, lastHit = hitIndex() == m.hits - 1;
+        int count = m.hitTicks().length;
+        boolean first = hitIndex() == 0, lastHit = hitIndex() == count - 1;
         if (m.sound != null && first) level.playSound(null, blockPosition(), m.sound, SoundSource.HOSTILE, def.boss ? 2.0F : 1.0F, def.pitch);
         if (target != null && m.hits > 1) target.invulnerableTime = 0;
         float dmg = m.damage + (m.dreadBonus ? stolenTotal(1) : 0);
@@ -209,9 +232,9 @@ public class ScriptedMonster extends SpireMonster {
             }
             case SHOT -> {
                 if (m.lightning) landed = lightning(level, target, dmg);
-                else if (dmg > 0 || m.effect != null) shoot(level, target, new ItemStack(m.look.get()), m.bolt, dmg, 1.2F);
+                else if (dmg > 0 || m.hasTargetEffects()) carry(level, m, lastHit, shoot(level, target, new ItemStack(m.look.get()), m.bolt, dmg, 1.2F));
             }
-            case LOB -> lob(level, target, new ItemStack(m.look.get()), m.bolt, dmg, getBbHeight() * 0.8);
+            case LOB -> carry(level, m, lastHit, lob(level, target, new ItemStack(m.look.get()), m.bolt, dmg, getBbHeight() * 0.8));
             case AOE -> {
                 level.sendParticles(m.particle, getX(), getY() + 0.5, getZ(), 40, m.reach / 2, 0.5, m.reach / 2, 0.02);
                 for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(m.reach, 2, m.reach), p -> !p.isSpectator())) {
@@ -221,9 +244,9 @@ public class ScriptedMonster extends SpireMonster {
             }
             case SELF -> { }
         }
-        // what goes on the target: once per move, on the last hit (only if it landed, for melee and charges)
-        boolean reach = m.kind == ScriptedDefs.Kind.MELEE || m.kind == ScriptedDefs.Kind.DASH ? landed : true;
-        if (lastHit && target != null && m.kind != ScriptedDefs.Kind.AOE && m.kind != ScriptedDefs.Kind.SHOT && m.kind != ScriptedDefs.Kind.LOB && reach) applyEffects(level, m, target);
+        // Lightning applies on a direct hit; other shots and lobs apply on impact, and AOE applies to each player above.
+        boolean direct = switch (m.kind) { case MELEE, DASH -> landed; case SHOT -> m.lightning && landed; case SELF -> true; case LOB, AOE -> false; };
+        if (lastHit && target != null && direct) applyEffects(level, m, target);
         if (landed && def.suck > 0) addStrength(def.suck, 20 * 60 * 10);   // Suck: stronger with every wound it opens
         // Paper Cuts (Scroll of Biting): every bite that lands takes a little of your max health
         if (landed && m.wound && target != null) ModEffects.addStacks(target, ModEffects.WOUND, 1, 300, 5);   // Painful Stabs
@@ -280,12 +303,18 @@ public class ScriptedMonster extends SpireMonster {
         if (m.hatch) hatchNow(level);
     }
 
+    /** A shot or lob with effects of its own: they ride on the bolt (the last one of the move) instead of the bolt kind's. */
+    private void carry(ServerLevel level, ScriptedDefs.MoveDef m, boolean lastHit, @Nullable SpireBolt bolt) {
+        if (bolt == null || !m.hasTargetEffects()) return;
+        bolt.carry(lastHit ? t -> applyEffects(level, m, t) : null, true);
+    }
+
     private void applyEffects(ServerLevel level, ScriptedDefs.MoveDef m, LivingEntity t) {
         if (m.effect != null) t.addEffect(new MobEffectInstance(m.effect.get(), m.effectTicks, m.effectAmp), this);
         if (m.effect2 != null) t.addEffect(new MobEffectInstance(m.effect2.get(), m.effectTicks, 0), this);
         if (m.poison > 0) ModEffects.addStacks(t, ModEffects.POISON, m.poison, 1200, 30);
         if (m.doom > 0) ModEffects.addStacks(t, ModEffects.DOOM, m.doom, 20 * 60, 99);
-        if (m.steal > 0 && t instanceof Player p) steal(p, m.steal);
+        if (m.steal > 0 && t instanceof Player p && !isRemoved()) steal(p, m.steal);
         if (m.effect3 != null) t.addEffect(new MobEffectInstance(m.effect3.get(), m.effectTicks, 0), this);
         if (m.pull) {   // the Frog Knight's tongue drags you in
             t.setDeltaMovement(position().subtract(t.position()).normalize().scale(1.1).add(0, 0.35, 0));
@@ -392,12 +421,6 @@ public class ScriptedMonster extends SpireMonster {
     }
 
     // ------------------------------------------------------------------------------------------- powers
-    /** Asleep it does not move (Glory v2 bosses wait in their rooms). */
-    @Override
-    public boolean isImmobile() {
-        return super.isImmobile() || (state() & ASLEEP) != 0;
-    }
-
     /** Glory v2: a boss waiting in its room wakes when a player it can see walks in. */
     public void watchRoom(ServerLevel level) {
         if (def.wakeRoom <= 0) return;
@@ -430,8 +453,9 @@ public class ScriptedMonster extends SpireMonster {
             if (def.sleep > 0) setState(ASLEEP, true);
         }
         watchRoom(level);
+        boolean asleep = (state() & ASLEEP) != 0;
         int before = moveId();
-        super.customServerAiStep(level);
+        if (!asleep) super.customServerAiStep(level);   // asleep: no intents (its pause would only turn its head to you)
         if (before != 0 && moveId() == 0) onMoveDone();
         if (bossBar != null) bossBar.setProgress(getHealth() / getMaxHealth());
         // bombs counting down: a ring of warning on the ground, then the blast
@@ -446,18 +470,18 @@ public class ScriptedMonster extends SpireMonster {
             it.remove();
         }
         // Enrage (the Test Subject's first form): it grows stronger whenever its target raises a shield, drinks or eats
-        if (def.enrageOnUse && phase == 0 && getTarget() != null) {
+        if (def.enrageOnUse && phase == 0 && !asleep && getTarget() != null) {
             boolean using = getTarget().isUsingItem();
             if (using && !targetWasUsing) addStrength(1, 20 * 60 * 10);
             targetWasUsing = using;
         }
         // Nemesis (its last form): every 8 s it turns Intangible for 3 s
-        if (def.nemesisPhase >= 0 && phase >= def.nemesisPhase && tickCount % 160 == 0) {
+        if (def.nemesisPhase >= 0 && phase >= def.nemesisPhase && !asleep && tickCount % 160 == 0) {
             addEffect(new MobEffectInstance(ModEffects.holder(ModEffects.INTANGIBLE), 60, 0));
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1, getZ(), 30, 0.6, 0.6, 0.6, 0.02);
         }
         // an aura the players near it carry while it lives (Hex, Dampen) - not while it sleeps
-        if (def.aura != null && tickCount % 20 == 0 && (state() & ASLEEP) == 0)
+        if (def.aura != null && tickCount % 20 == 0 && !asleep)
             for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(16), p -> !p.isSpectator() && !p.isCreative()))
                 p.addEffect(new MobEffectInstance(def.aura.get(), 40, 0, false, true, true), this);
         // Galvanic (Globe Head): the players near it carry the charge (SpireEffectEvents: a new buff shocks them)
@@ -529,7 +553,8 @@ public class ScriptedMonster extends SpireMonster {
             if (def.slowStacks && ModEffects.stacks(this, ModEffects.VULNERABLE) == 0) addEffect(new MobEffectInstance(ModEffects.holder(ModEffects.VULNERABLE), 100, 0));
         }
         boolean hurt = super.hurtServer(level, source, amount);
-        if (hurt && (state() & ASLEEP) != 0 && ++sleepHits >= def.sleep) wake(level);
+        // not when that blow killed it: die() has already opened the gates, and wake() would drop them again
+        if (hurt && isAlive() && (state() & ASLEEP) != 0 && ++sleepHits >= def.sleep) wake(level);
         if (hurt && (state() & BURROWED) != 0 && getAbsorptionAmount() <= 0) {        // dug out: dazed
             setState(BURROWED, false);
             startMove(move(0));
@@ -617,8 +642,16 @@ public class ScriptedMonster extends SpireMonster {
         }
         if (level() instanceof ServerLevel level) for (var c : def.deathSummon) for (int i = 0; i < c.count(); i++) summon(level, c.pick(getRandom()), getTarget());
         if (def.wakeRoom > 0 && phase >= (def.phases == null ? 0 : def.phases.length - 1) && level() instanceof ServerLevel level)
-            com.mockingjam.spirecraft.block.GloryGateBlock.setAll(level, blockPosition(), 40, false);   // the fight is won: the way out opens
+            releaseRoom(level);
         super.die(source);
+    }
+
+    /** Glory v2: the way out opens only when no other boss of the room is still alive, asleep or not (the Queen outlives
+     *  her Amalgam; they share the throne room). Its own minions do not hold the gates: without their leader they run off. */
+    private void releaseRoom(ServerLevel level) {
+        boolean another = !level.getEntitiesOfClass(ScriptedMonster.class, getBoundingBox().inflate(40),
+                s -> s != this && s.isAlive() && s.def.wakeRoom > 0 && !def.name.equals(s.def.leader)).isEmpty();
+        if (!another) com.mockingjam.spirecraft.block.GloryGateBlock.setAll(level, blockPosition(), 40, false);
     }
 
     // ------------------------------------------------------------------------------------------- boss bar, saving
@@ -644,13 +677,31 @@ public class ScriptedMonster extends SpireMonster {
         super.addAdditionalSaveData(out);
         out.putInt("Opener", opener);
         out.putInt("Loop", loop);
-        out.putInt("State", state());
+        // still fresh: worldgen saves a template's entities into the proto-chunk before they ever tick; without State
+        // they are set up (asleep, Artifact) on their first tick once the chunk loads, instead of waking up as State 0
+        if (!fresh) out.putInt("State", state());
         out.putInt("Ritual", ritual);
         out.putInt("Steam", steam);
         out.putInt("Plating", plating);
         out.putInt("Slippery", slippery);
         out.putInt("Revivals", revivals);
         out.putBoolean("Once", onceUsed);
+        out.putInt("Phase", phase);
+        out.putInt("StockLeft", stockLeft);
+        out.putInt("StockGen", stockGen);
+        out.putInt("GrowCount", growCount);
+        out.putInt("Curl", curl);
+        out.putInt("DownTicks", downTicks);
+        out.putBoolean("ReviveFull", reviveFull);
+        out.putInt("Hatch", hatch);
+        var items = out.list("Stolen", ItemStack.CODEC);
+        for (ItemStack item : stolen) if (!item.isEmpty()) items.add(item);
+        var stats = out.childrenList("StolenStats");
+        stolenStats.forEach((uuid, v) -> {
+            var child = stats.addChild();
+            child.store("Player", net.minecraft.core.UUIDUtil.CODEC, uuid);
+            child.putIntArray("Levels", v);
+        });
     }
 
     @Override
@@ -660,7 +711,23 @@ public class ScriptedMonster extends SpireMonster {
         loop = in.getIntOr("Loop", 0);
         int st = in.getIntOr("State", -1);
         fresh = st < 0;   // placed by a structure: set up on the first tick
-        entityData.set(STATE, Math.max(0, st) & ~DOWN);
+        entityData.set(STATE, Math.max(0, st));
+        phase = in.getIntOr("Phase", st < 0 ? 0 : (st >> PHASE_SHIFT) & 3);
+        stockLeft = in.getIntOr("StockLeft", -1);
+        stockGen = in.getIntOr("StockGen", 0);
+        growCount = in.getIntOr("GrowCount", 0);
+        curl = in.getIntOr("Curl", def.curlUp);
+        downTicks = in.getIntOr("DownTicks", def.reviveTicks);
+        reviveFull = in.getBooleanOr("ReviveFull", false);
+        hatch = in.getIntOr("Hatch", def.hatchAfter);
+        stolen.clear();
+        in.listOrEmpty("Stolen", ItemStack.CODEC).forEach(stolen::add);
+        stolenStats.clear();
+        for (var child : in.childrenListOrEmpty("StolenStats")) {
+            var uuid = child.read("Player", net.minecraft.core.UUIDUtil.CODEC);
+            var levels = child.getIntArray("Levels");
+            if (uuid.isPresent() && levels.isPresent() && levels.get().length == 4) stolenStats.put(uuid.get(), levels.get());
+        }
         ritual = in.getIntOr("Ritual", 0);
         steam = in.getIntOr("Steam", 0);
         plating = in.getIntOr("Plating", def.plating);
