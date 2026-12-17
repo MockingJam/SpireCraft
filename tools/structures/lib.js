@@ -92,7 +92,15 @@ class Struct {
   inside(x, y, z) { return x >= 0 && y >= 0 && z >= 0 && x < this.w && y < this.h && z < this.d; }
   /** Set a block ('stone_bricks', 'oak_stairs[facing=north]', 'air'); `null` clears the cell (keeps the world's block). */
   set(x, y, z, state, nbt) {
-    if (!this.inside(x, y, z)) return this;
+    if (!this.inside(x, y, z)) {
+      // counted, so save() can warn: a block past the template edge is lost without a trace otherwise (issue #54)
+      if (state != null && state !== 'air') {
+        const o = this.outside || (this.outside = { n: 0, min: [x, y, z], max: [x, y, z] });
+        o.n++;
+        [x, y, z].forEach((v, i) => { o.min[i] = Math.min(o.min[i], v); o.max[i] = Math.max(o.max[i], v); });
+      }
+      return this;
+    }
     if (state == null) this.cells.delete(this.key(x, y, z));
     else this.cells.set(this.key(x, y, z), { state, nbt });
     return this;
@@ -205,6 +213,7 @@ class Struct {
   }
 
   save(id) {
+    if (this.outside) console.warn(`warning: ${id}: ${this.outside.n} blocks outside the ${this.w}x${this.h}x${this.d} template were dropped (from ${this.outside.min.join(',')} to ${this.outside.max.join(',')})`);
     const file = path.join(DATA, 'structure', id + '.nbt');
     if (TUNED.has(id) && fs.existsSync(file)) { console.log('kept hand-tuned', id); return 'spirecraft:' + id; }
     fs.mkdirSync(path.dirname(file), { recursive: true });

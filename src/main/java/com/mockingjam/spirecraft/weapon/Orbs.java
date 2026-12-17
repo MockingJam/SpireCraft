@@ -2,6 +2,7 @@ package com.mockingjam.spirecraft.weapon;
 
 import com.mockingjam.spirecraft.SpireCraft;
 import com.mockingjam.spirecraft.effect.ModEffects;
+import com.mockingjam.spirecraft.effect.Turns;
 import com.mockingjam.spirecraft.network.SpireNetwork;
 import com.mockingjam.spirecraft.registry.ModItems;
 import com.mockingjam.spirecraft.weapon.projectile.OrbWisp;
@@ -45,7 +46,7 @@ public final class Orbs {
 
     public static final int BASE_SLOTS = 1, MAX_SLOTS = 6;
     public static final int LIGHTNING_TICKS = 600, FROST_TICKS = 600, DARK_TICKS = 300;
-    public static final int PASSIVE_PERIOD = 60;
+    public static final int PASSIVE_PERIOD = Turns.TICKS; // orb passives fire once per turn
     public static final float LIGHTNING_PASSIVE = 3.0F, LIGHTNING_EVOKE = 8.0F;
     public static final double LIGHTNING_RANGE = 10.0;
     public static final int FROST_ARMOR = 2, FROST_EVOKE_TICKS = 200;

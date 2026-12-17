@@ -114,7 +114,9 @@ module.exports = function castles({ Struct, rng, loot, special }) {
 
   // =========================================================================================== the Queen's castle
   function queensCastle(seed) {
-    const r = rng(seed), W = 99, D = 99, Hh = 64, G = 5, s = new Struct(W, Hh, D);
+    // D = 101: the gate towers (z 91-99) and their cone roofs (to z 100) need two rows past the gatehouse; Hh = 65: the
+    // lightning rod on the keep tower's cone sits at y 64 (issue #54)
+    const r = rng(seed), W = 99, D = 101, Hh = 65, G = 5, s = new Struct(W, Hh, D);
     // the ground: snow and frozen dirt, the courtyard paved; G layers of earth under it hold the dungeon
     for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
       for (let y = 0; y < G; y++) s.set(x, y, z, y < G - 1 ? 'stone' : 'dirt');
@@ -233,9 +235,10 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     const f3 = g + 3 * STOREY;
     for (const x of [38, 42]) { s.set(x, f3 + 1, 52, 'purple_bed[facing=south,part=head,occupied=false]'); s.set(x, f3 + 1, 53, 'purple_bed[facing=south,part=foot,occupied=false]'); }
     for (let x = 36; x <= 46; x++) s.set(x, f3 + 1, 46, x % 4 === 0 ? 'dark_oak_log[axis=y]' : 'air');
-    s.chest(60, f3 + 1, 54, 'north', 'queens_treasury');
     for (let x = 50; x <= 62; x++) for (let z = 40; z <= 54; z++) s.set(x, f3 + 1, z, (x + z) % 2 ? CARPET('purple') : CARPET('black'));
     for (let x = 50; x <= 62; x++) for (let z = 40; z <= 54; z++) if (s.get(x, f3 + 1, z) && s.get(x, f3, z) !== FLOOR) s.set(x, f3 + 1, z, 'air');
+    // the treasury chest goes in after the carpet, which used to overwrite it (issue #54: the castle had no treasury)
+    s.chest(60, f3 + 1, 54, 'north', 'queens_treasury');
     // the throne room: two rows of square columns, purple banners, soul braziers, chandeliers, the dais in the north
     for (const x of [41, 57]) for (let z = 32; z <= 52; z += 5) for (let y = TY + 1; y <= TY + 15; y++) for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) s.set(x + dx, y, z + dz, y === TY + 1 || y === TY + 15 ? 'chiseled_deepslate' : 'polished_deepslate');
     for (let x = 43; x <= 55; x++) for (let z = 30; z <= 54; z++) s.set(x, TY + 1, z, x === 43 || x === 55 ? CARPET('black') : CARPET('purple'));
@@ -329,7 +332,8 @@ module.exports = function castles({ Struct, rng, loot, special }) {
 
   // =========================================================================================== the Knights' castle
   function knightsCastle(seed) {
-    const r = rng(seed), W = 63, D = 63, Hh = 40, s = new Struct(W, Hh, D), g = 0;
+    // D = 65: the gate towers (to z 63), their cone roofs (to z 64) and the gate banners (z 63) fit (issue #54)
+    const r = rng(seed), W = 63, D = 65, Hh = 40, s = new Struct(W, Hh, D), g = 0;
     for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) { s.set(x, 0, z, r.chance(0.75) ? 'grass_block[snowy=false]' : r.pick(['coarse_dirt', 'gravel', 'stone'])); for (let y = 1; y < Hh; y++) s.set(x, y, z, 'air'); }
     // the curtain: a rounded square, 11 high, walkable
     const P = [[8, 6], [54, 6], [58, 12], [58, 52], [52, 58], [10, 58], [4, 52], [4, 12]];

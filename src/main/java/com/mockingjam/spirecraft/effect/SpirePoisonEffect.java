@@ -5,12 +5,12 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Spire poison: every {@link #INTERVAL} ticks deal (stacks) magic damage, then lose one stack.
+ * Spire poison: once per turn ({@link Turns#TICKS}, 3 s) deal (stacks) magic damage, then lose one stack.
  * Unlike vanilla poison it can kill. The pulse follows the entity's own tick counter, so applying
- * poison never deals damage instantly (first pulse 0–5 s later, like the start of the next STS turn).
+ * poison never deals damage instantly (first pulse 0–3 s later, like the start of the next STS turn).
  */
 public class SpirePoisonEffect extends SpireEffect {
-    public static final int INTERVAL = 100; // 5 seconds = one STS "turn"
+    public static final int INTERVAL = Turns.TICKS;
 
     public SpirePoisonEffect(MobEffectCategory category, int color) {
         super(category, color);
