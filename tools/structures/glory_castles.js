@@ -682,12 +682,17 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     const HX0 = 19, HX1 = 47, HZ0 = 9, HZ1 = 25, HH = 10;
     stoneHall(s, HX0, HZ0, HX1, HZ1, 0, 1, HH, {
       roof: 'gable', axis: 'x', wallMat: M_WALL, groundFloor: ANDESITE, stepped: true, overhang: 1,
-      glass: 'light_gray_stained_glass_pane',
+      windows: false,
     });
-    for (let x = HX0 + 3; x <= HX1 - 3; x += 4) {
+    // Tall recessed Gothic lancets ONLY between niches/banners so all wall banners & weapon frames mount on solid stone!
+    for (const x of [21, 29, 37, 45]) {
+      for (let y = 3; y <= 7; y++) {
+        s.set(x, y, HZ0, y === 7 ? 'deepslate_brick_slab[type=top]' : 'gray_stained_glass_pane');
+      }
+    }
+    for (const x of [22, 28, 38, 44]) {
       for (let y = 3; y <= 7; y++) {
         s.set(x, y, HZ1, y === 7 ? 'deepslate_brick_slab[type=top]' : 'gray_stained_glass_pane');
-        if (x !== 25 && x !== 33 && x !== 41) s.set(x, y, HZ0, y === 7 ? 'deepslate_brick_slab[type=top]' : 'gray_stained_glass_pane');
       }
     }
     // Flanking Gothic colonnades (z = 13 and z = 21) + overhead stone arch ribs
@@ -748,7 +753,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     const CX0 = 50, CX1 = 58, CZ0 = 14, CZ1 = 28, CH = 8;
     stoneHall(s, CX0, CZ0, CX1, CZ1, 0, 1, CH, {
       roof: 'gable', axis: 'z', wallMat: M_WALL, groundFloor: ANDESITE, stepped: true, overhang: 1,
-      glass: 'blue_stained_glass_pane',
+      windows: false,
     });
     for (let z = CZ0 + 2; z <= CZ1 - 2; z += 3) {
       for (let y = 2; y <= 5; y++) {
@@ -757,12 +762,18 @@ module.exports = function castles({ Struct, rng, loot, special }) {
         if (z < 16 || z > 20) s.set(CX0, y, z, y === 5 ? 'deepslate_brick_slab[type=top]' : gCol);
       }
     }
+    // High stained-glass sanctuary lancet above the north altar banner (keeps y=1..5 solid stone behind altar banners!)
+    s.set(54, 6, CZ0, 'red_stained_glass_pane'); s.set(54, 7, CZ0, 'deepslate_brick_slab[type=top]');
     for (let z = CZ0 + 3; z <= CZ1 - 3; z += 3) {
       for (let x = CX0 + 1; x < CX1; x++) s.set(x, CH, z, TRIM);
       s.set(CX0 + 1, CH - 1, z, st('deepslate_brick_stairs', 'east', 'top'));
       s.set(CX1 - 1, CH - 1, z, st('deepslate_brick_stairs', 'west', 'top'));
     }
-    s.set(54, CH + 7, CZ0, 'bell[attachment=single_wall,facing=north,powered=false]');
+    // Gothic stone bell-cote atop the north Chapel gable holding a ceiling-hung bell under a solid capstone
+    for (let y = CH + 4; y <= CH + 8; y++) { s.set(53, y, CZ0, TRIM); s.set(55, y, CZ0, TRIM); }
+    for (let x = 53; x <= 55; x++) s.set(x, CH + 8, CZ0, TRIM);
+    s.set(54, CH + 9, CZ0, 'deepslate_brick_slab[type=bottom]');
+    s.set(54, CH + 7, CZ0, 'bell[attachment=ceiling,facing=north,powered=false]');
     // Altar, candles, lectern, rows of dark oak pews
     for (let x = CX0 + 1; x < CX1; x++) for (let z = CZ0 + 1; z <= CZ0 + 3; z++) {
       s.set(x, 1, z, z === CZ0 + 3 ? st('stone_brick_stairs', 'north') : TRIM);
@@ -1253,7 +1264,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     s.set(38, F1 + 2, 49, 'candle[candles=3,lit=true,waterlogged=false]');
     for (const x of [36, 38, 40]) armorStand(s, x, F1 + 1, 54, 180, 'iron');
     s.chest(42, F1 + 1, 54, 'west', 'glory_castle');
-    frameItem(s, 35, F1 + 3, 48, 'east', 'filled_map'); frameItem(s, 35, F1 + 3, 50, 'east', 'shield');
+    frameItem(s, 35, F1 + 3, 47, 'east', 'filled_map'); frameItem(s, 35, F1 + 3, 49, 'east', 'shield');
     hangLantern(s, 39, F1 + S1 - 1, 48);
     // NW Steward's Study & Cloister Vestibule (x: 35..42, z: 27..41)
     deskSet(s, 37, F1 + 1, 29, 'south');
@@ -1317,7 +1328,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     s.set(55, F3 + 1, 46, 'cartography_table');
     s.set(55, F3 + 2, 46, 'candle[candles=4,lit=true,waterlogged=false]');
     for (let x = 52; x <= 59; x++) { s.set(x, F3 + 1, 53, 'barrel[facing=north,open=false]'); s.set(x, F3 + 2, 53, x % 2 ? 'bookshelf' : 'barrel[facing=north,open=false]'); }
-    frameItem(s, 61, F3 + 3, 46, 'west', 'filled_map');
+    frameItem(s, 61, F3 + 3, 45, 'west', 'filled_map');
     chandelier(s, 55, F3 + S1 - 1, 46, 1, false);
 
     // ---- Keep Floor 4 (F4=23, 27x27): Queen's Bedchamber + Royal Treasury Vault + Stair Anteroom
@@ -1387,7 +1398,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     // Battlement props around Turret Operator on the Garrison roof terrace
     for (const [bx, bz] of [[70, 33], [70, 37], [76, 44]]) s.set(bx, g + 11, bz, 'barrel[facing=up,open=false]');
     brazier(s, 71, g + 11, 43, false); brazier(s, 82, g + 11, 43, false);
-    banner(s, 76, g + 11, 46, 'red', 'south');
+    banner(s, 76, g + 11, 47, 'red', 'south');
     for (let x = 69; x <= 84; x++) for (let y = g + 1; y <= g + 4; y++) s.set(x, y, 36, 'stone_bricks');
     archDoor(s, 75, g, 36, 3, 3, 'x', 1);
     for (const z of [27, 33]) {
@@ -1475,7 +1486,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     archDoor(s, 43, g, 19, 2, 3, 'z', 1);
     archDoor(s, 55, g, 19, 2, 3, 'z', 1);
     deskSet(s, 37, g + 1, 13, 'south');
-    frameItem(s, 36, g + 3, 16, 'east', 'tripwire_hook');
+    frameItem(s, 36, g + 3, 17, 'east', 'tripwire_hook');
     s.set(36, g + 1, 18, 'barrel[facing=up,open=false]');
     hangLantern(s, 39, g + 4, 15);
     for (const cx of [47, 51]) for (let z = 11; z <= 15; z++) for (let y = g + 1; y <= g + 3; y++) s.set(cx, y, z, 'deepslate_bricks');
@@ -1483,14 +1494,21 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     for (const dx of [45, 49, 53]) {
       s.set(dx, g + 1, 15, 'iron_door[facing=south,half=lower,hinge=left,open=false,powered=false]');
       s.set(dx, g + 2, 15, 'iron_door[facing=south,half=upper,hinge=left,open=false,powered=false]');
-      s.set(dx + 1, g + 1, 15, 'stone_button[face=wall,facing=south,powered=false]');
+      // Solid masonry door jamb at dx+1 with wall buttons on BOTH corridor (z=16) and cell (z=14) sides!
+      for (let y = g + 1; y <= g + 3; y++) s.set(dx + 1, y, 15, 'deepslate_bricks');
+      s.set(dx + 1, g + 1, 16, 'stone_button[face=wall,facing=south,powered=false]');
+      s.set(dx + 1, g + 1, 14, 'stone_button[face=wall,facing=north,powered=false]');
       s.set(dx, g + 1, 11, 'hay_block[axis=x]'); s.set(dx + 1, g + 1, 11, 'dark_oak_slab[type=bottom]');
       s.set(dx, g + 4, 13, 'iron_chain[axis=y]'); s.set(dx, g + 3, 13, 'iron_chain[axis=y]');
     }
     for (let x = 56; x <= 62; x++) for (let z = 11; z <= 16; z++) {
       s.set(x, g, z, H(x, 3, z) < 0.35 ? 'slime_block' : H(x, 4, z) < 0.7 ? 'mud' : 'cobbled_deepslate');
     }
-    for (let x = 56; x <= 62; x++) for (let y = g + 1; y <= g + 3; y++) s.set(x, y, 17, x === 59 ? (y <= g + 2 ? `iron_door[facing=south,half=${y === g + 1 ? 'lower' : 'upper'},hinge=left,open=false,powered=false]` : 'deepslate_bricks') : 'iron_bars');
+    for (let x = 56; x <= 62; x++) for (let y = g + 1; y <= g + 3; y++) {
+      s.set(x, y, 17, x === 59 ? (y <= g + 2 ? `iron_door[facing=south,half=${y === g + 1 ? 'lower' : 'upper'},hinge=left,open=false,powered=false]` : 'deepslate_bricks') : x === 60 ? 'deepslate_bricks' : 'iron_bars');
+    }
+    s.set(60, g + 1, 18, 'lever[face=wall,facing=south,powered=false]');
+    s.set(60, g + 1, 16, 'stone_button[face=wall,facing=north,powered=false]');
     mob(s, 59, g + 1, 14, 'slimed_berserker');
     hangLantern(s, 49, g + 4, 18, true);
 
@@ -1501,13 +1519,16 @@ module.exports = function castles({ Struct, rng, loot, special }) {
       for (let y = 1; y <= 3; y++) s.set(x, y, z, edge ? DS(x, y, z) : 'air');
       s.set(x, 4, z, 'deepslate_tiles');
     }
-    // Solid dungeon stair down from prison hall (x: 51..52, z: 20 -> 17)
-    for (let k = 0; k < 4; k++) {
+    // Solid 5-step dungeon stair down from prison hall (x: 51..52, y=5..1, z=20..16) with full >=3-block headroom!
+    for (let k = 0; k < 5; k++) {
+      const y = g - k, z = 20 - k;
       for (const sx of [51, 52]) {
-        s.set(sx, g - k, 20 - k, st('cobbled_deepslate_stairs', 'south'));
-        for (let yy = g - k + 1; yy <= g; yy++) s.set(sx, yy, 20 - k, 'air');
+        s.set(sx, y, z, st('cobbled_deepslate_stairs', 'south'));
+        const clearTop = k === 4 ? 4 : g; // at bottom step z=16, clear y=2..4 (3.5 blocks headroom) while keeping y=5 hallway floor
+        for (let yy = y + 1; yy <= clearTop; yy++) s.set(sx, yy, z, 'air');
       }
     }
+    for (let z = 17; z <= 19; z++) { s.set(50, g + 1, z, 'deepslate_brick_wall'); s.set(53, g + 1, z, 'deepslate_brick_wall'); }
     for (let x = 37; x <= 61; x++) for (let y = 1; y <= 3; y++) {
       if (x === 43 || x === 49 || x === 55) for (let z = 12; z <= 15; z++) s.set(x, y, z, 'deepslate_bricks');
       s.set(x, y, 15, (x === 40 || x === 46 || x === 52 || x === 58) && y <= 2 ? 'air' : 'iron_bars');
