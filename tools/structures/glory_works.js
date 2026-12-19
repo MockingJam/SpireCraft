@@ -232,7 +232,7 @@ module.exports = function works({ Struct, rng, loot, special }) {
     s.set(x, 4, z, 'sticky_piston[facing=down,extended=false]');
     s.set(x, 3, z, 'iron_block');
     s.set(x, 2, z, 'anvil[facing=east]');
-    s.set(x, 4, z - 2, 'lever[face=wall,facing=north,powered=true]');
+    s.set(x, 3, z - 3, 'lever[face=wall,facing=north,powered=true]');
   }
 
   /** Inspection gate straddling a belt at (x, z). */
@@ -624,8 +624,8 @@ module.exports = function works({ Struct, rng, loot, special }) {
       if ((x + z) % 2 === 0) s.set(x, 2, z, blk);
     }
     s.set(9, 2, 23, 'iron_block');
-    hang(s, 9, 8, 28, false);
-    hang(s, 9, 8, 33, false);
+    s.set(9, 9, 28, 'iron_chain[axis=y]'); hang(s, 9, 8, 28, false);
+    s.set(9, 9, 33, 'iron_chain[axis=y]'); hang(s, 9, 8, 33, false);
 
     // ---- Compact Side Rooms Interior Furnishings
     // 1) Locker Room (Ground A: X=18..25, Z=13..19, y=1..4)
@@ -644,7 +644,7 @@ module.exports = function works({ Struct, rng, loot, special }) {
     officeDesk(s, 35, 1, 13, 4, 'south', 'spruce');
     chair(s, 37, 1, 15, 'north', 'spruce');
     s.set(34, 1, 14, 'cartography_table').set(34, 1, 15, 'lectern[facing=east,has_book=false,powered=false]');
-    wallFrame(s, 36, 3, 13, 'south', 'filled_map'); // wall above desk
+    wallFrame(s, 38, 3, 13, 'south', 'filled_map'); // solid north wall above desk (not window bars)
     bookWall(s, 39, 13, 39, 16, 1, 3, 'west');
     s.barrel(39, 1, 19, 'west', 'brass_works_office');
     for (let x = 35; x <= 38; x++) for (let z = 16; z <= 18; z++) if (s.get(x, 1, z) === 'air') s.set(x, 1, z, 'gray_carpet');
@@ -654,7 +654,7 @@ module.exports = function works({ Struct, rng, loot, special }) {
     s.set(42, 1, 13, 'smithing_table').set(43, 1, 13, 'stonecutter[facing=south]').set(44, 1, 13, 'anvil[facing=east]').set(45, 1, 13, 'grindstone[face=floor,facing=south]');
     for (let z = 13; z <= 16; z++) { s.set(46, 1, z, 'barrel[facing=west,open=false]'); s.set(46, 2, z, 'barrel[facing=west,open=false]'); }
     s.chest(46, 1, 18, 'west', 'brass_works');
-    wallFrame(s, 44, 3, 13, 'south', 'iron_pickaxe');
+    wallFrame(s, 41, 3, 13, 'south', 'iron_pickaxe'); // solid north wall beside window
     hang(s, 43, 4, 16, false);
 
     // 4) Foreman's Office (Upper A: X=18..25, Z=13..19, y=6..9)
@@ -1048,10 +1048,11 @@ module.exports = function works({ Struct, rng, loot, special }) {
     s.set(36, 1, 26, TRIM).set(36, 2, 26, TRIM);
     s.set(36, 3, 24, 'iron_bars').set(36, 3, 25, 'iron_bars').set(36, 3, 26, PA);
     s.set(36, 4, 24, PA).set(36, 4, 25, PA).set(36, 4, 26, PA);
-    s.set(34, 2, 23, 'lever[face=wall,facing=west,powered=false]');
-    s.set(34, 2, 26, 'stone_button[face=wall,facing=west,powered=false]');
-    s.set(38, 2, 23, 'lever[face=wall,facing=east,powered=false]');
-    s.set(38, 2, 26, 'stone_button[face=wall,facing=east,powered=false]');
+    // Attached directly to solid polished_deepslate jambs (36,2,23) & (36,2,26) to power both iron doors from either side
+    s.set(35, 2, 23, 'lever[face=wall,facing=west,powered=false]');
+    s.set(35, 2, 26, 'stone_button[face=wall,facing=west,powered=false]');
+    s.set(37, 2, 23, 'lever[face=wall,facing=east,powered=false]');
+    s.set(37, 2, 26, 'stone_button[face=wall,facing=east,powered=false]');
 
     // Imposing Gantry Frame rising above the giant iron gate & roofline
     for (const z of [HZ0 - 1, HZ1 + 1]) {
@@ -1120,11 +1121,11 @@ module.exports = function works({ Struct, rng, loot, special }) {
     for (const z of [24, 26]) { s.set(26, 2, z, 'iron_bars'); s.set(26, 1, z, 'iron_bars'); }
     s.set(26, 4, 23, 'iron_bars').set(26, 4, 27, 'iron_bars');
     for (const sz of [22, 28]) {
-      for (const sx of [23, 29]) for (let y = 1; y <= 6; y++) s.set(sx, y, sz, 'spruce_fence');
-      for (let x = 23; x <= 29; x++) {
+      for (let y = 1; y <= 6; y++) { s.set(23, y, sz, POST); s.set(29, y, sz, 'spruce_fence'); }
+      for (let x = 24; x <= 29; x++) {
         s.set(x, 3, sz, 'spruce_slab[type=top]');
         s.set(x, 6, sz, 'spruce_slab[type=top]');
-        if (x > 23 && x < 29) { s.set(x, 4, sz, 'iron_bars'); s.set(x, 7, sz, 'iron_bars'); }
+        if (x < 29) { s.set(x, 4, sz, 'iron_bars'); s.set(x, 7, sz, 'iron_bars'); }
       }
       for (let y = 1; y <= 6; y++) s.set(23, y, sz + (sz === 22 ? -1 : 1), `ladder[facing=${sz === 22 ? 'north' : 'south'}]`);
     }
@@ -1141,11 +1142,11 @@ module.exports = function works({ Struct, rng, loot, special }) {
 
     // ---- Rear Combat Bay Interior Furnishings (Mecha Knight Hall & Maintenance Scaffolding!)
     for (const sz of [22, 28]) {
-      for (const sx of [49, 54]) for (let y = 1; y <= 7; y++) s.set(sx, y, sz, 'spruce_fence');
-      for (let x = 49; x <= 54; x++) {
+      for (let y = 1; y <= 7; y++) { s.set(49, y, sz, POST); s.set(54, y, sz, 'spruce_fence'); }
+      for (let x = 50; x <= 54; x++) {
         s.set(x, 3, sz, 'spruce_slab[type=top]');
         s.set(x, 6, sz, 'spruce_slab[type=top]');
-        if (x > 49 && x < 54) s.set(x, 7, sz, 'iron_bars');
+        if (x < 54) s.set(x, 7, sz, 'iron_bars');
       }
       for (let y = 1; y <= 6; y++) s.set(49, y, sz + (sz === 22 ? -1 : 1), `ladder[facing=${sz === 22 ? 'north' : 'south'}]`);
     }
@@ -1218,7 +1219,7 @@ module.exports = function works({ Struct, rng, loot, special }) {
     s.chest(23, 1, 11, 'west', 'brass_works_office');
     wallFrame(s, 19, 3, 10, 'south', 'filled_map'); // wall above desk
     for (let x = 17; x <= 21; x++) for (let z = 12; z <= 14; z++) if (s.get(x, 1, z) === 'air') s.set(x, 1, z, 'gray_carpet');
-    hang(s, 19, 4, 12, false);
+    s.set(19, 5, 12, 'iron_chain[axis=y]'); hang(s, 19, 4, 12, false);
 
     // 2) Parts Room Interior (X=25..32, Z=10..15)
     for (let x = 26; x <= 31; x++) {
@@ -1231,7 +1232,7 @@ module.exports = function works({ Struct, rng, loot, special }) {
     s.chest(32, 1, 14, 'west', 'brass_works');
     wallFrame(s, 27, 3, 11, 'south', 'iron_ingot');
     wallFrame(s, 29, 3, 11, 'south', 'spirecraft:automaton_alloy_ingot');
-    hang(s, 29, 4, 12, false);
+    s.set(29, 5, 12, 'iron_chain[axis=y]'); hang(s, 29, 4, 12, false);
 
     // 3) Paint Booth (South: X=21..30, Z=34..42 -> interior X=23..28 x Z=35..40, height 5)
     sideWing(21, 34, 30, 42, 5, 'south');
@@ -1246,10 +1247,10 @@ module.exports = function works({ Struct, rng, loot, special }) {
       if (z !== 37) s.set(28, 2, z, 'barrel[facing=west,open=false]');
     }
     s.barrel(28, 2, 37, 'west', 'brass_works');
-    wallFrame(s, 24, 3, 40, 'north', 'iron_chestplate');
+    wallFrame(s, 25, 3, 40, 'north', 'iron_chestplate');
     wallFrame(s, 26, 3, 40, 'north', 'shield');
     wallFrame(s, 27, 3, 40, 'north', 'copper_ingot');
-    hang(s, 25, 4, 37, false);
+    s.set(25, 5, 37, 'iron_chain[axis=y]'); hang(s, 25, 4, 37, false);
 
     // ---- Approach Road, Yard & Shape-Hugging Perimeter Wall
     for (let x = 0; x < HX0; x++) for (let z = 22; z <= 28; z++) s.set(x, 0, z, H(x, 0, z) < 0.5 ? 'dirt_path' : 'gravel');
@@ -1445,9 +1446,9 @@ module.exports = function works({ Struct, rng, loot, special }) {
       if (post) s.set(x, 2, z, (x === CX_M || z === CY) ? ROD('up') : SLANT);
     }
     // South Lever Switch Console facing Tesla Coil + north maintenance loot barrel
-    s.set(CX_M - 1, 1, CY + 5, 'polished_deepslate_stairs[facing=south,half=top,shape=straight]');
+    s.set(CX_M - 1, 1, CY + 5, TRIM);
     s.set(CX_M, 1, CY + 5, TRIM);
-    s.set(CX_M + 1, 1, CY + 5, 'polished_deepslate_stairs[facing=south,half=top,shape=straight]');
+    s.set(CX_M + 1, 1, CY + 5, TRIM);
     s.set(CX_M - 1, 2, CY + 5, 'lever[face=floor,facing=north,powered=false]');
     s.set(CX_M, 2, CY + 5, 'heavy_weighted_pressure_plate[power=0]');
     s.set(CX_M + 1, 2, CY + 5, 'lever[face=floor,facing=north,powered=true]');
@@ -1525,13 +1526,14 @@ module.exports = function works({ Struct, rng, loot, special }) {
       s.set(x, 2, CY + 5, 'bookshelf');
     }
     s.chest(CX_E - 4, 1, CY + 4, 'east', 'em_laboratory');
+    s.set(CX_E, 10, CY, OCU_BLK).set(CX_E, 9, CY, 'iron_chain[axis=y]').set(CX_E, 8, CY, 'iron_chain[axis=y]');
     hang(s, CX_E, 7, CY, true);
     mob(s, CX_E - 1, 1, CY, 'globe_head');
 
     // ---- Exterior Snow Field Grounding Pylons & Snow Drifts
     for (const [px, pz] of [[CX_M - 5, 32], [CX_M + 5, 32], [4, 25], [60, 25]]) {
       s.set(px, 1, pz, TRIM).set(px, 2, pz, 'polished_deepslate_wall').set(px, 3, pz, ROD('up'));
-      if (pz > 28) s.set(px, 2, pz - 1, SLANT);
+      if (pz > 28) s.set(px, 1, pz - 1, TRIM).set(px, 2, pz - 1, SLANT);
     }
     for (let i = 0; i < 75; i++) {
       const x = r.int(0, W - 1), z = r.int(0, D - 1);
@@ -1542,9 +1544,9 @@ module.exports = function works({ Struct, rng, loot, special }) {
 
   const brassTemplates = [fabrication(1), turretBastion(1), mechaHangar(1)];
   special('brass_works', 'spirecraft:cave_template', ['minecraft:plains', 'minecraft:sunflower_plains', 'minecraft:meadow', 'minecraft:forest', 'minecraft:birch_forest', 'minecraft:taiga'],
-    48, 16, { templates: brassTemplates, mode: 'open_ground', sink: 1, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    48, 16, { templates: brassTemplates, mode: 'open_ground', sink: 1, footprint: 20, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
   const labTemplates = [emLaboratory(1)];
   special('em_laboratory', 'spirecraft:cave_template', ['minecraft:snowy_plains', 'minecraft:ice_spikes', 'minecraft:snowy_taiga'],
-    48, 16, { templates: labTemplates, mode: 'open_ground', sink: 1, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    48, 16, { templates: labTemplates, mode: 'open_ground', sink: 1, footprint: 18, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
   return { brassTemplates, labTemplates };
 };
