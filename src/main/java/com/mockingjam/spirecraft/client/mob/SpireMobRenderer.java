@@ -111,7 +111,7 @@ public class SpireMobRenderer<T extends Mob> extends MobRenderer<T, SpireMobRend
     private static final Spec MYTE = new Spec("myte", SpireMobModel.Kind.MYTE, MobLayers::myte, 1, 0.65F, false, false);
     private static final Spec ENTOMANCER = new Spec("entomancer", SpireMobModel.Kind.ENTOMANCER, MobLayers::entomancer, 1.15F, 0.55F, false, true);
     private static final Spec KAISER_CRAB = new Spec("kaiser_crab", SpireMobModel.Kind.CRAB, MobLayers::kaiserCrab, 1.5F, 3.0F, false, true);
-    private static final Spec KNOWLEDGE_DEMON = new Spec("knowledge_demon", SpireMobModel.Kind.DEMON, MobLayers::knowledgeDemon, 1.4F, 1.2F, false, false);
+    private static final Spec KNOWLEDGE_DEMON = new Spec("knowledge_demon", SpireMobModel.Kind.DEMON, MobLayers::knowledgeDemon, 1.4F, 1.2F, false, true);
     private static final Spec RHINO_BEETLE = new Spec("rhino_beetle", SpireMobModel.Kind.SCRIPTED, MobLayers::rhinoBeetle, 1, 0.8F, false, false);
     private static final Spec[] ALL = {RHINO_BEETLE, LEAF_SLIME, TWIG_SLIME, WURM, FLYCONID, NIBBIT, BEETLE, BYRDONIS, BEAST, OSTY, SLUG, TOADPOLE, RAT, SEAPUNK, EEL, FYSH, MERCHANT,
             BOWLBUG_ROCK, BOWLBUG_EGG, BOWLBUG_SILK, BOWLBUG_NECTAR, EXOSKELETON, CHOMPER, MYTE, ENTOMANCER, KAISER_CRAB, KNOWLEDGE_DEMON};

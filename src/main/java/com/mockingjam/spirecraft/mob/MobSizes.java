@@ -20,14 +20,14 @@ public final class MobSizes {
         m.put("nibbit", new float[] {0.55F, 0.7F, 0.52F});
         m.put("shrinker_beetle", new float[] {0.88F, 0.78F, 0.84F});
         m.put("byrdonis", new float[] {0.84F, 1.36F, 2.44F});
-        m.put("ceremonial_beast", new float[] {0.69F, 1.29F, 2.54F});
+        m.put("ceremonial_beast", new float[] {0.61F, 1.17F, 2.51F});
         m.put("osty", new float[] {0.59F, 0.5F, 0.63F});
         m.put("corpse_slug", new float[] {0.66F, 0.55F, 0.59F});
         m.put("toadpole", new float[] {1.01F, 0.82F, 0.57F});
         m.put("two_tailed_rat", new float[] {1.12F, 1.18F, 1.17F});
         m.put("seapunk", new float[] {0.85F, 0.84F, 1.1F});
         m.put("terror_eel", new float[] {1.12F, 1.58F, 1.48F});
-        m.put("soul_fysh", new float[] {0.83F, 1.08F, 2.03F});
+        m.put("soul_fysh", new float[] {0.76F, 1.15F, 2.02F});
         m.put("bowlbug_rock", new float[] {0.9F, 0.89F, 1.12F});
         m.put("bowlbug_egg", new float[] {0.48F, 0.5F, 0.62F});
         m.put("bowlbug_silk", new float[] {0.91F, 0.9F, 1.13F});
@@ -36,8 +36,8 @@ public final class MobSizes {
         m.put("chomper", new float[] {0.58F, 0.6F, 0.72F});
         m.put("myte", new float[] {1.02F, 1.23F, 1.14F});
         m.put("entomancer", new float[] {0.67F, 1.03F, 1.77F});
-        m.put("kaiser_crab", new float[] {2.77F, 5F, 4.99F});
-        m.put("knowledge_demon", new float[] {0.85F, 1.58F, 2.84F});
+        m.put("kaiser_crab", new float[] {2.92F, 5F, 4.96F});
+        m.put("knowledge_demon", new float[] {0.88F, 1.55F, 2.85F});
         m.put("inklet", new float[] {0.75F, 0.5F, 0.78F});
         m.put("fogmog", new float[] {0.8F, 0.73F, 1.01F});
         m.put("eye_with_teeth", new float[] {1.08F, 0.93F, 1.76F});
@@ -54,8 +54,8 @@ public final class MobSizes {
         m.put("wriggler", new float[] {1.16F, 0.89F, 0.68F});
         m.put("bygone_effigy", new float[] {1.04F, 1.43F, 2.81F});
         m.put("phrog_parasite", new float[] {1.32F, 2.28F, 2.25F});
-        m.put("vantom", new float[] {0.78F, 1.13F, 2.07F});
-        m.put("kin_priest", new float[] {0.64F, 0.91F, 1.68F});
+        m.put("vantom", new float[] {0.77F, 0.99F, 2.07F});
+        m.put("kin_priest", new float[] {0.55F, 1.1F, 1.69F});
         m.put("kin_follower", new float[] {0.89F, 0.88F, 1.26F});
         m.put("sludge_spinner", new float[] {1.13F, 1.04F, 1.4F});
         m.put("calcified_cultist", new float[] {0.7F, 0.5F, 1.38F});
@@ -71,8 +71,8 @@ public final class MobSizes {
         m.put("sewer_clam", new float[] {0.92F, 0.67F, 1.08F});
         m.put("skulking_colony", new float[] {0.78F, 0.98F, 2.01F});
         m.put("phantasmal_gardener", new float[] {0.67F, 0.5F, 1.45F});
-        m.put("waterfall_giant", new float[] {0.8F, 1.63F, 2.3F});
-        m.put("lagavulin_matriarch", new float[] {0.73F, 2.52F, 2.44F});
+        m.put("waterfall_giant", new float[] {0.84F, 1.72F, 2.31F});
+        m.put("lagavulin_matriarch", new float[] {0.79F, 2.26F, 2.45F});
         m.put("ovicopter", new float[] {1.72F, 2.41F, 2.27F});
         m.put("tough_egg", new float[] {0.41F, 0.5F, 0.4F});
         m.put("hatchling", new float[] {0.72F, 0.64F, 0.53F});
@@ -86,7 +86,7 @@ public final class MobSizes {
         m.put("parafright", new float[] {1.34F, 1.13F, 1.57F});
         m.put("decimillipede", new float[] {1.14F, 1.95F, 1.01F});
         m.put("infested_prism", new float[] {0.83F, 1.24F, 1.71F});
-        m.put("insatiable", new float[] {1.12F, 2.01F, 3.91F});
+        m.put("insatiable", new float[] {1.09F, 2.46F, 3.9F});
         m.put("fabricator", new float[] {0.93F, 1.33F, 1.91F});
         m.put("zapbot", new float[] {0.84F, 0.81F, 0.85F});
         m.put("stabbot", new float[] {0.69F, 0.73F, 0.78F});
@@ -97,8 +97,8 @@ public final class MobSizes {
         m.put("mecha_knight", new float[] {0.71F, 1.2F, 2.22F});
         m.put("globe_head", new float[] {0.39F, 0.5F, 1.29F});
         m.put("scroll_of_biting", new float[] {0.54F, 0.5F, 0.65F});
-        m.put("queen", new float[] {0.68F, 0.69F, 2.35F});
-        m.put("torch_head_amalgam", new float[] {0.88F, 1F, 1.72F});
+        m.put("queen", new float[] {0.77F, 1F, 2.35F});
+        m.put("torch_head_amalgam", new float[] {0.73F, 0.98F, 1.73F});
         m.put("flail_knight", new float[] {0.69F, 1.16F, 1.71F});
         m.put("spectral_knight", new float[] {0.59F, 0.88F, 1.51F});
         m.put("magi_knight", new float[] {0.52F, 0.71F, 1.4F});
@@ -109,11 +109,11 @@ public final class MobSizes {
         m.put("the_forgotten", new float[] {0.85F, 0.5F, 0.64F});
         m.put("axebot", new float[] {0.89F, 1.08F, 1.65F});
         m.put("soul_nexus", new float[] {0.77F, 0.89F, 1.62F});
-        m.put("test_subject", new float[] {0.98F, 1.3F, 1.03F});
+        m.put("test_subject", new float[] {0.78F, 1.33F, 1.11F});
         m.put("rhino_beetle", new float[] {0.76F, 1.04F, 0.87F});
         m.put("frog_trainer", new float[] {0.63F, 0.61F, 1.42F});
         m.put("owl_magistrate", new float[] {0.77F, 1.01F, 1.8F});
-        m.put("aeonglass", new float[] {0.97F, 0.98F, 2.51F});
+        m.put("aeonglass", new float[] {0.98F, 1.49F, 2.52F});
     }
 
     /** Draw scale of the model, or the fallback if the mob is not in the table. */
