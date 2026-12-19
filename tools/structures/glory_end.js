@@ -158,36 +158,38 @@ module.exports = function end({ Struct, rng, loot, special }) {
     // Flaring corbel brackets under Floor 4 (expanding from R=9.4 to R=11.6 at y=22..23)
     sealShoulder(22, 8.8, 11.2, (x, z, d) => (d > 10.2 ? `deepslate_brick_stairs[facing=${facingIn(x - C, z - C)},half=top,shape=straight]` : 'obsidian'));
     sealShoulder(23, 9.4, 11.8, () => 'obsidian');
-    // Dramatic flaring corbel brackets under Floor 5 Grand Boss Hall (expanding from R=11.6 to R=15.2 at y=28..30!)
-    sealShoulder(28, 10.8, 13.0, (x, z, d) => (d > 12.0 ? `deepslate_brick_stairs[facing=${facingIn(x - C, z - C)},half=top,shape=straight]` : 'deepslate_bricks'));
-    sealShoulder(29, 11.2, 14.3, (x, z, d) => (d > 13.3 ? `deepslate_brick_stairs[facing=${facingIn(x - C, z - C)},half=top,shape=straight]` : 'obsidian'));
+    // Dramatic flaring corbel brackets under Floor 5 Grand Boss Hall (expanding from R=11.6 to R=14.0 at y=28..30!)
+    sealShoulder(28, 10.8, 12.6, (x, z, d) => (d > 11.6 ? `deepslate_brick_stairs[facing=${facingIn(x - C, z - C)},half=top,shape=straight]` : 'deepslate_bricks'));
+    sealShoulder(29, 11.2, 13.5, (x, z, d) => (d > 12.5 ? `deepslate_brick_stairs[facing=${facingIn(x - C, z - C)},half=top,shape=straight]` : 'obsidian'));
 
     // ---- 3. FLOOR 5 TOP BOSS ROOM: GRAND CIRCULAR BOOKSHELF HALL (TY=30, Drum y=31..46 [height 16], Sealed Dome y=46..58!)
-    const TY = 30, DRUM_TOP = 46, R_BOSS_OUT = 15.2, R_BOSS_WALL = 13.6, R_SHELF = 12.5, R_ARENA = 10.0;
-    for (let x = C - 17; x <= C + 17; x++) for (let z = C - 17; z <= C + 17; z++) {
+    // Playable Boss combat floor strictly kept within R_ARENA = 7.8 (diameter 15-16 <= Aeonglass wakeRoom=8 & Ebb AoE=8!)
+    // so there are ZERO walkable sniper spots outside r=8! 3 tiers of circular bookshelves & cantilevered galleries climb
+    // right around the combat floor up to the dome.
+    const TY = 30, DRUM_TOP = 46, R_BOSS_OUT = 14.0, R_BOSS_WALL = 12.4, R_SHELF_OUT = 10.6, R_SHELF_IN = 7.6, R_ARENA = 7.6;
+    for (let x = C - 16; x <= C + 16; x++) for (let z = C - 16; z <= C + 16; z++) {
       const dx = x - C, dz = z - C, d = Math.hypot(dx, dz);
       if (d > R_BOSS_OUT + 0.5) continue;
       const ang = Math.atan2(dz, dx);
       const pil = Math.abs(Math.sin(ang * 4)) < 0.14;
       const sixteenRib = Math.abs(Math.sin(ang * 8)) < 0.16;
 
-      // Floor at TY = 30: Hourglass & Clock geometric inlay!
+      // Floor at TY = 30: Hourglass & Clock geometric inlay inside r <= 7.8!
       let fl = 'end_stone_bricks';
       if (d > R_BOSS_WALL) fl = pil ? 'obsidian' : 'deepslate_bricks';
       else if (d > R_ARENA) fl = 'deepslate_tiles';
-      else if (d >= 8.6) {
+      else if (d >= 6.8) {
         // Clock bezel with 12 hour markers
         const hourTick = Math.abs(Math.sin(ang * 6)) < 0.18;
         fl = hourTick ? 'end_stone_bricks' : 'obsidian';
       } else {
-        // Hourglass motif along North-South axis (|dz| <= 7.5): tapers at dz=0, flares toward dz=+-7
+        // Hourglass motif along North-South axis (|dz| <= 6): tapers at center, flares toward ends
         const adx = Math.abs(dx), adz = Math.abs(dz);
-        const halfW = 1.2 + adz * 0.68; // waist 1.2 at center -> 6.0 at ends
-        const onFrame = (adz <= 7 && Math.abs(adx - halfW) <= 0.85) || (adz === 7 && adx <= halfW + 0.5);
-        const inGlass = adz < 7 && adx < halfW - 0.6;
+        const halfW = 1.1 + adz * 0.65;
+        const onFrame = (adz <= 6 && Math.abs(adx - halfW) <= 0.85) || (adz === 6 && adx <= halfW + 0.5);
+        const inGlass = adz < 6 && adx < halfW - 0.6;
         if (onFrame) fl = 'obsidian';
         else if (inGlass) {
-          // Restrained pale sand tones inside the hourglass bulbs (more sand in lower bulb dz>0!)
           const sand = (dz > 0 && adz >= 2) || (dz < 0 && adz <= 3);
           fl = sand ? (H(x, 30, z) < 0.35 ? 'yellow_terracotta' : 'smooth_sandstone') : 'end_stone_bricks';
         } else {
@@ -199,32 +201,39 @@ module.exports = function end({ Struct, rng, loot, special }) {
       // Vertical drum y = 31..46
       for (let y = TY + 1; y <= DRUM_TOP; y++) {
         if (d > R_BOSS_WALL) {
-          // 2-block-thick articulated outer Boss Hall wall with gothic arched stained-glass windows
           const outer = d > R_BOSS_OUT - 0.8;
           const win = !pil && Math.abs(Math.sin(ang * 8)) > 0.82 && ((y >= 33 && y <= 35) || (y >= 38 && y <= 40) || (y >= 43 && y <= 45));
           if (win) s.set(x, y, z, outer ? 'air' : 'purple_stained_glass_pane');
           else if (pil) s.set(x, y, z, outer ? (y % 4 === 0 ? 'obsidian' : 'deepslate_bricks') : 'purpur_pillar[axis=y]');
           else if (y === TY + 1 || y === 36 || y === 41 || y === DRUM_TOP) s.set(x, y, z, outer ? 'obsidian' : 'purpur_block');
           else s.set(x, y, z, outer ? ESB(x, y, z) : 'end_stone_bricks');
-        } else if (d > R_SHELF) {
-          // 3 TIERS OF CIRCULAR BOOKSHELVES lining the entire inner circular wall (y=31..45)!
+        } else if (d > R_SHELF_OUT) {
+          // Outer arched library recess backing & tall lancet window shafts behind the 3 circular bookshelf rings
           const tierFloor = y === 36 || y === 41 || y === DRUM_TOP;
-          const winBack = Math.abs(Math.sin(ang * 8)) > 0.84 && !pil;
           if (tierFloor) s.set(x, y, z, 'deepslate_bricks');
-          else if (pil || sixteenRib) s.set(x, y, z, y % 5 === 0 ? 'obsidian' : 'purpur_pillar[axis=y]');
-          else if (winBack && (y === 33 || y === 34 || y === 38 || y === 39 || y === 43 || y === 44)) s.set(x, y, z, 'air');
-          else s.set(x, y, z, H(x, y, z) < 0.45 ? chiseledShelf(facingIn(dx, dz), (x * 13 + y * 7 + z * 3) & 63) : 'bookshelf');
-        } else if (d > R_ARENA) {
-          // Cantilevered circular reading balconies at Tier 2 (y=36) and Tier 3 (y=41)!
-          const onRim = d <= R_ARENA + 0.9;
-          if (y === 36 || (y === 41 && d > R_ARENA + 0.6)) {
-            s.set(x, y, z, onRim ? 'purpur_block' : 'deepslate_bricks');
-          } else if (y === 35 && onRim && sixteenRib) {
-            s.set(x, y, z, `deepslate_brick_stairs[facing=${facingIn(dx, dz)},half=top,shape=straight]`);
-          } else if ((y === 37 && onRim) || (y === 42 && d > R_ARENA + 0.6 && d <= R_ARENA + 1.5)) {
+          else if (pil) s.set(x, y, z, 'obsidian');
+          else s.set(x, y, z, (y % 5 === 0) ? 'purpur_block' : 'deepslate_bricks');
+        } else if (d > R_SHELF_IN) {
+          // 3 TIERS OF CIRCULAR BOOKSHELVES ringing the Boss combat arena tightly from r = 8.0..10.6!
+          // Tier 1 (y=31..35): solid circular bookshelf wall right at r > 7.8 -> zero walkable sniper spots at r > 8!
+          // Tier 2 (y=36..40): circular bookshelf tier at r=9.2..10.6, cantilevered balcony ledge at r=8.0..9.2 (blocked from camping >8 by decorative balustrade or kept <= 8!)
+          // Tier 3 (y=41..45): upper circular bookshelf tier climbing straight into the dome at y=46!
+          const isShelfCore = (y <= 35) || (y >= 37 && y <= 40 && d > 8.6) || (y >= 42 && y <= 45 && d > 9.0);
+          if (y === 36 || y === 41 || y === DRUM_TOP) {
+            s.set(x, y, z, d <= 8.8 ? 'purpur_block' : 'deepslate_bricks');
+          } else if (isShelfCore) {
+            if (pil || sixteenRib) s.set(x, y, z, y % 5 === 0 ? 'obsidian' : 'purpur_pillar[axis=y]');
+            else s.set(x, y, z, H(x, y, z) < 0.48 ? chiseledShelf(facingIn(dx, dz), (x * 13 + y * 7 + z * 3) & 63) : 'bookshelf');
+          } else if ((y === 37 && d <= 8.6) || (y === 42 && d <= 9.0)) {
+            // Decorative cantilevered balcony fence railings ringing Tiers 2 & 3
             s.set(x, y, z, sixteenRib ? 'obsidian' : 'dark_oak_fence');
-          } else if (y === DRUM_TOP) {
-            s.set(x, y, z, 'deepslate_bricks');
+          } else {
+            s.set(x, y, z, 'air');
+          }
+        } else if (d > R_ARENA - 0.8) {
+          // Cantilevered cornice brackets under Tier 2 (y=35) and Tier 3 (y=40) reading balconies
+          if ((y === 35 || y === 40) && sixteenRib) {
+            s.set(x, y, z, `deepslate_brick_stairs[facing=${facingIn(dx, dz)},half=top,shape=straight]`);
           } else {
             s.set(x, y, z, 'air');
           }
@@ -233,17 +242,16 @@ module.exports = function end({ Struct, rng, loot, special }) {
         }
       }
     }
-    // 4 Ladders climbing smoothly up the 3 circular bookshelf balcony tiers (at NE, NW, SE, SW inner balcony faces)
-    for (const [lx, lz, f] of [[C + 9, C - 8, 'west'], [C - 9, C - 8, 'east'], [C + 9, C + 8, 'west'], [C - 9, C + 8, 'east']]) {
-      for (let y = TY + 1; y <= 45; y++) {
-        // Place solid pillar behind ladder + climbable ladder face
-        const bx = lx + (f === 'west' ? 1 : -1);
+    // Decorative library ladders mounted against the circular bookshelf tiers (above y=37 on upper tiers so players stay in the r<=8 combat arena!)
+    for (const [lx, lz, f] of [[C + 8, C - 4, 'west'], [C - 8, C - 4, 'east'], [C + 8, C + 4, 'west'], [C - 8, C + 4, 'east']]) {
+      const bx = lx + (f === 'west' ? 1 : -1);
+      for (let y = 37; y <= 45; y++) {
         s.set(bx, y, lz, 'obsidian');
         s.set(lx, y, lz, `ladder[facing=${f},waterlogged=false]`);
       }
     }
     // Exterior protruding cornice & pinnacles at Boss drum top (y=46..48)
-    for (let x = C - 17; x <= C + 17; x++) for (let z = C - 17; z <= C + 17; z++) {
+    for (let x = C - 16; x <= C + 16; x++) for (let z = C - 16; z <= C + 16; z++) {
       const dx = x - C, dz = z - C, d = Math.hypot(dx, dz);
       if (d > R_BOSS_OUT && d <= R_BOSS_OUT + 1.3) {
         const ang = Math.atan2(dz, dx);
@@ -255,7 +263,7 @@ module.exports = function end({ Struct, rng, loot, special }) {
     }
 
     // ---- 4. 100% SEALED RIBBED CIRCULAR BOSS DOME (y = 46..58) + HOURGLASS SPIRE FINIAL (y = 58..68)
-    const DOME_R = 14.8, DOME_H = 12.0;
+    const DOME_R = 13.8, DOME_H = 12.0;
     const domeTop = (x, z) => {
       const d = Math.hypot(x - C, z - C);
       if (d > DOME_R) return -1;
@@ -306,8 +314,8 @@ module.exports = function end({ Struct, rng, loot, special }) {
     s.set(C, 45, C, 'end_rod[facing=down]');
 
     // ---- 5. BOSS ARENA MECHANICS: 4 OBSIDIAN-CROWNED END-ROD LIGHT PILLARS + AEONGLASS PEDESTAL + SOUTH GLORY GATE VESTIBULE
-    // 4 Light Pillars at (C +- 5, C +- 5): dist = 7.07 <= wakeRoom (8), end_rods from y=32..40 -> 100% WitherSand.inPillar compatible!
-    for (const [px, pz] of [[C - 5, C - 5], [C + 5, C - 5], [C - 5, C + 5], [C + 5, C + 5]]) {
+    // 4 Light Pillars at (C +- 4, C +- 4): dist = 5.66 <= R_ARENA (7.8), end_rods from y=32..40 -> 100% WitherSand.inPillar compatible!
+    for (const [px, pz] of [[C - 4, C - 4], [C + 4, C - 4], [C - 4, C + 4], [C + 4, C + 4]]) {
       // Stepped obsidian plinth at y=31
       s.set(px, TY + 1, pz, 'obsidian');
       s.set(px - 1, TY + 1, pz, 'deepslate_brick_stairs[facing=east,half=bottom,shape=straight]');
@@ -328,32 +336,9 @@ module.exports = function end({ Struct, rng, loot, special }) {
     s.set(C, TY + 1, C, 'chiseled_quartz_block');
     mob(s, C, TY + 2, C, 'aeonglass');
 
-    // South Entry Vestibule on Floor 5 (x=C-5..C+5, z=C+9..C+13, y=31..35) with 3x3 Glory Gate at z = C + 9 (dist = 9 > wakeRoom 8!)
-    for (let x = C - 5; x <= C + 5; x++) for (let z = C + 9; z <= C + 13; z++) {
-      if (Math.hypot(x - C, z - C) > R_BOSS_WALL) continue;
-      s.set(x, TY, z, 'deepslate_bricks');
-      for (let y = TY + 1; y <= TY + 4; y++) {
-        const northWall = z === C + 9;
-        const sideWall = x === C - 5 || x === C + 5;
-        if (northWall) {
-          if (Math.abs(x - C) <= 1 && y <= TY + 3) s.set(x, y, z, GATE);
-          else s.set(x, y, z, y === TY + 4 ? 'obsidian' : 'deepslate_bricks');
-        } else if (sideWall) {
-          s.set(x, y, z, 'deepslate_bricks');
-        } else {
-          s.set(x, y, z, 'air');
-        }
-      }
-      s.set(x, TY + 5, z, 'obsidian');
-    }
-    hangLantern(s, C, TY + 4, C + 11, true);
-
-    // ---- 6. WIDE (WIDTH-2) WALL-HUGGING WINDING SOLID STAIRCASES (Floors 1 -> 2 -> 3 -> 4 -> 5!)
-    // Alternates North and South arcs so all West/East bridges stay 100% unobstructed!
-    // Stair 1->2 (y=2..9): North arc z=C-7..C-6, climbs East x=C-3..C+3
-    // Stair 2->3 (y=9..16): South arc z=C+5..C+6, climbs West x=C+3..C-3
-    // Stair 3->4 (y=16..23): North arc z=C-5..C-4, climbs East x=C-3..C+3
-    // Stair 4->5 (y=23..30): South arc z=C+9..C+10 (inside R=11.6? Wait: hypot(3,9)=9.48 < Rin_4=9.7! Wait let's use z=C+8..C+9? Wait: at z=C+9, x=C+3 -> hypot(3,9)=9.48, x=C+4 -> 9.85. Better: z=C+7..C+8 climbs West x=C+3..C-3 -> landing at x=C-4, z=C+7..C+8, then steps South into Vestibule at z=C+10!)
+    // ---- 6. WIDE (WIDTH-2) WALL-HUGGING WINDING SOLID STAIRCASES (Floors 1 -> 2 -> 3 -> 4!)
+    // Alternates North and South arcs so all West/East bridges stay 100% unobstructed; Floor 4 -> 5 Stair & South
+    // Vestibule + Glory Gate (z = C + 8) are built cleanly in section 9 below.
     const buildTowerStair = (yBase, z0, z1, xStart, dirX, trimMat) => {
       const f = dirX > 0 ? 'east' : 'west';
       for (let k = 0; k < 7; k++) {
@@ -380,35 +365,6 @@ module.exports = function end({ Struct, rng, loot, special }) {
     buildTowerStair(2,  C - 7, C - 6, C - 3,  1, 'obsidian');        // Floor 1 -> 2 (North)
     buildTowerStair(9,  C + 5, C + 6, C + 3, -1, 'deepslate_bricks');// Floor 2 -> 3 (South)
     buildTowerStair(16, C - 5, C - 4, C - 3,  1, 'obsidian');        // Floor 3 -> 4 (North)
-    // Floor 4 -> 5 climbs West along z=C+7..C+8, then opens cleanly South-East into the Floor 5 Vestibule (z=C+10..C+12)!
-    buildTowerStair(23, C + 7, C + 8, C + 3, -1, 'obsidian');
-    // Connect Stair 4->5 head (x=C-4, y=30, z=C+7..C+8) straight South into Floor 5 Vestibule (x=C-4..C-3, z=C+9..C+11)
-    for (let x = C - 4; x <= C - 3; x++) for (let z = C + 7; z <= C + 11; z++) {
-      if (z >= C + 8) s.set(x, TY, z, 'deepslate_bricks');
-      for (let y = TY + 1; y <= TY + 4; y++) s.set(x, y, z, 'air');
-    }
-    // Seal the Floor 5 stairhead walls around x=C-4..C+3, z=C+6..C+9 so player MUST pass through the South Glory Gate (z=C+9) to enter the Boss Arena!
-    for (let x = C - 5; x <= C + 4; x++) {
-      for (let y = TY + 1; y <= TY + 4; y++) s.set(x, y, C + 6, 'deepslate_bricks');
-      s.set(x, TY + 5, C + 6, 'obsidian');
-    }
-    for (let z = C + 6; z <= C + 11; z++) {
-      for (let y = TY + 1; y <= TY + 4; y++) {
-        s.set(C - 5, y, z, 'deepslate_bricks');
-        if (z <= C + 9) s.set(C + 4, y, z, 'deepslate_bricks');
-      }
-      s.set(C - 5, TY + 5, z, 'obsidian');
-    }
-    // Cap roof over the stair opening (x=C-4..C+3, z=C+7..C+8, y=35) and open passage into Vestibule at z=C+9..C+10
-    for (let x = C - 4; x <= C + 4; x++) for (let z = C + 7; z <= C + 9; z++) s.set(x, TY + 5, z, 'obsidian');
-    // Re-ensure Glory Gate (x=C-1..C+1, z=C+9) opens into Boss arena cleanly on the NORTH side of the vestibule:
-    // Wait: z=C+6 wall is NORTH of z=C+9! So let's put the Glory Gate on z=C+6 (dist = 6 -> too close to 8!) OR keep the stairhead at z=C+9..C+10!
-    // WAIT A SECOND! Check that carefully!
-    // Let's check: Stair 4->5 climbs at z=C+7..C+8. Wait: on Floor 4 (R_in = 9.7), z=C+7..C+8 is inside Floor 4, so the stair emerges on Floor 5 at z=C+7..C+8.
-    // Wait: if we move Stair 4->5 to z=C+7..C+8 AND exit NORTH through z=C+6, dist=6 <= 8 (boss wakes immediately when reaching top of stair).
-    // Even BETTER: On Floor 4 (R_in = 9.7), start Stair 4->5 at (C+4, y=24, z=C+7) climbing SOUTH-WEST or along the OUTER edge z=C+8..C+9?
-    // Check radius at (C +- 3, C + 9): hypot(3, 9) = 9.48 < R_in = 9.7! And at (C - 4, C + 9): hypot(4, 9) = 9.84 (still inside wall R=11.6!).
-    // YES!! Put Stair 4->5 at z = C + 8 .. C + 9, x = C + 3 -> C - 3 (or C + 2 -> C - 4)! Let's check exact coordinates cleanly below!
 
     // ---- 7. Floors 1-4 Interior Furnishings & Partitions (Foyer, Library, Observatory, Energy Storage)
     // Cardinal Ground Doors on Floor 1 (y=3..6)
@@ -433,7 +389,9 @@ module.exports = function end({ Struct, rng, loot, special }) {
       s.set(px, 3, pz, 'obsidian');
       for (let y = 4; y <= 7; y++) s.set(px, y, pz, 'purpur_pillar[axis=y]');
       s.set(px, 8, pz, 'obsidian');
-      hangLantern(s, px, 7, pz + (pz < C ? 1 : -1), true);
+      const lz = pz + (pz < C ? 1 : -1);
+      s.set(px, 8, lz, 'iron_chain[axis=y]');
+      hangLantern(s, px, 7, lz, true);
     }
     // Central hourglass foyer emblem plinth
     s.set(C, 3, C, 'obsidian'); s.set(C, 4, C, 'dark_prismarine'); s.set(C, 5, C, 'amethyst_cluster[facing=up,waterlogged=false]');
@@ -715,14 +673,21 @@ module.exports = function end({ Struct, rng, loot, special }) {
       s.set(x, TY, C + 9, 'deepslate_bricks');
       for (let y = TY + 1; y <= TY + 4; y++) s.set(x, y, C + 9, (x === C - 5 || x === C + 4) ? 'deepslate_bricks' : 'air');
       s.set(x, TY + 5, C + 9, 'obsidian');
-      // North vestibule wall + Glory Gate at z = C + 8
+      // North vestibule wall + Glory Gate at z = C + 8 (solid obsidian floor under gate!)
+      s.set(x, TY, C + 8, 'obsidian');
       for (let y = TY + 1; y <= TY + 4; y++) {
         if (Math.abs(x - C) <= 1 && y <= TY + 3) s.set(x, y, C + 8, GATE);
         else if (x >= C - 5 && x <= C + 4) s.set(x, y, C + 8, y === TY + 4 ? 'obsidian' : 'deepslate_bricks');
       }
       s.set(x, TY + 5, C + 8, 'obsidian');
     }
-    // Landing at x = C - 5..C - 4, z = C + 10..C + 11 (head of Stair 4->5, stepping straight North into z = C + 9 vestibule!)
+    hangLantern(s, C, TY + 4, C + 9, true);
+    // Clear passage through South Tier-1 bookshelf ring right behind the Glory Gate (z=C+8 -> z=C+7)
+    for (let x = C - 1; x <= C + 1; x++) {
+      s.set(x, TY, C + 7, 'obsidian');
+      for (let y = TY + 1; y <= TY + 3; y++) s.set(x, y, C + 7, 'air');
+    }
+    // Landing at x = C - 4, z = C + 10..C + 11 (head of Stair 4->5, stepping straight North into z = C + 9 vestibule!)
     for (let x = C - 4; x <= C - 4; x++) for (let z = C + 10; z <= C + 11; z++) {
       s.set(x, TY, z, 'deepslate_bricks');
       for (let y = TY + 1; y <= TY + 4; y++) s.set(x, y, z, 'air');

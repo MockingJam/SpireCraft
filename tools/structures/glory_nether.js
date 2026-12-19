@@ -503,6 +503,7 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     s.chest(25, CY + 1, 10, 'west', 'axebot_foundry');
     frame(s, 22, CY + 2, 10, 3, 'minecraft:iron_axe');
     frame(s, 24, CY + 2, 10, 3, 'minecraft:iron_ingot');
+    s.set(23, 12, 13, 'iron_chain[axis=y]');
     hangLantern(s, 23, 11, 13, true);
 
     // ---- Annex 2: High-Density Mold Room (North-East, 13x9 interior, height 7)
@@ -532,6 +533,8 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     }
     s.set(37, F + 1, 8, 'grindstone[face=floor,facing=south]');
     s.chest(37, F + 1, 7, 'south', 'axebot_foundry');
+    s.set(36, F + 2, 6, 'polished_blackstone_bricks');
+    s.set(38, F + 2, 6, 'polished_blackstone_bricks');
     frame(s, 36, F + 2, 7, 3, 'minecraft:iron_axe');
     frame(s, 38, F + 2, 7, 3, 'minecraft:iron_ingot');
     for (const lx of [34, 40]) { s.set(lx, 9, 10, 'iron_chain[axis=y]'); hangLantern(s, lx, 8, 10, true); }
@@ -688,7 +691,10 @@ module.exports = function nether({ Struct, rng, loot, special }) {
       }
       s.set(tx, 22, tz, 'soul_lantern[hanging=false,waterlogged=false]');
       const ix = tx < CX ? 1 : -1, iz = tz < CZ ? 1 : -1;
-      for (let y = WF + 1; y <= 15; y++) s.set(tx + ix * 2, y, tz, `ladder[facing=${ix > 0 ? 'west' : 'east'},waterlogged=false]`);
+      for (let y = WF + 1; y <= 15; y++) {
+        s.set(tx + ix * 3, y, tz, 'polished_blackstone_bricks');
+        s.set(tx + ix * 2, y, tz, `ladder[facing=${ix > 0 ? 'west' : 'east'},waterlogged=false]`);
+      }
       for (let y = WT + 1; y <= WT + 2; y++) { s.set(tx + ix * 4, y, tz + iz, 'air'); s.set(tx + ix * 3, y, tz + iz, 'air'); }
       for (let y = WF + 1; y <= WF + 2; y++) { s.set(tx + ix * 4, y, tz + iz * 2, 'air'); s.set(tx + ix * 3, y, tz + iz * 2, 'air'); }
     }
@@ -759,7 +765,7 @@ module.exports = function nether({ Struct, rng, loot, special }) {
       for (let z = za; z <= zb; z++) for (let y = WF + 1; y <= WF + 4; y++) s.set(12, y, z, y === WF + 4 ? 'nether_bricks' : 'iron_bars');
       s.set(12, WF + 1, dm, 'iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]');
       s.set(12, WF + 2, dm, 'iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]');
-      s.set(12, WF + 1, dm + 1, 'polished_blackstone_bricks');
+      for (let y = WF + 1; y <= WF + 3; y++) s.set(12, y, dm + 1, 'polished_blackstone_bricks');
       s.set(13, WF + 2, dm + 1, 'lever[face=wall,facing=east,powered=false]');
       for (let z = za; z <= za + 1; z++) s.set(7, WF + 1, z, 'polished_blackstone_slab[type=bottom]');
       s.set(7, WF + 1, zb, 'cauldron');
