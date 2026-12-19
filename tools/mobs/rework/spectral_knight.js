@@ -113,16 +113,16 @@ const bones = [
   },
   ...waistTatters,
 
-  // ---- Flowing multi-layered tattered translucent royal cloak (animated by SpireMobModel cape.xRot!)
+  // ---- Flowing multi-layered tattered translucent royal cloak (attached flush to shoulders at z=4.65 behind cuirass z=4.5!)
   {
-    name: 'cape', parent: 'body', pivot: [0, 35, 5.2], rot: [14, 0, 0],
+    name: 'cape', parent: 'body', pivot: [0, 34.8, 4.65], rot: [12, 0, 0],
     cubes: [
-      B([-6.5, 13.0, 5.2], [13, 22, 1], ghostCloak, { mask: ragged(4, 17) }),
-      B([-8.0, 30.0, 6.4], [16, 5, 1], ghostTrim, { mask: ragged(2, 23) }),
+      B([-6.5, 13.0, 4.65], [13, 22, 1], ghostCloak, { mask: ragged(4, 17) }),
+      B([-8.0, 29.8, 5.8], [16, 5, 1], ghostTrim, { mask: ragged(2, 23) }),
     ],
   },
-  rotBox('cape_wing_l', 'cape', [-7.8, 23.0, 5.8], [4, 18, 1], [4, 20, 10], ghostCloak, { mask: ragged(4, 31) }),
-  rotBox('cape_wing_r', 'cape', [ 7.8, 23.0, 5.8], [4, 18, 1], [4, -20, -10], ghostCloak, { mask: ragged(4, 37) }),
+  rotBox('cape_wing_l', 'cape', [-7.8, 23.0, 5.1], [4, 18, 1], [4, 20, 10], ghostCloak, { mask: ragged(4, 31) }),
+  rotBox('cape_wing_r', 'cape', [ 7.8, 23.0, 5.1], [4, 18, 1], [4, -20, -10], ghostCloak, { mask: ragged(4, 37) }),
 
   // ---- Head: peaked hooded spectral cowl, abyssal void face, ONE glowing wraith eye & swept regal crown crest
   {

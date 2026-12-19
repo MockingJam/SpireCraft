@@ -100,30 +100,30 @@ const bones = [
     ],
   },
 
-  // ---- Broad hooded tattered brown capelet with ornate diamond gold brooch (cleanly forward of rear cape!)
+  // ---- Broad hooded tattered brown capelet with ornate diamond gold brooch (cleanly draping over shoulders & cloak!)
   {
     name: 'capelet', parent: 'body', pivot: [0, 33.5, 0],
     cubes: [
-      // High draped mantle cowl collar around neck & shoulders (y=32..35.5)
+      // High draped mantle cowl collar around neck & shoulders (y=32..35, z=-4.6..4.4)
       B([-7.5, 32.0, -4.6], [15, 3, 9], cloakBrown),
       // Ornate gold chest brooch clasp + glowing emerald centerpiece jewel
       B([-2.0, 30.8, -5.8], [4, 4, 1], gold),
       B([-1.0, 31.8, -6.3], [2, 2, 1], runeGlow),
-      // Rear upper mantle drape (z=4.2..5.2, cleanly in front of cape at z=5.8 -> ZERO Z-fighting!)
-      B([-7.5, 25.0, 4.2], [15, 7, 1], cloakGold, { mask: ragged(3, 41) }),
     ],
   },
+  // Rear upper mantle drape angled flush over top of long cloak (width 14 != collar 15 -> zero air gap, zero Z-fighting!)
+  rotBox('mantle_back', 'capelet', [0, 29.8, 5.3], [14, 7, 1], [14, 0, 0], cloakGold, { mask: ragged(3, 41) }),
   ...mantleFlaps,
 
-  // ---- Long flowing tattered brown royal cloak (animated by SpireMobModel cape.xRot, cleanly behind capelet!)
+  // ---- Long flowing tattered brown royal cloak (tucked cleanly at z=4.2 right into shoulder collar — zero floating gap!)
   {
-    name: 'cape', parent: 'body', pivot: [0, 32.5, 5.8], rot: [12, 0, 0],
+    name: 'cape', parent: 'body', pivot: [0, 33.0, 4.2], rot: [12, 0, 0],
     cubes: [
-      B([-6.5, 6.0, 5.8], [13, 26, 1], cloakBrown, { mask: ragged(5, 53) }),
+      B([-6.5, 7.0, 4.2], [13, 26, 1], cloakBrown, { mask: ragged(5, 53) }),
     ],
   },
-  rotBox('cape_side_l', 'cape', [-7.2, 19.0, 6.2], [3, 22, 1], [4, 18, 8], cloakDark, { mask: ragged(4, 61) }),
-  rotBox('cape_side_r', 'cape', [ 7.2, 19.0, 6.2], [3, 22, 1], [4, -18, -8], cloakDark, { mask: ragged(4, 67) }),
+  rotBox('cape_side_l', 'cape', [-7.2, 20.0, 4.6], [3, 22, 1], [4, 18, 8], cloakDark, { mask: ragged(4, 61) }),
+  rotBox('cape_side_r', 'cape', [ 7.2, 20.0, 4.6], [3, 22, 1], [4, -18, -8], cloakDark, { mask: ragged(4, 67) }),
 
   // ---- Head: ICONIC crenellated stone rook turret with corbelled cornice, 4 merlons & glowing green rune window
   {

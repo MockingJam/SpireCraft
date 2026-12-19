@@ -181,11 +181,11 @@ const bones = [
       B([-4.5, 23.0, -4.0], [9, 9, 2], eyeBase, { detail: { north: giantEyeDetail } }),
     ],
   },
-  // Heavy sculpted curved thorny eyelids (width 11 != bezel width 10 -> zero coplanar overlap!)
-  rotBox('lid_top',    'head', [0, 32.8, -3.6], [11, 2, 3], [22, 0, 0], calyxMat),
+  // Heavy sculpted curved thorny eyelids (width 12 -> east/west at ±6.0, clearing head[0] ±5.5 & bezel ±5.0!)
+  rotBox('lid_top',    'head', [0, 32.8, -3.6], [12, 2, 3], [22, 0, 0], calyxMat),
   rotBox('lid_top_l',  'head', [-4.8, 31.8, -3.8], [4, 2, 2], [14, 0, 28], obsidian),
   rotBox('lid_top_r',  'head', [ 4.8, 31.8, -3.8], [4, 2, 2], [14, 0, -28], obsidian),
-  rotBox('lid_bottom', 'head', [0, 22.2, -3.6], [11, 2, 3], [-20, 0, 0], calyxMat),
+  rotBox('lid_bottom', 'head', [0, 22.2, -3.6], [12, 2, 3], [-20, 0, 0], calyxMat),
   ...petals,
 
   // ---- Orbiting gilded runic halo + 4 glowing soul-maelstrom orbs
