@@ -1328,7 +1328,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     s.set(55, F3 + 1, 46, 'cartography_table');
     s.set(55, F3 + 2, 46, 'candle[candles=4,lit=true,waterlogged=false]');
     for (let x = 52; x <= 59; x++) { s.set(x, F3 + 1, 53, 'barrel[facing=north,open=false]'); s.set(x, F3 + 2, 53, x % 2 ? 'bookshelf' : 'barrel[facing=north,open=false]'); }
-    frameItem(s, 61, F3 + 3, 45, 'west', 'filled_map');
+    frameItem(s, 60, F3 + 3, 45, 'west', 'filled_map');
     chandelier(s, 55, F3 + S1 - 1, 46, 1, false);
 
     // ---- Keep Floor 4 (F4=23, 27x27): Queen's Bedchamber + Royal Treasury Vault + Stair Anteroom

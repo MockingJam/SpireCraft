@@ -630,7 +630,7 @@ module.exports = function works({ Struct, rng, loot, special }) {
     // ---- Compact Side Rooms Interior Furnishings
     // 1) Locker Room (Ground A: X=18..25, Z=13..19, y=1..4)
     for (const x of [21, 23, 25]) {
-      stand(s, x, 1, 14, 0, { head: 'copper_helmet', chest: 'leather_chestplate', boots: 'iron_boots' });
+      stand(s, x, 1, 14, 0, { head: 'copper_helmet', chest: 'leather_chestplate', feet: 'iron_boots' });
     }
     for (let z = 13; z <= 17; z++) {
       s.set(18, 1, z, 'barrel[facing=east,open=false]');
