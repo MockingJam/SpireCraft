@@ -98,7 +98,7 @@ public class SpireMobRenderer<T extends Mob> extends MobRenderer<T, SpireMobRend
     private static final Spec TOADPOLE = new Spec("toadpole", SpireMobModel.Kind.TOADPOLE, MobLayers::toadpole, 1, 0.4F, true, false);
     private static final Spec RAT = new Spec("two_tailed_rat", SpireMobModel.Kind.RAT, MobLayers::twoTailedRat, 1, 0.4F, false, false);
     private static final Spec SEAPUNK = new Spec("seapunk", SpireMobModel.Kind.SEAPUNK, MobLayers::seapunk, 1, 0.5F, false, false);
-    private static final Spec EEL = new Spec("terror_eel", SpireMobModel.Kind.EEL, MobLayers::terrorEel, 1.6F, 0.85F, false, false);
+    private static final Spec EEL = new Spec("terror_eel", SpireMobModel.Kind.EEL, MobLayers::terrorEel, 1.6F, 0.85F, false, true);
     private static final Spec FYSH = new Spec("soul_fysh", SpireMobModel.Kind.FYSH, MobLayers::soulFysh, 1.8F, 1.6F, true, true);
     private static final Spec MERCHANT = new Spec("merchant", SpireMobModel.Kind.MERCHANT, MobLayers::merchant, 1, 0.9F, false, false);
     // batch 3: the Hive
@@ -109,7 +109,7 @@ public class SpireMobRenderer<T extends Mob> extends MobRenderer<T, SpireMobRend
     private static final Spec EXOSKELETON = new Spec("exoskeleton", SpireMobModel.Kind.EXOSKELETON, MobLayers::exoskeleton, 1, 0.4F, true, false);
     private static final Spec CHOMPER = new Spec("chomper", SpireMobModel.Kind.CHOMPER, MobLayers::chomper, 1, 0.55F, false, true);
     private static final Spec MYTE = new Spec("myte", SpireMobModel.Kind.MYTE, MobLayers::myte, 1, 0.65F, false, false);
-    private static final Spec ENTOMANCER = new Spec("entomancer", SpireMobModel.Kind.ENTOMANCER, MobLayers::entomancer, 1.15F, 0.55F, false, false);
+    private static final Spec ENTOMANCER = new Spec("entomancer", SpireMobModel.Kind.ENTOMANCER, MobLayers::entomancer, 1.15F, 0.55F, false, true);
     private static final Spec KAISER_CRAB = new Spec("kaiser_crab", SpireMobModel.Kind.CRAB, MobLayers::kaiserCrab, 1.5F, 3.0F, false, true);
     private static final Spec KNOWLEDGE_DEMON = new Spec("knowledge_demon", SpireMobModel.Kind.DEMON, MobLayers::knowledgeDemon, 1.4F, 1.2F, false, false);
     private static final Spec RHINO_BEETLE = new Spec("rhino_beetle", SpireMobModel.Kind.SCRIPTED, MobLayers::rhinoBeetle, 1, 0.8F, false, false);
