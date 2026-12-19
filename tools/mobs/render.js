@@ -5,8 +5,10 @@
 const REPO_ROOT = require('path').resolve(__dirname, '..', '..').split(require('path').sep).join('/') + '/';   // this checkout (was hard-coded to D:/MCmodev/SpireCraft)
 const fs = require('fs');
 const { readPng, writePng } = require('../png');
-const specs = require('./specs');
-const TEX = REPO_ROOT + 'src/main/resources/assets/spirecraft/textures/entity/';
+// MOB_SPEC=<file> (a module exporting { name: spec }) and MOB_TEX=<dir/>: preview one draft spec without touching the
+// real textures or MobLayers.java (tools/mobs/preview_one.js; used by the Codex modelling loop).
+const specs = process.env.MOB_SPEC ? require(require('path').resolve(process.env.MOB_SPEC)) : require('./specs');
+const TEX = process.env.MOB_TEX || REPO_ROOT + 'src/main/resources/assets/spirecraft/textures/entity/';
 const [out, filter] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const viewsArg = (process.argv.find(a => a.startsWith('--views=')) || '--views=front,side').slice(8).split(',');
 const VIEWS = { front: [-35, 22], side: [-90, 12], back: [145, 25], top: [-30, 60], down: [0, 85], face: [0, 5] };

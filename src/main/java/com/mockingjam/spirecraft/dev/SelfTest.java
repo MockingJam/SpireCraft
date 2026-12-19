@@ -1546,7 +1546,9 @@ public final class SelfTest {
         // Gains are detected tick-to-tick, so the golem must have ticked at least once first
         // (right after server start a freshly forced chunk can take a few ticks to start ticking entities).
         step(20, s -> b.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 0)));
-        step(2, s -> check(name, b.getAbsorptionAmount(), expected));
+        // The absorption appears on the effect's first tick and the modifier sees it on the entity's next tick,
+        // so allow a few ticks before checking.
+        step(5, s -> check(name, b.getAbsorptionAmount(), expected));
     }
 
     private static void step(int waitTicks, Consumer<ServerLevel> action) {

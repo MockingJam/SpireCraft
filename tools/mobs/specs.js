@@ -734,3 +734,6 @@ Object.assign(module.exports, require('./specs_glory2'));   // Glory G2: the Que
 Object.assign(module.exports, require('./specs_glory3'));   // Glory G3: the Axebot, the Soul Nexus, the Test Subject (2026-11-26)
 Object.assign(module.exports, require('./specs_glory_v2a'));   // Glory v2: the people rebuilt, the Rhino Beetle, the Frog Trainer (2026-11-26)
 Object.assign(module.exports, require('./specs_glory_v2b'));   // Glory v2: the creatures and machines repainted; G4 the Owl Magistrate and the Aeonglass
+Object.assign(module.exports, require('./specs_rework'));   // the mob rework (2026-12-07, docs/REWORK.md M10-M20)
+// mob rework round 2 (2026-12-17, D:/Downloads/mob_model_advice.md workflow): one draft file per mob in rework/
+for (const m of ['nibbit', 'byrdonis', 'ceremonial_beast', 'soul_fysh']) Object.assign(module.exports, require('./rework/' + m));

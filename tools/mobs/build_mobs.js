@@ -7,10 +7,12 @@ const REPO_ROOT = require('path').resolve(__dirname, '..', '..').split(require('
 const fs = require('fs');
 const path = require('path');
 const { writePng } = require('../png');
-const specs = require('./specs');
+// MOB_SPEC=<file> (a module exporting { name: spec }) and MOB_TEX=<dir/>: preview one draft spec without touching the
+// real textures or MobLayers.java (tools/mobs/preview_one.js; used by the Codex modelling loop).
+const specs = process.env.MOB_SPEC ? require(require('path').resolve(process.env.MOB_SPEC)) : require('./specs');
 
 const ROOT = REPO_ROOT + '';
-const TEX = ROOT + 'src/main/resources/assets/spirecraft/textures/entity/';
+const TEX = process.env.MOB_TEX || ROOT + 'src/main/resources/assets/spirecraft/textures/entity/';
 const JAVA = ROOT + 'src/main/java/com/mockingjam/spirecraft/client/model/MobLayers.java';
 const [bbOut, filter] = process.argv.slice(2);
 
@@ -157,6 +159,7 @@ for (const name of Object.keys(specs)) {
   if (bbOut && names.includes(name)) fs.writeFileSync(path.join(bbOut, name + '.bb.js'), bbScript(name, spec, W, H, img));
   console.log(name, W + 'x' + H, hasGlow ? '(glow)' : '');
 }
+if (process.env.MOB_SPEC) process.exit(0);
 fs.mkdirSync(path.dirname(JAVA), { recursive: true });
 fs.writeFileSync(JAVA, `package com.mockingjam.spirecraft.client.model;
 
