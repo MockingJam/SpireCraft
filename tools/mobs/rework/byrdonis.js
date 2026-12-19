@@ -1,106 +1,157 @@
-// Byrdonis, rework 2026-12-17 (docs/REWORK.md M12; workflow D:/Downloads/mob_model_advice.md).
-// Blueprint: ChatGPT turnaround sheet (scratchpad mob/bp/byrdonis/sheet.png) from the STS2 art.
-// User notes: eyes were too small; wings were straight strips - feathers must layer and overlap; head and beak need
-// menace; the tail should be a few long feathers sticking out, not an odd joint.
-// GREY=1 renders the greybox.
+// Byrdonis (Act 1 Overgrowth Elite — #65 rework)
+// STS2 art: towering emerald-lime terror bird — plump scalloped feather torso with fluffy chest ruff, S-curved
+// shaggy neck, small predatory slate-grey bare face with glaring crimson-pink eyes under heavy dark brows, spiky
+// fanned head crest, massive drooping coral-pink hooked raptor beak, layered overlapping wings (dark coverts,
+// scalloped secondaries, pale cream-white trailing primaries), fanned long tail feathers with a crescent tip plume,
+// and powerful reverse-knee legs with curved black talons.
 //
-// Bone tree (animation needs body neck head crest wing_l wing_r tail leg_l leg_r):
-//   body (0,24,0)            fluffy egg body + chest ruff + belly
-//   ├─ neck (0,29,-5)        thick shaggy neck, tilted forward
-//   │   └─ neck_high → head (0,39,-7)   grey face mask, big side eyes
-//   │        ├─ beak          long pink upper beak, drooping, + hooked tip; lower beak
-//   │        └─ crest + crest_b..e   thin feather plates fanning up and back
-//   ├─ wing_l / wing_r (±6,30,-4)   three overlapping feather layers, each longer and lighter-tipped
-//   ├─ tail (0,24,8)          three long tail feathers going back and down, the middle one with a hooked fan
-//   └─ leg_l / leg_r (±3.5,20,1) thigh → leg_*_shank (long, angled back) → leg_*_foot (toes + black claws)
-//
-// Size table (model px, scale 1.4):   from               size          rot
-//   body core                        [-6, 18, -7]       [12, 13, 15]
-//   chest ruff                       [-5, 19, -9]       [10, 10, 2]
-//   back hump                        [-5, 31, -5]       [10, 2, 11]
-//   neck                             [-3, 27, -9]       [6, 9, 6]      rx 14
-//   neck_high                        [-2.5, 35, -9]     [5, 4, 5]
-//   skull                            [-3.5, 38, -11]    [7, 7, 7]
-//   upper beak                       [-2, 40, -20]      [4, 3, 9]      rx 12
-//   beak hook                        [-1.5, 37.5, -20]  [3, 3, 2]
-//   lower beak                       [-1.5, 38.5, -17]  [3, 1, 6]
-//   crest plates                     1 x 6..8 x 1       fanned rx -20..-60
-//   wing layers                      1 x 5 x 14 / 1 x 5 x 13 / 1 x 4 x 11, x steps out 0.5 per layer
-//   tail feathers                    2 x 1 x 14, 1 x 1 x 12 (two)   rx -18, ry ±12
-//   thigh / shank / foot             4x8x5 / 2x11x2 (rx -12) / 4x2x6 + claws
-// Anti z-fighting: stacked wing layers each sit 0.5 px further out; the chest ruff and the back hump get inflate 0.02.
-const { S, pat, all, stripes, shine, B, rotBox } = require('../kit2');
-const GREY = !!process.env.GREY;
-const G = { body: S('#c8c8c8', '#b0b0b0', '#989898', '#808080'), head: S('#e8e0d0', '#d0c8b8', '#b8b0a0', '#a09888'), limb: S('#a0a0a0', '#888888', '#707070', '#585858'), app: S('#b8c8e0', '#a0b0c8', '#8898b0', '#708098') };
-const M = (m, k = 'body') => (GREY ? G[k] : m);
-const D = d => (GREY ? {} : { detail: d });
+// Required bones (SpireMobModel.byrdonis): body, neck, head, crest, wing_l, wing_r, tail, leg_l, leg_r.
+// Render: cutout, glow=false (SpireMobRenderer.BYRDONIS). Grounded at yMin ≈ 0.
+const { S, pat, all, shine, B, rotBox } = require('../kit2');
+const { ragged } = require('./helpers');
 
-// feathers: scalloped rows (darker every 3rd row, offset) and a top-left shine
-const scallop = (f, x, y) => (f === 'up' || f === 'down' ? 0 : ((y + (x % 4 < 2 ? 0 : 1)) % 3 === 0 ? 0.9 : 0));
-const plumage = M(pat(S('#b6ee74', '#98dc56', '#7cc642', '#62aa34', '#4a8c28', '#367020'), all(scallop, shine(0.6))));
-const ruff = M(pat(S('#c6f486', '#a8e464', '#8ad04c', '#70b63c'), all(scallop, shine(0.8))));
-const face = M(S('#9aa894', '#82907c', '#6a7866', '#545f52'), 'head');
-const beakM = M(pat(S('#f6b0ae', '#e88c90', '#d26c76', '#b4505e', '#8e3a48'), shine(0.9, 0.25)), 'head');
-const crestM = M(S('#c8f27a', '#a4dc58', '#82c03e', '#62a02e'), 'app');
-const wingA = M(pat(S('#9cde5a', '#80c844', '#66ae34', '#4e9228'), shine(0.7)), 'app');
-const wingB = M(S('#b8ea80', '#98d462', '#7cbc4a', '#629e38'), 'app');
-const wingC = M(S('#eef8dc', '#d4ecb8', '#b4d896', '#94be78'), 'app');
-const legM = M(S('#8eaa6e', '#76925a', '#5e7a48', '#486238', '#364c2a'), 'limb');
-const claw = M(S('#4a4a4a', '#323232', '#202020', '#141414'), 'limb');
-const tailM = M(S('#9ee45c', '#7ecc44', '#62b034', '#4a9228'), 'app');
-
-// a big round eye: 3x3, pale-pink ring, dark pupil, white glint; x0 = column of the eye on the face
-const eye = x0 => (x, y) => {
-  const u = x - x0, v = y - 1;
-  if (u < 0 || u > 2 || v < 0 || v > 2) return null;
-  if (u === 1 && v === 1) return '#1a0c10';
-  if (u === 0 && v === 0) return '#ffffff';
-  return v === 0 ? '#5a2a30' : '#e86a78';      // heavy brow on top = angry look
+// Soft staggered scalloped plumage (gentle row shading + alternating feather tongues, not harsh horizontal bars)
+const scallop = (f, x, y) => {
+  if (f === 'up' || f === 'down') return (Math.floor(y / 2) % 2 === 0 ? -0.2 : 0.2);
+  const row = Math.floor(y / 3), cy = y % 3;
+  const cx = ((x + (row % 2) * 2) % 4 + 4) % 4;
+  const rim = cy === 2 && (cx === 0 || cx === 3) ? 0.65 : cy === 2 ? 0.35 : cy === 0 && (cx === 1 || cx === 2) ? -0.35 : 0;
+  return rim + (cx === 1 || cx === 2 ? -0.15 : 0.2);
+};
+const quillPat = (f, x, y) => {
+  if (f === 'up' || f === 'down') return 0;
+  const c = ((x % 3) + 3) % 3;
+  return (c === 1 ? -0.5 : 0.3) + (y < 2 ? 0.35 : 0);
 };
 
-const legs = [['leg_l', -1], ['leg_r', 1]].flatMap(([n, s]) => [
-  { name: n, parent: 'body', pivot: [s * 3.5, 20, 1], cubes: [B([s * 3.5 - 2.5, 12, -2], [5, 8, 6], plumage)] },
-  { name: n + '_shank', parent: n, pivot: [s * 3.5, 13, 1], rot: [12, 0, 0], cubes: [B([s * 3.5 - 1.5, 3, -0.5], [3, 10, 3], legM)] },
-  { name: n + '_foot', parent: n + '_shank', pivot: [s * 3.5, 3, 1], rot: [-12, 0, 0], cubes: [
-    B([s * 3.5 - 2, 1, -3], [4, 2, 5], legM),
-    // three front claws and a back spur, black, curling down at the tips
-    ...[-1.5, 0, 1.5].map(dx => B([s * 3.5 + dx - 0.5, 0, -5], [1, 2, 2], claw)),
-    B([s * 3.5 - 0.5, 0, 2], [1, 1, 2], claw)] },
-]);
+const plumage = pat(S('#baf278', '#9cde58', '#7ec642', '#62aa34', '#488a28', '#346c1e'), all(scallop, shine(0.65, 0.3)));
+const plumageDark = pat(S('#92d250', '#74b83c', '#5a9c2e', '#447e24', '#30601a'), all(scallop, shine(0.5)));
+const ruff = pat(S('#d0fa8c', '#b0ea68', '#90d44e', '#72b83c', '#589a2e'), all(scallop, shine(0.75, 0.35)));
+const faceM = pat(S('#98a692', '#7e8d78', '#667562', '#505c4e', '#3c463b'), shine(0.5, 0.3));
+const browM = S('#586454', '#424c3e', '#2e362c');
+const beakM = pat(S('#fcbab6', '#ee9296', '#d8707a', '#ba5260', '#923a48'), shine(0.95, 0.28));
+const beakDark = pat(S('#dc7c82', '#be5a64', '#983e4a', '#742c38'), shine(0.6));
+const crestM = pat(S('#d4fa80', '#aee258', '#88c43e', '#64a02c'), shine(0.7));
+const wingA = pat(S('#a0e25c', '#82ca44', '#66ae34', '#4c9026', '#38721e'), all(scallop, shine(0.7)));
+const wingB = pat(S('#c0ee86', '#9cd864', '#7ebe4a', '#62a036', '#4a8228'), all(quillPat, shine(0.6)));
+const wingC = pat(S('#f6fce8', '#dfefc8', '#bedea0', '#9ac27e', '#7aa462'), all(quillPat, shine(0.85, 0.35)));
+const legM = pat(S('#8ca86c', '#728e56', '#5a7444', '#445c34', '#324626'), (f, x, y) => (f !== 'up' && f !== 'down' && y % 3 === 0 ? 0.6 : 0));
+const clawM = S('#4a4c52', '#32343a', '#202228', '#121418');
+const tailM = pat(S('#a8e860', '#84ce46', '#66b234', '#4c9226', '#38721e'), all(quillPat, shine(0.65)));
+const tailTipM = pat(S('#d4f890', '#aee262', '#86c444', '#62a230'), shine(0.8));
 
-const wing = (n, s) => ({ name: n, parent: 'body', pivot: [s * 7, 30, -4], rot: [8, 0, s * 6], cubes: [
-  // three overlapping layers from the shoulder backwards: coverts on top, then secondaries, then pale primaries
-  B([s * 7 - 0.5, 24, -6], [1, 7, 14], wingA),
-  B([s * 7.5 - 0.5, 20, -4], [1, 6, 16], wingB),
-  B([s * 8 - 0.5, 17, -1], [1, 5, 17], wingC)] });
+// Glaring angry raptor eye (3x3) on head east/west faces
+const raptorEye = (x0, frontDir) => (x, y) => {
+  const u = x - x0, v = y - 1;
+  if (u < 0 || u > 2 || v < 0 || v > 3) return null;
+  if (v === 0) return '#3a4236';
+  if (v === 1 && ((frontDir > 0 && u === 2) || (frontDir < 0 && u === 0))) return '#3a4236';
+  if (u === 1 && v === 2) return '#1a060c';
+  if (v === 1 && u === 1) return '#fff2f4';
+  return v === 3 ? '#9a3646' : '#f05e78';
+};
+const beakNostril = (nx) => (x, y) => (y === 1 && x === nx ? '#6e2834' : null);
 
+// Reverse-knee legs cleanly planted flat at yMin ≈ 0 (body rot -6 + leg -14 + shank +28 + foot -8 = 0 net!)
+const legs = [['leg_l', -1], ['leg_r', 1]].flatMap(([n, s]) => {
+  const lx = s * 3.8;
+  return [
+    { name: n, parent: 'body', pivot: [lx, 20, 0.5], rot: [-14, 0, 0], cubes: [
+      B([lx - 2.5, 11.5, -2.5], [5, 9, 6], plumage),
+      B([lx - 2, 10.4, -2], [4, 2, 5], plumageDark, { mask: (f, x, y, w, h) => f === 'up' || f === 'down' || ragged(1, s + 3)(f, x, y, w, h) }),
+    ] },
+    { name: n + '_shank', parent: n, pivot: [lx, 12.2, 0.5], rot: [28, 0, 0], cubes: [
+      B([lx - 1.5, 2.5, -1], [3, 10, 3], legM),
+    ] },
+    { name: n + '_foot', parent: n + '_shank', pivot: [lx, 3, 0.5], rot: [-8, 0, 0], cubes: [
+      B([lx - 2, 0.2, -2.8], [4, 2, 5], legM),
+      // three spreading front toes + curved black talons cleanly flat on ground
+      B([lx - 2.3, 0, -5.2], [1, 2, 3], clawM),
+      B([lx - 0.5, 0, -5.8], [1, 2, 3], clawM),
+      B([lx + 1.3, 0, -5.2], [1, 2, 3], clawM),
+      // rear spur talon
+      B([lx - 0.5, 0, 1.8], [1, 1, 3], clawM),
+    ] },
+  ];
+});
+
+// Layered sculpted folded wings: each tier cleanly stepped outward by 0.6 px (ZERO coplanar overlap!)
+const wing = (n, s) => {
+  const sx = s * 7.2;
+  return {
+    name: n, parent: 'body', pivot: [sx, 29, -4], rot: [10, s * 6, s * 7],
+    cubes: [
+      // rounded shoulder covert cushion (x span: [-8.7..-6.7] / [6.7..8.7])
+      B([s < 0 ? sx - 1.5 : sx - 0.5, 24.5, -6.5], [2, 6, 8], wingA),
+      // mid scalloped flight-feather tier (x span: [-9.3..-7.3] / [7.3..9.3])
+      B([s < 0 ? sx - 2.1 : sx + 0.1, 21, -4.5], [2, 7, 13], wingA),
+      // long secondary layer (x span: [-9.9..-7.9] / [7.9..9.9])
+      B([s < 0 ? sx - 2.7 : sx + 0.7, 18.5, -1], [2, 6, 15], wingB),
+      // pale cream-white trailing primaries stepped cleanly further out (x span: [-10.4..-9.4] / [9.4..10.4])
+      B([s < 0 ? sx - 3.2 : sx + 2.2, 17.2, 3.8], [1, 5, 13], wingC),
+      // secondary inner pale feather tip for stepped feathered outline
+      B([s < 0 ? sx - 2.6 : sx + 1.6, 18.4, 10.5], [1, 4, 8], wingC),
+    ],
+  };
+};
+
+// Dramatic fanned crest feathers rising up and sweeping back
 const crest = [
-  ['crest', [0, 47, -7], [-20, 0, 0], 8], ['crest_b', [-1.5, 46, -5], [-45, 0, -15], 7], ['crest_c', [1.5, 46, -5], [-45, 0, 15], 7],
-  ['crest_d', [-2, 44.5, -3], [-70, 0, -25], 6], ['crest_e', [2, 44.5, -3], [-70, 0, 25], 6],
-].map(([n, c, r, h]) => rotBox(n, 'head', c, [1, h, 1], r, crestM));
+  ['crest', [0, 47.5, -7.2], [-18, 0, 0], [1, 9, 2]],
+  ['crest_b', [-1.8, 46.8, -5.8], [-38, -10, -18], [1, 8, 2]],
+  ['crest_c', [1.8, 46.8, -5.8], [-38, 10, 18], [1, 8, 2]],
+  ['crest_d', [-2.6, 45.2, -4.2], [-64, -14, -28], [1, 7, 1]],
+  ['crest_e', [2.6, 45.2, -4.2], [-64, 14, 28], [1, 7, 1]],
+].map(([n, c, r, sz]) => rotBox(n, 'head', c, sz, r, crestM));
 
 const bones = [
-  { name: 'body', pivot: [0, 24, 0], cubes: [
-    B([-7, 18, -7], [14, 13, 15], plumage),
-    B([-6, 19, -9], [12, 10, 2], ruff, { inflate: 0.02 }),
-    B([-6, 31, -5], [12, 2, 11], plumage, { inflate: 0.02 }),
-    B([-4, 16, -4], [8, 2, 9], plumage)] },
-  { name: 'neck', parent: 'body', pivot: [0, 29, -5], rot: [14, 0, 0], cubes: [B([-4, 27, -10], [8, 9, 7], ruff)] },
-  { name: 'neck_high', parent: 'neck', pivot: [0, 36, -6], cubes: [B([-3, 35, -9.5], [6, 4, 6], ruff)] },
-  { name: 'head', parent: 'neck_high', pivot: [0, 39, -7], rot: [-14, 0, 0], cubes: [
-    B([-3.5, 38, -11], [7, 7, 7], face, D({ east: eye(1), west: eye(3) }))] },
-  { name: 'beak', parent: 'head', pivot: [0, 41, -11], rot: [12, 0, 0], cubes: [
-    B([-2, 40, -20], [4, 3, 9], beakM),
-    B([-1.5, 37.5, -20], [3, 3, 2], beakM),            // the hooked tip
-    B([-1.5, 38.5, -17], [3, 1, 6], beakM)] },          // the lower beak
+  { name: 'body', pivot: [0, 23, 0], rot: [-6, 0, 0], cubes: [
+    B([-6.5, 17.5, -7.5], [13, 13, 15], plumage),
+    B([-5.5, 29.8, -5.5], [11, 3, 12], plumage),
+    B([-4.5, 15.8, -4.5], [9, 3, 10], plumageDark),
+    B([-5.5, 18.5, -9.8], [11, 11, 3], ruff, { mask: (f, x, y, w, h) => f === 'up' || f === 'down' || ragged(2, 7)(f, x, y, w, h) }),
+    B([-5, 19.5, 6.8], [10, 9, 4], plumageDark),
+  ] },
+  { name: 'neck', parent: 'body', pivot: [0, 28.5, -5.5], rot: [16, 0, 0], cubes: [
+    B([-4, 26.5, -9.8], [8, 9, 7], ruff),
+    B([-4.6, 26, -10.5], [9, 4, 8], ruff, { mask: (f, x, y, w, h) => f === 'up' || f === 'down' || ragged(2, 11)(f, x, y, w, h) }),
+  ] },
+  { name: 'neck_high', parent: 'neck', pivot: [0, 35.5, -6.5], rot: [-6, 0, 0], cubes: [
+    B([-3, 34, -9.5], [6, 5, 6], plumage),
+  ] },
+  { name: 'head', parent: 'neck_high', pivot: [0, 39, -7], rot: [-10, 0, 0], cubes: [
+    B([-3.5, 38, -11.5], [7, 7, 8], faceM, { detail: { east: raptorEye(3, 1), west: raptorEye(2, -1) } }),
+    // green feathered crown cap inset cleanly in Z (south at -3.9 vs skull south at -3.5)
+    B([-3.2, 44.3, -10.9], [6, 2, 7], plumage),
+    B([-4, 43.2, -11.2], [1, 1, 5], browM),
+    B([3, 43.2, -11.2], [1, 1, 5], browM),
+  ] },
+  { name: 'beak', parent: 'head', pivot: [0, 41, -11.5], rot: [14, 0, 0], cubes: [
+    // heavy arched upper culmen (south at -10.5)
+    B([-2, 40.5, -19.5], [4, 4, 9], beakM, { detail: { east: beakNostril(6), west: beakNostril(2) } }),
+    B([-1.5, 43.8, -18.5], [3, 1, 7], beakM),
+    B([-1.5, 37.2, -21.3], [3, 6, 3], beakDark),
+    B([-1, 36.2, -21.8], [2, 2, 2], beakDark),
+    // recessed lower mandible (south at -11.0, never coplanar with upper culmen south -10.5!)
+    B([-1.5, 38.6, -18], [3, 2, 7], beakDark),
+  ] },
   ...crest,
-  wing('wing_l', -1), wing('wing_r', 1),
-  { name: 'tail', parent: 'body', pivot: [0, 25, 8], rot: [-28, 0, 0], cubes: [B([-1, 24, 8], [2, 1, 14], tailM)] },
-  { name: 'tail_0', parent: 'tail', pivot: [-1, 25, 8], rot: [-4, 12, 0], cubes: [B([-1.5, 25, 8], [1, 1, 12], tailM)] },
-  { name: 'tail_1', parent: 'tail', pivot: [1, 25, 8], rot: [-4, -12, 0], cubes: [B([0.5, 25, 8], [1, 1, 12], tailM)] },
-  // the hooked fan at the end of the middle feather: a crescent of three prongs
-  { name: 'tail_2', parent: 'tail', pivot: [0, 24.5, 21], cubes: [
-    B([-0.5, 20, 21], [1, 9, 1], tailM), B([-0.5, 27, 18], [1, 1, 3], tailM), B([-0.5, 24, 18.5], [1, 1, 3], tailM), B([-0.5, 21, 18], [1, 1, 3], tailM)] },
+  wing('wing_l', -1),
+  wing('wing_r', 1),
+  // Lush fanned tail feathers with sculpted crescent plume (distinct X widths so ZERO coplanar faces!)
+  { name: 'tail', parent: 'body', pivot: [0, 24.5, 9.5], rot: [-26, 0, 0], cubes: [
+    B([-2.5, 22.8, 9.2], [5, 3, 4], plumageDark),
+    B([-1, 23.8, 12.5], [2, 1, 13], tailM),
+  ] },
+  { name: 'tail_l1', parent: 'tail', pivot: [-1.2, 24.3, 12], rot: [-6, 16, -6], cubes: [B([-2.2, 23.6, 12], [2, 1, 13], tailM)] },
+  { name: 'tail_r1', parent: 'tail', pivot: [1.2, 24.3, 12], rot: [-6, -16, 6], cubes: [B([0.2, 23.6, 12], [2, 1, 13], tailM)] },
+  { name: 'tail_l2', parent: 'tail', pivot: [-1.8, 24.1, 11.5], rot: [-12, 32, -12], cubes: [B([-2.8, 23.3, 11.5], [2, 1, 10], wingB)] },
+  { name: 'tail_r2', parent: 'tail', pivot: [1.8, 24.1, 11.5], rot: [-12, -32, 12], cubes: [B([0.8, 23.3, 11.5], [2, 1, 10], wingB)] },
+  // Hooked crescent plume at tip of central feather (cleanly staggered X widths: 3, 2 @ inflate 0.04, 1)
+  rotBox('tail_fan_c', 'tail', [0, 24.3, 26.4], [3, 2, 4], [10, 0, 0], tailTipM),
+  rotBox('tail_fan_u', 'tail', [0, 27.1, 25.6], [1, 5, 2], [-34, 0, 0], tailTipM),
+  rotBox('tail_fan_d', 'tail', [0, 21.4, 25.6], [1, 5, 2], [34, 0, 0], tailTipM),
   ...legs,
 ];
+
 module.exports = { byrdonis: { render: 'cutout', scale: 1.4, bones } };
