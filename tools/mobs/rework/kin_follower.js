@@ -74,7 +74,7 @@ const maskDetail = (x, y) => {
   return null;
 };
 
-// --- Short sturdy blue-teal legs & wide clawed feet (grounded cleanly at y = 0)
+// --- Short sturdy blue-teal legs & wide clawed feet (grounded cleanly at y = 0, zero heel/claw overlap!)
 const legs = [['leg_l', -1], ['leg_r', 1]].flatMap(([n, s]) => {
   const lx = s * 3.5;
   return [
@@ -83,12 +83,12 @@ const legs = [['leg_l', -1], ['leg_r', 1]].flatMap(([n, s]) => {
       parent: 'body',
       pivot: [lx, 6, 0],
       cubes: [
-        B([lx - 1.5, 1, -1.5], [3, 5, 3], kinBlue),
-        B([lx - 2, 0, -3.5], [4, 2, 5], kinBlue),                            // wide tribal foot
-        // 3 dark claws along front toes
-        B([lx - 1.8, 0, -4.3], [1, 1, 1], clawDark),
+        B([lx - 1.5, 2, -1.5], [3, 4, 3], kinBlue),                          // leg shaft stacked flush at y=2 on foot
+        B([lx - 2, 0, -3.5], [4, 2, 5], kinBlue),                            // wide tribal foot (y=0..2, z=-3.5..1.5)
+        // 3 dark claws flush in front of toes (z=-4.5..-3.5, zero overlap!)
+        B([lx - 1.8, 0, -4.5], [1, 1, 1], clawDark),
         B([lx - 0.5, 0, -4.5], [1, 1, 1], clawDark),
-        B([lx + 0.8, 0, -4.3], [1, 1, 1], clawDark),
+        B([lx + 0.8, 0, -4.5], [1, 1, 1], clawDark),
       ],
     },
   ];
@@ -102,7 +102,7 @@ const weaponBones = [
     pivot: [8.5, 8.5, -1.5],
     rot: [52, 0, 14],
     cubes: [
-      B([8, 3, -2], [1, 13, 1], haftWood),                                   // curved wooden/bone grip haft
+      B([8, 3, -2], [1, 12, 1], haftWood),                                   // curved wooden/bone grip haft (flush under crossbar at y=15)
       B([7.5, 7, -2.5], [2, 3, 2], ropeCord),                                // tribal rope grip wrap
       B([8, 15, -5.5], [1, 2, 8], steelHook),                                // hooked boomerang crossbar
       B([8, 17, -6], [1, 4, 2], steelHook),                                  // front hooked prong
@@ -147,8 +147,8 @@ const bones = [
       B([-7.5, 10, -7], [15, 7, 14], strawCore),                             // full shaggy middle mound
       B([-6, 17, -5.5], [12, 4, 11], strawCore),                             // sloped upper shoulders
       B([-4, 21, -3.5], [8, 2, 7], strawFrond),                              // rounded haystack crown
-      // braided tribal rope harness & bone/teal talisman charm prominently OUTSIDE front straw apron
-      B([-7.8, 9.5, -8.3], [15, 2, 1], ropeCord, { inflate: 0.04 }),         // front braided sash rope
+      // braided tribal rope harness & bone/teal talisman charm prominently OUTSIDE front straw apron (centered x=-7.5..7.5)
+      B([-7.5, 9.5, -8.3], [15, 2, 1], ropeCord, { inflate: 0.04 }),         // front braided sash rope
       B([-1.5, 6.8, -8.8], [3, 3, 1], barkMask),                             // carved bone talisman pendant
       B([-0.5, 7.8, -9.1], [1, 1, 1], tealBead),                             // glowing teal spirit bead
       B([-3.8, 7.6, -8.6], [1, 2, 1], tealBead),                             // flanking ritual bead L

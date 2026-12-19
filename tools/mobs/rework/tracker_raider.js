@@ -135,9 +135,9 @@ const arms = [['arm_l', -1], ['arm_r', 1]].flatMap(([n, s]) => {
         B([ax - 1.5, 9, -2], [3, 5, 3], leather),                            // leather forearm bracer
         B([ax - 1.5, 7, -2], [3, 2, 3], skinGrey),                           // gaunt gnarled hand
         ...(s < 0 ? [
-          // weighted rope bola / trap snare gripped in left hand
-          B([ax - 1, 4, -2], [1, 4, 1], ropeM),
-          B([ax - 1.5, 2.5, -2.5], [2, 2, 2], ironTip),
+          // weighted rope bola / trap snare gripped in left hand (centered clear of hand front face)
+          B([ax - 0.5, 4, -1.5], [1, 4, 1], ropeM),
+          B([ax - 1, 2.5, -2], [2, 2, 2], ironTip),
         ] : []),
       ],
     },
@@ -156,11 +156,11 @@ const houndBones = [
       // fierce tusked head & broad boar snout
       B([9, 4.5, -10.5], [6, 5, 5], boarFur, { detail: { north: houndFace } }),
       B([10, 4, -13], [4, 3, 3], boarSnout, { detail: { north: (x, y) => (y === 1 && (x === 1 || x === 2) ? '#261a18' : null) } }),
-      // 4 sturdy grounded hound legs (feet cleanly at y = 0!)
-      B([9, 0, -5], [2, 4, 2], boarFur),
-      B([13, 0, -5], [2, 4, 2], boarFur),
-      B([9, 0, 3], [2, 4, 2], boarFur),
-      B([13, 0, 3], [2, 4, 2], boarFur),
+      // 4 sturdy grounded hound legs inset cleanly from trunk flanks (x=9..15) so zero coplanar side overlap!
+      B([9.15, 0, -5], [2, 4, 2], boarFur),
+      B([12.85, 0, -5], [2, 4, 2], boarFur),
+      B([9.15, 0, 3], [2, 4, 2], boarFur),
+      B([12.85, 0, 3], [2, 4, 2], boarFur),
     ],
   },
   // spiky bristled dorsal boar mane (3 solid angled ridge tufts — no hollow mask artifacts!)
@@ -208,11 +208,11 @@ const bones = [
     cubes: [
       // gaunt grey head slightly forward under the deep cowl (upright body!)
       B([-3.5, 20, -5], [7, 6, 6], skinGrey, { detail: { north: trackerFace } }),
-      // sculpted 4-wall deep tan hood framing the 7-wide face cleanly
-      B([-4.5, 25.5, -6], [9, 2, 8], tanHood),                               // overhanging brow hood top
-      B([-4.5, 20, -5.5], [1, 6, 7], tanHood),                               // hood left cheek wall
-      B([3.5, 20, -5.5], [1, 6, 7], tanHood),                                // hood right cheek wall
-      B([-4.5, 20, 1], [9, 6, 2], tanHood),                                  // hood back wall
+      // sculpted 4-wall deep tan hood seated flush with ZERO coplanar overlaps between top/cheeks/back!
+      B([-4.5, 26, -6], [9, 2, 9], tanHood),                                 // overhanging brow hood top (y=26..28, z=-6..3)
+      B([-4.5, 20, -6], [1, 6, 7], tanHood),                                 // hood left cheek wall (x=-4.5..-3.5, y=20..26, z=-6..1)
+      B([3.5, 20, -6], [1, 6, 7], tanHood),                                  // hood right cheek wall (x=3.5..4.5, y=20..26, z=-6..1)
+      B([-4.5, 20, 1], [9, 6, 2], tanHood),                                  // hood back wall (y=20..26, z=1..3, flush behind cheeks)
     ],
   },
   // drooping pointed hood tail sweeping back onto shoulders

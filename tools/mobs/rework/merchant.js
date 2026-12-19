@@ -105,18 +105,18 @@ const bones = [
       // tucked rounded knees bulging softly under the blanket left & right
       B([-9.5, 1.2, -5.5], [3, 4, 7], blueShawl, { inflate: 0.02 }),
       B([6.5, 1.2, -5.5], [3, 4, 7], blueShawl, { inflate: 0.02 }),
-      // sloped rear cloak train draping down behind him onto the rug
-      B([-7.5, 1, 5.5], [15, 3, 4], blueCloak),
+      // sloped rear cloak train flush behind body[0] (z=6.5..9.5, zero overlap!)
+      B([-7.5, 1, 6.5], [15, 3, 3], blueCloak),
       // draped upper torso tapering gracefully to cozy bundled shoulders (y = 9..14)
       B([-6, 9, -4.5], [12, 4, 9], blueCloak),
       B([-5.5, 12.5, -4], [11, 2, 8], blueShawl, { inflate: 0.03 }),         // cozy shoulder wrap
-      // gold-trimmed hem & merchant's cozy tucked sleeves resting on lap
-      B([-7, 5.2, -5.6], [14, 1, 1], goldTrim),                              // decorative front shawl trim
-      B([-6, 6, -6.2], [5, 3, 3], blueShawl),                                // tucked left sleeve on lap
-      B([1, 6, -6.2], [5, 3, 3], blueShawl),                                 // tucked right sleeve on lap
-      // iconic pale-blue bare feet crossed peeking out from under the cloak's front edge (sitting on rug y = 1!)
-      B([-4.5, 1, -8.5], [4, 2, 3], bareFoot, { detail: { north: (x, y) => (y === 0 && (x === 1 || x === 2) ? '#8ab8d0' : null) } }),
-      B([0.5, 1.4, -8.2], [4, 2, 3], bareFoot, { detail: { north: (x, y) => (y === 0 && (x === 1 || x === 2) ? '#8ab8d0' : null) } }),
+      // gold-trimmed hem (inflated clear of body[1] x=±7) & tucked sleeves shifted clear of y=9.0!
+      B([-7, 5.1, -5.6], [14, 1, 1], goldTrim, { inflate: 0.03 }),           // decorative front shawl trim
+      B([-6, 5.8, -6.2], [5, 3, 3], blueShawl),                              // tucked left sleeve on lap
+      B([1, 5.8, -6.2], [5, 3, 3], blueShawl),                               // tucked right sleeve on lap
+      // iconic pale-blue bare feet crossed peeking out flush in front of cloak's front edge (z=-8.5..-6.5, y=1, zero overlap!)
+      B([-4.5, 1, -8.5], [4, 2, 2], bareFoot, { detail: { north: (x, y) => (y === 0 && (x === 1 || x === 2) ? '#8ab8d0' : null) } }),
+      B([0.5, 1.3, -8.5], [4, 2, 2], bareFoot, { detail: { north: (x, y) => (y === 0 && (x === 1 || x === 2) ? '#8ab8d0' : null) } }),
     ],
   },
   // angled sweeping blanket shawl fold across front chest & sloped rear cloak draping smoothly onto the rug
@@ -128,14 +128,14 @@ const bones = [
     parent: 'body',
     pivot: [0, 14, 0],
     cubes: [
-      // inner dark hood head core
+      // inner dark hood head core (y=14..22, z=-4..4)
       B([-4, 14, -4], [8, 8, 8], hoodShadow),
-      // thick sculpted outer royal-blue hood cowl framing the deep opening
-      B([-4.5, 21.5, -5], [9, 2, 9], blueCloak, { inflate: 0.02 }),          // overhanging hood crown & brow
-      B([-5, 14, -4.8], [2, 8, 9], blueCloak, { inflate: 0.02 }),            // deep hood left drape
-      B([3, 14, -4.8], [2, 8, 9], blueCloak, { inflate: 0.02 }),             // deep hood right drape
-      B([-4.5, 14, 3], [9, 8, 2], blueCloak),                                // hood back wall
-      B([-4, 13.5, -4.6], [8, 2, 2], blueShawl, { inflate: 0.03 }),          // cozy hood cowl chin rim
+      // thick sculpted outer royal-blue hood cowl with zero coplanar face overlaps
+      B([-4.5, 22, -5], [9, 2, 10], blueCloak, { inflate: 0.04 }),           // overhanging hood crown & brow (y=22..24)
+      B([-5, 14, -4.8], [2, 8, 9], blueCloak, { inflate: 0.02 }),            // deep hood left drape (z=-4.8..4.2)
+      B([3, 14, -4.8], [2, 8, 9], blueCloak, { inflate: 0.02 }),             // deep hood right drape (z=-4.8..4.2)
+      B([-4.5, 14, 4.25], [9, 8, 1], blueCloak, { inflate: 0.02 }),          // hood back wall cleanly behind drapes
+      B([-4, 13.5, -4.7], [8, 2, 1], blueShawl, { inflate: 0.04 }),          // cozy hood cowl chin rim
       // solid 1px-thick sculpted pale moon mask nestled inside the deep hood opening
       B([-3.5, 14.8, -4.4], [7, 7, 1], moonMask, { detail: { north: maskDetail7 } }),
     ],
@@ -152,30 +152,30 @@ const bones = [
   },
   rotBox('hood_tip_mid', 'hood_tip', [0, 20.5, 8.2], [4, 3, 4], [-30, 0, 0], blueShawl),
   rotBox('hood_tip_end', 'hood_tip', [0, 18.8, 10.6], [2, 2, 3], [-48, 0, 0], blueCloak),
-  // --- Plump tied tan coin satchel & spilled glinting gold coins on right side of rug (y = 1)
+  // --- Plump tied tan coin satchel & spilled glinting gold coins on right side of rug (100% clear of body & knees!)
   {
     name: 'bag',
-    pivot: [10, 1, 1],
+    pivot: [11, 1, 3.5],
     cubes: [
-      B([7.5, 1, -1.5], [5, 5, 5], satchelTan, { detail: { north: bagSeal } }), // plump money pouch
-      B([8.5, 5.8, -0.5], [3, 1, 3], crimsonSeal, { inflate: 0.04 }),        // cinched crimson drawstring
-      B([8, 6.6, -1], [4, 2, 4], satchelTan),                                // ruffled pouch top
-      // spilled glinting gold coins resting on the emerald rug beside the satchel
-      B([6.5, 1, -4], [2, 1, 2], goldTrim),
-      B([9, 1, -4.5], [1, 1, 1], goldTrim),
-      B([11, 1, -3], [2, 1, 2], goldTrim),
+      B([8.8, 1, 1.8], [5, 5, 5], satchelTan, { detail: { north: bagSeal } }), // plump money pouch clear of body[0] & right knee
+      B([9.8, 5.8, 2.8], [3, 1, 3], crimsonSeal, { inflate: 0.04 }),         // cinched crimson drawstring
+      B([9.3, 6.6, 2.3], [4, 2, 4], satchelTan),                             // ruffled pouch top
+      // spilled glinting gold coins resting cleanly on open front-right of rug
+      B([9.8, 1, -4.5], [2, 1, 2], goldTrim),
+      B([12.2, 1, -5.2], [1, 1, 1], goldTrim),
+      B([11.2, 1, -2], [2, 1, 2], goldTrim),
     ],
   },
-  // --- Merchant's wares on front-left corner of rug (corked crimson potion & rolled golden scroll, y = 1)
+  // --- Merchant's wares on front-left corner of rug (100% clear of body & left knee!)
   {
     name: 'wares',
-    pivot: [-9, 1, -6],
+    pivot: [-10, 1, -7.5],
     cubes: [
-      B([-10.5, 1, -7.5], [3, 3, 3], potionRed),                             // bulbous crimson Spire potion
-      B([-9.5, 4, -6.5], [1, 1, 1], corkWood),                               // bottle cork
-      B([-7, 1, -8.5], [2, 2, 5], scrollPaper),                              // rolled parchment scroll
-      B([-7.1, 1.2, -6.5], [2, 2, 1], crimsonSeal, { inflate: 0.06 }),       // crimson scroll ribbon
-      B([-11.5, 1, -3], [2, 1, 2], goldTrim),                                // small golden relic trinket
+      B([-12.5, 1, -8], [3, 3, 3], potionRed),                               // bulbous crimson Spire potion
+      B([-11.5, 4, -7], [1, 1, 1], corkWood),                                // bottle cork
+      B([-9.5, 1, -9.8], [5, 2, 2], scrollPaper),                            // rolled parchment scroll clear in front of body
+      B([-7.5, 1, -9.8], [1, 2, 2], crimsonSeal, { inflate: 0.06 }),         // crimson scroll ribbon
+      B([-12.5, 1, -3], [2, 1, 2], goldTrim),                                // small golden relic trinket clear left of knee
     ],
   },
 ];

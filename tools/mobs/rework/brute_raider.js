@@ -149,23 +149,23 @@ const bones = [
     name: 'body',
     pivot: [0, 13, 0],
     cubes: [
-      // pelvis & quilted crimson tasset flaps
-      B([-6.5, 11.5, -4], [13, 4, 8], gambeson),
-      B([-6, 9, -4.3], [12, 3, 1], crimsonTrim, { inflate: 0.02 }),          // front gambeson skirt flap
-      B([-6, 9, 3.3], [12, 3, 1], crimsonTrim, { inflate: 0.02 }),           // back skirt flap
+      // pelvis & quilted crimson tasset flaps (flush below waist at y=15)
+      B([-6.5, 11, -4], [13, 4, 8], gambeson),
+      B([-6, 8.8, -4.3], [12, 3, 1], crimsonTrim, { inflate: 0.02 }),        // front gambeson skirt flap
+      B([-6, 8.8, 3.3], [12, 3, 1], crimsonTrim, { inflate: 0.02 }),         // back skirt flap
       // muscular waist + thick war-belt + riveted brass buckle
       B([-6, 15, -4], [12, 4, 8], gambeson),
       B([-6.5, 15.5, -4.5], [13, 3, 9], leather, { inflate: 0.03 }),
       B([-2, 15.5, -5.2], [4, 3, 1], brass),
       // massive broad barrel chest in padded crimson gambeson
       B([-8, 19, -5], [16, 9, 10], gambeson),
-      // cross-chest stitched leather baldric wrapping over shoulders down front & back + riveted iron gorget
-      B([-7, 18.5, -5.3], [3, 10, 1], leather, { inflate: 0.02 }),
-      B([4, 18.5, -5.3], [3, 10, 1], leather, { inflate: 0.02 }),
-      B([-7, 18.5, 4.3], [3, 10, 1], leather, { inflate: 0.02 }),
-      B([4, 18.5, 4.3], [3, 10, 1], leather, { inflate: 0.02 }),
-      B([-7, 27.6, -5], [3, 1, 10], leather, { inflate: 0.02 }),
-      B([4, 27.6, -5], [3, 1, 10], leather, { inflate: 0.02 }),
+      // cross-chest stitched leather baldric ending cleanly under shoulder straps (zero coplanar side overlap!)
+      B([-7, 18.6, -5.3], [3, 9, 1], leather, { inflate: 0.02 }),
+      B([4, 18.6, -5.3], [3, 9, 1], leather, { inflate: 0.02 }),
+      B([-7, 18.6, 4.3], [3, 9, 1], leather, { inflate: 0.02 }),
+      B([4, 18.6, 4.3], [3, 9, 1], leather, { inflate: 0.02 }),
+      B([-7, 27.6, -5], [3, 1, 10], leather, { inflate: 0.04 }),
+      B([4, 27.6, -5], [3, 1, 10], leather, { inflate: 0.04 }),
       B([-5.5, 27.5, -4.5], [11, 2, 9], darkIron, { inflate: 0.03 }),        // iron collar gorget
     ],
   },

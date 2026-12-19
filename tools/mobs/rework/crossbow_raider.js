@@ -109,8 +109,8 @@ const weaponBones = [
       B([2.5, 12.5, -12], [2, 2, 13], woodStock),                            // solid oak tiller/stock centered across chest
       B([3, 11.5, -2.5], [1, 1, 3], brass),                                  // trigger guard
       B([2, 12.5, -13], [3, 2, 1], brass),                                   // front brass prod collar/stirrup
-      B([3, 14.5, -12.5], [1, 1, 10], steelBow),                             // loaded steel bolt
-      B([2.5, 14.5, -3], [2, 1, 2], crimsonScarf),                           // crimson bolt fletching
+      B([3, 14.5, -12.5], [1, 1, 10], steelBow),                             // loaded steel bolt (z=-12.5..-2.5)
+      B([2.5, 14.5, -2.5], [2, 1, 2], crimsonScarf),                         // crimson bolt fletching flush behind bolt
     ],
   },
   // swept-back horizontal steel prod bow limbs + drawn V-shape taut bowstring

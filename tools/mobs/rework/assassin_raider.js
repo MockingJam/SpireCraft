@@ -167,11 +167,11 @@ const bones = [
       B([-3.5, 16, -2.5], [7, 5, 5], paleSteel),
       B([-4, 16.5, -3], [8, 2, 6], crimsonSash, { inflate: 0.03 }),
       B([-1, 16.5, -3.5], [2, 2, 1], gold),
-      // tailored broad-shouldered pale-steel cuirass + ruby cape brooch
+      // tailored broad-shouldered pale-steel cuirass + ruby cape brooch (flush clear of chest y=28)
       B([-5, 21, -3], [10, 7, 6], paleSteel),
       B([-4, 22, -3.4], [8, 5, 1], paleSteel, { inflate: 0.02 }),            // sculpted chest plate
-      B([-1.5, 26, -3.8], [3, 2, 1], gold),                                  // cloak brooch bezel
-      B([-1, 26.5, -4], [2, 1, 1], rubyGem),                                 // ruby clasp
+      B([-1.5, 25.5, -4], [3, 2, 1], gold),                                  // cloak brooch bezel (z=-4..-3, y=25.5..27.5)
+      B([-1, 26, -4.3], [2, 1, 1], rubyGem),                                 // ruby clasp
     ],
   },
   // high flared duelist steel collar framing the jaw & neck (3 angled plates)
