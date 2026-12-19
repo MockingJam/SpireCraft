@@ -8,5 +8,6 @@
     "spirecraft:queens_castle/1"
   ],
   "mode": "open_ground",
-  "sink": 6
+  "sink": 6,
+  "footprint": 24
 }

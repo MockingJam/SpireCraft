@@ -8,5 +8,6 @@
     "spirecraft:em_laboratory/1"
   ],
   "mode": "open_ground",
-  "sink": 1
+  "sink": 1,
+  "footprint": 18
 }
