@@ -1945,10 +1945,12 @@ const starshipTemplates = [regentStarship(1, 0), regentStarship(2, 1), regentSta
 special('regent_starship', 'spirecraft:cave_template', ['minecraft:plains'],
   56, 20, { templates: starshipTemplates, mode: 'open_ground', sink: 4 });
 
-/** The Necrobinder's forbidden library (section 12, user 2026-11-25): a tower on the End's outer islands, End-like -
- * purpur and end stone bricks, a spire. Inside, gallery over gallery of bookshelves round an open atrium, bone and
- * skulls set in the walls, soul lanterns down the atrium; a stair climbs the east wall; at the top a chamber sealed
- * with chains holds the forbidden book. Shulkers keep it. */
+/** The Necrobinder's forbidden library (reworked for issue #54): tall End-city rectangular hall (end stone bricks +
+ * purpur + dark oak) with articulated 2-block window frames, overhanging cornices, hanging lanterns & end rods, a
+ * sealed dark-oak/purpur pitched roof over the Great Reading Hall, full 1st-to-2nd-floor solid staircases (inside the
+ * Great Hall, symmetric Cloister stairs, SE spiral tower, and Sanctum stair), wide pillar aisles for combat kiting,
+ * chain-suspended floating bookshelves, reading long tables & high-back chairs, lecterns, enchanting tables, restrained
+ * amethyst accents, working foyer bookshelf puzzle door, Scroll of Biting spawners, Shulkers, and balanced loot chests. */
 loot('forbidden_library', [
   { rolls: [4, 7], items: [['book', 12, 2, 6], ['paper', 8, 3, 9], ['ink_sac', 6, 1, 4], ['bone', 8, 2, 6], ['soul_soil', 4, 1, 3], ['ender_pearl', 6, 1, 3], ['chorus_fruit', 5, 2, 5], ['experience_bottle', 5, 1, 4], ['amethyst_shard', 4, 1, 3]] },
   { rolls: 1, items: [['empty', 30], ['spirecraft:forbidden_grimoire', 25], ['spirecraft:scythe', 15], ['spirecraft:dirge_flute', 15], ['spirecraft:danse_macabre', 10], ['spirecraft:scourge', 10]] },
@@ -1963,132 +1965,195 @@ loot('forbidden_library_sanctum', [
   { rolls: 1, items: [['empty', 40], ['enchanted_book', 60, 1, 1, { enchant: true }]] },
 ]);
 function forbiddenLibrary(seed) {
-  // v2 (user 2026-11-25): End city style, many square rooms per floor in a maze.
-  // v3 (user, round 3: "the door is blocked; you could make a bookshelf door - put a few books in and it opens; inside
-  // the layout is too uniform - corridors, cloisters, big rooms and small; the forbidden book in the top room; the
-  // building isn't pretty - make it like an End city, eaves standing out past the walls, end rods, banners"):
-  //   the ground floor: a porch and foyer (south); its north wall holds the bookshelf door - three empty chiseled
-  //   bookshelves; with a book in each, the iron door beside them opens (an AND gate hidden in the wall); behind it a
-  //   passage into the cloister - an arcade round an open courtyard of end stone and chorus. West of it the great
-  //   reading hall, two storeys high; east, three small rooms and a store; north, the chained stacks.
-  //   the upper floor: a gallery round the courtyard, scriptorium rooms over the east wing, the stair to the top.
-  //   the top: the sanctum, a tower room over the north side, the forbidden grimoire on a bone dais in a barred cage.
-  //   outside: purpur and end stone, eaves of upside-down purpur stairs standing a block out past every wall, corner
-  //   turrets with overhanging caps and end rods, magenta banners hung under the eaves.
-  // v4 (user, round 4: "it generates floating; inside could be more complex; every floor can have eaves; no four posts
-  // on the roof - or make one a spiral stair room you can climb"): eaves at every floor; the turrets gone, one spiral
-  // stair room in the south-east corner from the ground floor up through the upper floor to a little roof house with an
-  // overhanging cap; the great hall split into a nave and aisles by two rows of purpur pillars, a bridge across it at the
-  // balcony's level; the foundation under it filled down to the island (SpireStructures.TemplatePiece.foundation).
-  const r = rng(seed), O = 2, N = 37, n = N + 2 * O, H = 26, s = new Struct(n, H, n);
+  const r = rng(seed), O = 3, N = 41, n = N + 2 * O, H = 30, s = new Struct(n, H, n);
   const P = (bx, y, bz, st, nbt) => s.set(bx + O, y, bz + O, st, nbt), G = (bx, y, bz) => s.get(bx + O, y, bz + O);
   const ESB = 'end_stone_bricks', PUR = 'purpur_block', PIL = 'purpur_pillar[axis=y]';
-  const F1 = 7, ROOF = 13;   // floors: ground y 1 (rooms y 2-6), upper y 7 (rooms y 8-12), roof y 13
+  const DO = 'dark_oak_planks', DLOG = 'dark_oak_log[axis=y]', DFENCE = 'dark_oak_fence';
+  const F1 = 7, ROOF = 13;   // ground y=1 (rooms y=2..6), upper y=7 (rooms y=8..12), roof y=13; Great Hall height 11 (y=2..12)
   const BANNER = { id: 'minecraft:banner', patterns: [{ pattern: 'minecraft:stripe_center', color: 'black' }, { pattern: 'minecraft:skull', color: 'white' }, { pattern: 'minecraft:border', color: 'purple' }] };
-  // ---- the shell: everything solid end stone brick, purpur on the outer face, then the rooms carved out
+  const BYTE = v => ({ t: 1, v });
+  const chiseled = (facing, mask) => {
+    const slots = [];
+    for (let i = 0; i < 6; i++) slots.push(`slot_${i}_occupied=${((mask >> i) & 1) === 1}`);
+    return `chiseled_bookshelf[facing=${facing},${slots.join(',')}]`;
+  };
+  const shelf = (x, y, z, f = 'north') => r.chance(0.32) ? chiseled(f, (x * 7 + y * 13 + z * 5) & 63) : r.chance(0.05) ? 'bone_block[axis=y]' : 'bookshelf';
+
+  // ---- 1. Solid End-Stone Foundation & Articulated Exterior Shell (N = 41, x=0..40, z=0..40)
   for (let bx = 0; bx < N; bx++) for (let bz = 0; bz < N; bz++) {
     P(bx, 0, bz, ESB);
-    const outer = bx === 0 || bz === 0 || bx === N - 1 || bz === N - 1, pillar = outer && (bx % 6 === 0) && (bz % 6 === 0 || bz === N - 1) || outer && (bz % 6 === 0) && (bx % 6 === 0 || bx === N - 1);
+    const outer = bx === 0 || bz === 0 || bx === N - 1 || bz === N - 1;
+    const corner = (bx === 0 || bx === N - 1) && (bz === 0 || bz === N - 1);
+    const along = bx === 0 || bx === N - 1 ? bz : bx;
+    const pillar = outer && (corner || along % 5 === 0);
     for (let y = 1; y <= ROOF; y++) {
       let st = ESB;
       if (outer) {
-        const along = bx === 0 || bx === N - 1 ? bz : bx;
-        const win = !pillar && (y === 3 || y === 4 || y === 9 || y === 10) && along % 6 >= 2 && along % 6 <= 4;
-        st = pillar ? PIL : win ? 'purple_stained_glass_pane' : (y === 1 || y === F1 || y === ROOF) ? PUR : ESB;
+        const win = !pillar && ((y >= 3 && y <= 5) || (y >= 9 && y <= 11)) && (along % 5 === 2 || along % 5 === 3);
+        if (pillar) st = (y === 1 || y === F1 || y === ROOF) ? PUR : PIL;
+        else if (win) st = 'purple_stained_glass_pane';
+        else if (y === 1 || y === F1 || y === ROOF) st = PUR;
+        else if (y === 2 || y === 8) st = (along % 5 === 2 || along % 5 === 3) ? DO : ESB;
+        else st = ESB;
       }
       P(bx, y, bz, st);
     }
   }
+  // Exterior 2-block articulation: protruding pilasters, recessed window frames, sills & lintels (skipping South portal bay!)
+  const frameFacade = (bx, bz, ox, oz, fIn) => {
+    if (bz === N - 1 && bx >= 18 && bx <= 24) return; // keep South entrance portal 100% clear!
+    const along = (ox !== 0) ? bz : bx;
+    const corner = (bx === 0 || bx === N - 1) && (bz === 0 || bz === N - 1);
+    const pil = corner || along % 5 === 0;
+    const winCol = !pil && (along % 5 === 2 || along % 5 === 3);
+    P(bx + ox, 0, bz + oz, ESB);
+    if (pil) {
+      P(bx + ox, 1, bz + oz, `end_stone_brick_stairs[facing=${fIn},half=bottom,shape=straight]`);
+      for (let y = 2; y <= ROOF; y++) P(bx + ox, y, bz + oz, (y === F1 || y === ROOF) ? PUR : (y === 2 || y === 8 ? DLOG : ESB));
+      P(bx + ox, ROOF + 1, bz + oz, PIL);
+    } else if (winCol) {
+      // Crisp dark-oak window sills & arched purpur lintels on both storeys
+      P(bx + ox, 2, bz + oz, `dark_oak_stairs[facing=${fIn},half=top,shape=straight]`);
+      P(bx + ox, 6, bz + oz, `purpur_stairs[facing=${fIn},half=top,shape=straight]`);
+      P(bx + ox, 8, bz + oz, `dark_oak_stairs[facing=${fIn},half=top,shape=straight]`);
+      P(bx + ox, 12, bz + oz, `purpur_stairs[facing=${fIn},half=top,shape=straight]`);
+    } else {
+      P(bx + ox, 1, bz + oz, 'end_stone_brick_slab[type=bottom]');
+    }
+  };
+  for (let bx = 0; bx < N; bx++) { frameFacade(bx, 0, 0, -1, 'south'); frameFacade(bx, N - 1, 0, 1, 'north'); }
+  for (let bz = 0; bz < N; bz++) { frameFacade(0, bz, -1, 0, 'east'); frameFacade(N - 1, bz, 1, 0, 'west'); }
+
   const carve = (x0, z0, x1, z1, y0, y1, floor = true) => {
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
       for (let y = y0; y <= y1; y++) P(x, y, z, 'air');
-      if (floor) P(x, y0 - 1, z, (x + z) % 2 ? PUR : ESB);
+      if (floor) P(x, y0 - 1, z, (x + z) % 2 ? ESB : ((x % 3 === 0 && z % 3 === 0) ? DO : PUR));
     }
   };
-  // ground floor
-  carve(13, 30, 23, 35, 2, 6);                       // the foyer
-  carve(11, 8, 25, 25, 2, 6);                        // the cloister's arcade walk (the courtyard opened below)
-  carve(1, 1, 9, 34, 2, 12);                         // the great reading hall, two storeys
-  carve(27, 1, 35, 7, 2, 6); carve(27, 9, 35, 15, 2, 6); carve(27, 17, 35, 23, 2, 6); carve(27, 25, 35, 34, 2, 6);   // east rooms
-  carve(11, 1, 25, 6, 2, 6);                         // the chained stacks (north)
-  carve(16, 26, 16, 28, 2, 3);                       // the passage from the bookshelf door to the arcade
-  // upper floor
-  carve(11, 8, 25, 25, 8, 12);                       // the gallery round the courtyard
-  carve(27, 1, 35, 11, 8, 12); carve(27, 13, 35, 23, 8, 12); carve(27, 25, 35, 34, 8, 12);   // the scriptorium rooms
-  carve(11, 1, 25, 6, 8, 12);                        // the north upper room (the stair to the sanctum)
-  carve(13, 27, 23, 34, 8, 12);                      // the upper foyer room (the librarian's)
-  // the courtyard: open to the sky, an arcade of purpur pillars and arches round it on both floors
-  const CX0 = 14, CZ0 = 11, CX1 = 22, CZ1 = 22;
+
+  // ---- 2. Interior Room Skeleton (Great Reading Hall widened to x=1..12, z=1..39 for wide combat-kiting aisles!)
+  // Ground floor (y=2..6, floor y=1)
+  carve(1, 1, 12, 39, 2, 12);                        // Great Reading Hall: 12 wide x 39 long x 11 tall!
+  carve(16, 34, 26, 39, 2, 6);                       // South Foyer (holds working bookshelf puzzle door at z=33)
+  carve(14, 8, 28, 29, 2, 6);                        // Central Cloister Arcade (rings open courtyard)
+  carve(14, 1, 28, 6, 2, 6);                         // North Chained Stacks
+  carve(19, 30, 19, 32, 2, 3);                       // Passage from Foyer bookshelf puzzle iron door to Cloister
+  carve(30, 1, 39, 7, 2, 6);                         // East Room 1 (Study)
+  carve(30, 9, 39, 16, 2, 6);                        // East Room 2 (Study)
+  carve(30, 18, 39, 25, 2, 6);                       // East Room 3 (Study)
+  carve(30, 27, 39, 39, 2, 6);                       // East Room 4 (Archive Store + Spiral Stair access)
+  // Upper floor (y=8..12, floor y=7)
+  carve(14, 8, 28, 29, 8, 12);                       // Upper Cloister Gallery
+  carve(14, 1, 28, 6, 8, 12);                        // North Upper Hall (stair up to Sanctum)
+  carve(16, 31, 26, 39, 8, 12);                      // Upper Foyer (Librarian's Study)
+  carve(30, 1, 39, 12, 8, 12);                       // East Scriptorium North
+  carve(30, 14, 39, 25, 8, 12);                      // East Scriptorium Mid
+  carve(30, 27, 39, 39, 8, 12);                      // East Scriptorium South
+
+  // ---- 3. Central Open-Sky Cloister Courtyard (x=17..25, z=11..26) with Dark-Oak & Purpur Arcade
+  const CX0 = 17, CZ0 = 11, CX1 = 25, CZ1 = 26;
   for (let x = CX0; x <= CX1; x++) for (let z = CZ0; z <= CZ1; z++) {
     const ring = x === CX0 || x === CX1 || z === CZ0 || z === CZ1;
-    for (let y = 1; y <= ROOF + 1; y++) P(x, y, z, 'air');
+    for (let y = 1; y <= ROOF + 2; y++) P(x, y, z, 'air');
     P(x, 1, z, ring ? PUR : 'end_stone');
     if (!ring) continue;
     const along = x === CX0 || x === CX1 ? z : x, post = along % 2 === 0;
     for (const [y0, y1] of [[2, 6], [8, 12]]) for (let y = y0; y <= y1; y++) {
       if (post) P(x, y, z, y === y1 ? ESB : PIL);
       else if (y === y1) P(x, y, z, ESB);
-      else if (y === y1 - 1) P(x, y, z, 'purpur_stairs[facing=' + (x === CX0 ? 'east' : x === CX1 ? 'west' : z === CZ0 ? 'south' : 'north') + ',half=top,shape=straight]');
+      else if (y === y1 - 1) P(x, y, z, 'dark_oak_stairs[facing=' + (x === CX0 ? 'east' : x === CX1 ? 'west' : z === CZ0 ? 'south' : 'north') + ',half=top,shape=straight]');
     }
     P(x, F1, z, PUR);
-    if (!post) P(x, 8, z, 'purpur_slab[type=bottom]');       // the gallery's parapet between the posts
+    if (!post) P(x, 8, z, DFENCE); // Dark-oak gallery parapet railing
   }
-  for (let k = 0; k < 9; k++) { const x = r.int(CX0 + 1, CX1 - 1), z = r.int(CZ0 + 1, CZ1 - 1); if (G(x, 2, z) === 'air') P(x, 2, z, 'chorus_flower[age=' + r.int(2, 5) + ']'); }
-  P(18, 1, 16, PUR); P(18, 2, 16, 'end_rod[facing=up]'); P(18, 1, 17, PUR);
-  // doorways
-  const door = (x0, z0, x1, z1, y0, h = 3) => { for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) for (let y = y0; y < y0 + h; y++) P(x, y, z, 'air'); };
-  door(17, 36, 19, 36, 2, 3);                        // the way in, south
-  door(10, 15, 10, 17, 2, 3); door(10, 15, 10, 17, 8, 3);   // the hall from the arcade, and onto its balcony upstairs
-  for (const zm of [4, 12, 20, 29]) door(26, zm, 26, zm + 1, 2);
-  for (const zm of [6, 18, 29]) door(26, zm, 26, zm + 1, 8);
-  door(17, 7, 19, 7, 2); door(17, 7, 19, 7, 8);      // the north rooms from the arcade / gallery
-  door(18, 26, 19, 26, 8);                           // the upper foyer room from the gallery
-  // the stair up from the arcade (west walk, x 11-12, z 24 down to 19, y 2-6 - into the gallery)
-  for (let k = 0; k <= 5; k++) for (const x of [11, 12]) {
-    P(x, 2 + k, 24 - k, 'purpur_stairs[facing=north,half=bottom,shape=straight]');
-    for (let y = 3 + k; y <= 6 + k && y <= 12; y++) P(x, y, 24 - k, 'air');
-    if (k) P(x, 1 + k, 24 - k, PUR);
-  }
-  // the reading hall's balcony at the upper floor, along its east side, iron-railed
-  for (let z = 1; z <= 34; z++) { for (const x of [8, 9]) P(x, F1, z, PUR); P(7, F1 + 1, z, 'iron_bars'); if (z % 5 === 2) P(9, F1 - 1, z, 'purpur_stairs[facing=west,half=top,shape=straight]'); }
+  for (let k = 0; k < 8; k++) { const x = r.int(CX0 + 1, CX1 - 1), z = r.int(CZ0 + 1, CZ1 - 1); if (G(x, 2, z) === 'air') P(x, 2, z, 'chorus_flower[age=' + r.int(2, 5) + ']'); }
+  // Courtyard arcane focal plinth with restrained amethyst cluster & end rod
+  P(21, 1, 18, PUR); P(21, 2, 18, 'amethyst_block'); P(21, 3, 18, 'amethyst_cluster[facing=up,waterlogged=false]');
+  P(21, 1, 19, PUR); P(21, 2, 19, 'end_rod[facing=up]');
 
-  const eaves = (x0, z0, x1, z1, y) => {
-    for (let x = x0 - 1; x <= x1 + 1; x++) for (let z = z0 - 1; z <= z1 + 1; z++) {
-      const edge = x === x0 - 1 || x === x1 + 1 || z === z0 - 1 || z === z1 + 1;
-      if (!edge) continue;
-      const f = x === x0 - 1 ? 'east' : x === x1 + 1 ? 'west' : z === z0 - 1 ? 'south' : 'north';
-      const corner = (x === x0 - 1 || x === x1 + 1) && (z === z0 - 1 || z === z1 + 1);
-      P(x, y, z, corner ? 'purpur_slab[type=top]' : 'purpur_stairs[facing=' + f + ',half=top,shape=straight]');
-      P(x, y + 1, z, corner ? 'purpur_block' : 'purpur_slab[type=bottom]');
+  // ---- 4. Doorways Connecting Every Wing & Floor Cleanly
+  const door = (x0, z0, x1, z1, y0, h = 3) => { for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) for (let y = y0; y < y0 + h; y++) P(x, y, z, 'air'); };
+  door(20, 40, 22, 40, 2, 3);                        // South main entrance
+  door(13, 17, 13, 20, 2, 3); door(13, 17, 13, 20, 8, 3);  // Great Reading Hall <-> Cloister (1st & 2nd floor, 4 wide!)
+  door(13, 3, 13, 5, 2, 3);   door(13, 3, 13, 5, 8, 3);    // Great Hall North <-> Chained Stacks / North Upper
+  for (const zm of [4, 12, 21, 28]) door(29, zm, 29, zm + 1, 2, 3);
+  for (const zm of [6, 19, 28]) door(29, zm, 29, zm + 1, 8, 3);
+  door(20, 7, 22, 7, 2, 3); door(20, 7, 22, 7, 8, 3);      // Cloister <-> North rooms
+  door(20, 30, 22, 30, 8, 3);                              // Upper Gallery <-> Librarian's Study
+
+  // ---- 5. FULL SURVIVAL-WALKABLE SOLID STAIRCASES (1st <-> 2nd Floor Ring Galleries!)
+  // Stair A: West Cloister Arcade -> Upper Cloister Gallery (x=14..15, z=25..20, y=2..7, dark oak stairs!)
+  for (let k = 0; k <= 5; k++) for (const x of [14, 15]) {
+    P(x, 2 + k, 25 - k, 'dark_oak_stairs[facing=north,half=bottom,shape=straight]');
+    for (let y = 3 + k; y <= 6 + k && y <= 12; y++) P(x, y, 25 - k, 'air');
+    if (k) P(x, 1 + k, 25 - k, DO);
+  }
+  // Stair B: Symmetric East Cloister Arcade -> Upper Cloister Gallery (x=27..28, z=25..20, y=2..7!)
+  for (let k = 0; k <= 5; k++) for (const x of [27, 28]) {
+    P(x, 2 + k, 25 - k, 'dark_oak_stairs[facing=north,half=bottom,shape=straight]');
+    for (let y = 3 + k; y <= 6 + k && y <= 12; y++) P(x, y, 25 - k, 'air');
+    if (k) P(x, 1 + k, 25 - k, DO);
+  }
+
+  // ---- 6. GREAT READING HALL: Full 2nd-Floor Ring Gallery + Internal Wide Solid Stair + Wide Pillar Aisles + Floating Bookshelves!
+  // 2nd-floor ring gallery around ALL 4 sides of Great Hall (y = F1 = 7, dark-oak planks + purpur rim + dark-oak fence railing)
+  for (let z = 1; z <= 39; z++) {
+    // East gallery walk (x = 10..12)
+    for (const x of [10, 11, 12]) P(x, F1, z, x === 10 ? PUR : DO);
+    P(10, F1 + 1, z, z % 6 === 0 ? DLOG : DFENCE);
+    // West gallery walk (x = 1..3)
+    for (const x of [1, 2, 3]) P(x, F1, z, x === 3 ? PUR : DO);
+    P(3, F1 + 1, z, z % 6 === 0 ? DLOG : DFENCE);
+  }
+  // North (z=1..3), South (z=37..39), and Center Crossover (z=19..21) bridges connecting West & East ring galleries!
+  for (const [za, zb] of [[1, 3], [19, 21], [37, 39]]) {
+    for (let x = 3; x <= 10; x++) for (let z = za; z <= zb; z++) P(x, F1, z, (z === za || z === zb) ? PUR : DO);
+    for (let x = 4; x <= 9; x++) {
+      if (za > 1) P(x, F1 + 1, za, DFENCE);
+      if (zb < 39) P(x, F1 + 1, zb, DFENCE);
     }
-  };
-  // ---- the bookshelf door (in the foyer's north wall, z 29): an iron door at x 16; to its east three empty chiseled
-  // bookshelves (x 19, 21, 23). Behind each a comparator reads it; it powers a block with a torch on top; the torches
-  // feed one line of dust, which powers the mount of the output torch. While any shelf is empty its torch burns, the
-  // line is powered, the output torch is out. A book in all three puts every torch out, the line dies, the output torch
-  // lights, and its dust powers the wall block beside the door - the door opens. Saved in its settled state.
-  const ZW = 29, XD = 16, SH = [19, 21, 23];
-  P(XD, 2, ZW, 'iron_door[facing=north,half=lower,hinge=left,open=false,powered=false]'); P(XD, 3, ZW, 'iron_door[facing=north,half=upper,hinge=left,open=false,powered=false]');
+    // Clear fence gates onto bridges from East & West galleries
+    for (let z = za + 1; z <= zb - 1; z++) { P(3, F1 + 1, z, 'air'); P(10, F1 + 1, z, 'air'); }
+  }
+  // Stair C: Wide Solid Staircase INSIDE the Great Reading Hall (South-East bay x=10..11, z=35..30, y=2..7 -> lands straight onto East 2nd-floor ring gallery!)
+  for (let k = 0; k <= 5; k++) for (const x of [10, 11]) {
+    P(x, 2 + k, 35 - k, 'dark_oak_stairs[facing=north,half=bottom,shape=straight]');
+    for (let y = 3 + k; y <= 11; y++) P(x, y, 35 - k, 'air');
+    if (k) P(x, 1 + k, 35 - k, DO);
+  }
+  // Clear top of Stair C landing on gallery at z=29 (y=8..11) and remove inner rail along stair opening
+  for (let z = 30; z <= 35; z++) P(10, F1 + 1, z, 'air');
+
+  // ---- 7. PRESERVE WORKING BOOKSHELF PUZZLE DOOR (Foyer North Wall at ZW = 33, Iron Door at XD = 19, Chiseled Shelves at SH = [22, 24, 26])
+  const ZW = 33, XD = 19, SH = [22, 24, 26];
+  P(XD, 2, ZW, 'iron_door[facing=north,half=lower,hinge=left,open=false,powered=false]');
+  P(XD, 3, ZW, 'iron_door[facing=north,half=upper,hinge=left,open=false,powered=false]');
   for (const x of SH) {
     P(x, 2, ZW, 'chiseled_bookshelf[facing=south,slot_0_occupied=false,slot_1_occupied=false,slot_2_occupied=false,slot_3_occupied=false,slot_4_occupied=false,slot_5_occupied=false]');
     P(x, 2, ZW - 1, 'comparator[facing=south,mode=compare,powered=false]');
     P(x, 2, ZW - 2, ESB); P(x, 3, ZW - 2, 'redstone_torch[lit=true]');
   }
-  // the line at y 3 along z 26 from x 18 to 23, and over the output torch's mount at (18, 2, 27)
-  const near = x => Math.min(...SH.map(t => Math.abs(x - t)));
-  for (let x = 18; x <= 23; x++) { P(x, 2, ZW - 3, ESB); P(x, 3, ZW - 3, 'redstone_wire[east=none,north=none,power=' + (15 - near(x)) + ',south=none,west=none]'); }
-  P(18, 2, ZW - 2, ESB); P(18, 3, ZW - 2, 'redstone_wire[east=none,north=none,power=15,south=none,west=none]');   // beside the first torch
-  P(17, 2, ZW - 2, 'redstone_wall_torch[facing=west,lit=false]'); P(17, 3, ZW - 2, 'air');                     // the output (its mount the block at x 18)
-  P(17, 2, ZW - 1, 'redstone_wire[east=none,north=none,power=0,south=none,west=none]');                        // down to the wall block beside the door
-  P(17, 1, ZW - 1, ESB); P(17, 1, ZW - 2, ESB);
-  for (const x of [19, 21, 23]) { P(x - 1, 2, ZW - 1, ESB); P(x + 1 > 23 ? 23 : x + 1, 2, ZW - 1, x + 1 > 23 ? G(23, 2, ZW - 1) : ESB); }
-  // hints: a book in a frame over each shelf, ordinary shelves round the rest of the wall, the porch steps
-  const BYTE = v => ({ t: 1, v });
+  const nearSh = x => Math.min(...SH.map(t => Math.abs(x - t)));
+  for (let x = 21; x <= 26; x++) { P(x, 2, ZW - 3, ESB); P(x, 3, ZW - 3, 'redstone_wire[east=none,north=none,power=' + (15 - nearSh(x)) + ',south=none,west=none]'); }
+  P(21, 2, ZW - 2, ESB); P(21, 3, ZW - 2, 'redstone_wire[east=none,north=none,power=15,south=none,west=none]');
+  P(20, 2, ZW - 2, 'redstone_wall_torch[facing=west,lit=false]'); P(20, 3, ZW - 2, 'air');
+  P(20, 2, ZW - 1, 'redstone_wire[east=none,north=none,power=0,south=none,west=none]');
+  P(20, 1, ZW - 1, ESB); P(20, 1, ZW - 2, ESB);
+  for (const x of SH) { P(x - 1, 2, ZW - 1, ESB); P(x + 1 > 26 ? 26 : x + 1, 2, ZW - 1, x + 1 > 26 ? G(26, 2, ZW - 1) : ESB); }
   for (const x of SH) s.entity(x + O, 3, ZW + 1 + O, { id: 'minecraft:item_frame', Facing: BYTE(3), Item: { id: 'minecraft:book', count: 1 } });
-  for (let x = 13; x <= 23; x++) if (G(x, 2, ZW + 1) === 'air' && !SH.includes(x) && x !== XD && x !== XD + 1 && x !== 20 && x !== 22) for (let y = 2; y <= 4; y++) P(x, y, ZW + 1, 'bookshelf');
-  for (let x = 16; x <= 20; x++) { P(x, 1, N, 'purpur_stairs[facing=north,half=bottom,shape=straight]'); P(x, 0, N, ESB); }
-  for (const x of [15, 21]) for (let y = 1; y <= 5; y++) P(x, y, N, y === 5 ? 'end_rod[facing=up]' : PIL);
-  // ---- the rooms' furnishings: shelves round the walls (kept clear of every doorway), lanterns, lecterns, barrels
+  for (let x = 16; x <= 26; x++) if (G(x, 2, ZW + 1) === 'air' && !SH.includes(x) && x !== XD && x !== XD + 1 && x !== 23 && x !== 25) for (let y = 2; y <= 4; y++) P(x, y, ZW + 1, 'bookshelf');
+  // South Entrance Portico Steps + Framed Dark-Oak/Purpur Gothic Portal Arch + Foyer Reception Barrel (holds spare books!)
+  for (let x = 19; x <= 23; x++) {
+    P(x, 1, N, 'purpur_stairs[facing=north,half=bottom,shape=straight]');
+    P(x, 0, N, ESB); P(x, 1, N + 1, ESB); P(x, 0, N + 1, ESB);
+    P(x, 6, N, x === 21 ? PUR : 'dark_oak_stairs[facing=north,half=top,shape=straight]');
+  }
+  for (const x of [18, 24]) { for (let y = 1; y <= 6; y++) P(x, y, N, y === 6 ? 'end_rod[facing=up]' : PIL); P(x, 0, N, ESB); }
+  P(21, 5, N, 'soul_lantern[hanging=true]');
+  s.barrel(17 + O, 2, 38 + O, 'up', 'forbidden_library_shelf');
+  P(25, 2, 38, 'lectern[facing=west,has_book=false,powered=false]');
+
+  // ---- 8. RICH CONCRETE FURNISHINGS (Wide Pillar Aisles, Floating Bookshelves, Long Tables, High-Back Chairs, Enchanting, Amethyst!)
   const lineWalls = (x0, z0, x1, z1, y0, h, pick) => {
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
       if (!(x === x0 || x === x1 || z === z0 || z === z1)) continue;
@@ -2097,89 +2162,238 @@ function forbiddenLibrary(seed) {
         const px = x + dx, pz = z + dz; return (px < x0 || px > x1 || pz < z0 || pz > z1) && G(px, y0, pz) === 'air';
       });
       if (nearDoor) continue;
-      for (let y = y0; y < y0 + h; y++) if (G(x, y, z) === 'air') P(x, y, z, pick(x, y, z));
+      const f = x === x0 ? 'east' : x === x1 ? 'west' : z === z0 ? 'south' : 'north';
+      for (let y = y0; y < y0 + h; y++) if (G(x, y, z) === 'air') P(x, y, z, pick(x, y, z, f));
     }
   };
-  const shelf = (x, y, z) => r.chance(0.25) ? 'chiseled_bookshelf[facing=north]' : r.chance(0.05) ? 'bone_block[axis=y]' : 'bookshelf';
-  lineWalls(1, 1, 9, 34, 2, 6, shelf);                                    // the great hall: shelves up to the balcony
-  lineWalls(1, 1, 7, 34, 8, 4, shelf);                                    // and on its upper walls (behind the balcony)
-  // round 4: the nave and aisles - two rows of purpur pillars with arches between them, reading tables down the nave
-  for (let z = 3; z <= 33; z += 5) for (const x of [3, 7]) {
-    for (let y = 2; y <= 11; y++) P(x, y, z, y === 11 ? 'purpur_block' : PIL);
-    for (const dz of [-1, 1]) P(x, 11, z + dz, 'purpur_stairs[facing=' + (dz < 0 ? 'south' : 'north') + ',half=top,shape=straight]');
-  }
-  for (let z = 6; z <= 30; z += 5) { P(5, 2, z, 'purpur_slab[type=top]'); P(5, 2, z + 1, 'purpur_slab[type=top]'); P(5, 3, z, 'candle[candles=2,lit=false]'); P(4, 2, z, 'purpur_stairs[facing=east,half=bottom,shape=straight]'); P(6, 2, z + 1, 'purpur_stairs[facing=west,half=bottom,shape=straight]'); }
-  for (let x = 1; x <= 7; x++) { P(x, F1, 17, PUR); P(x, F1, 18, PUR); P(x, F1 + 1, 16, 'iron_bars'); P(x, F1 + 1, 19, 'iron_bars'); }   // the bridge
-  for (let z = 4; z <= 32; z += 7) { for (let y = 10; y <= 12; y++) P(5, y, z, 'iron_chain[axis=y]'); P(5, 9, z, 'soul_lantern[hanging=true]'); }
-  for (const [x0, z0, x1, z1] of [[27, 1, 35, 7], [27, 9, 35, 15], [27, 17, 35, 23], [27, 25, 35, 34], [11, 1, 25, 6]]) {
-    lineWalls(x0, z0, x1, z1, 2, 3, shelf);
-    P((x0 + x1) >> 1, 6, (z0 + z1) >> 1, 'iron_chain[axis=y]'); P((x0 + x1) >> 1, 5, (z0 + z1) >> 1, 'soul_lantern[hanging=true]');
-  }
-  for (const [x0, z0, x1, z1] of [[27, 1, 35, 11], [27, 13, 35, 23], [27, 25, 35, 34], [13, 27, 23, 34]]) {
-    lineWalls(x0, z0, x1, z1, 8, 3, shelf);
-    P((x0 + x1) >> 1, 12, (z0 + z1) >> 1, 'iron_chain[axis=y]'); P((x0 + x1) >> 1, 11, (z0 + z1) >> 1, 'soul_lantern[hanging=true]');
-  }
-  // small rooms: a reading desk in each, a skull, a barrel of papers; the store full of barrels
-  for (const [x, z] of [[31, 4], [31, 12], [31, 20]]) { P(x, 2, z, 'lectern[facing=west,has_book=false]'); P(x + 1, 2, z, 'skeleton_skull[rotation=4]'); if (r.chance(0.7)) s.barrel(x + O + 2, 2, z + O, 'up', 'forbidden_library_shelf'); }
-  for (let z = 27; z <= 32; z += 2) for (const x of [29, 33]) { if (x === 33 && z >= 29) continue; s.barrel(x + O, 2, z + O, 'up', 'forbidden_library_shelf'); P(x, 3, z, 'barrel[facing=up]'); }
-  for (const [x, z] of [[31, 5], [31, 18], [29, 28], [18, 30]]) { P(x - 1, 8, z, 'purpur_slab[type=top]'); P(x, 8, z, 'purpur_slab[type=top]'); P(x, 8, z + 1, 'purpur_stairs[facing=north,half=bottom,shape=straight]'); P(x - 1, 9, z, 'candle[candles=3,lit=false]'); }
-  // the chained stacks (north): free-standing shelves bound with chains
-  for (const x of [14, 18, 22]) for (let z = 2; z <= 4; z++) { P(x, 2, z, 'bookshelf'); P(x, 3, z, 'bookshelf'); P(x, 4, z, 'iron_chain[axis=y]'); }
-  // the foyer: benches, soul lanterns on the pillars
-  for (const x of [14, 22]) { P(x, 2, 34, 'purpur_stairs[facing=' + (x < 18 ? 'east' : 'west') + ',half=bottom,shape=straight]'); P(x, 2, 32, 'purpur_stairs[facing=' + (x < 18 ? 'east' : 'west') + ',half=bottom,shape=straight]'); }
-  P(18, 6, 33, 'iron_chain[axis=y]'); P(18, 5, 33, 'soul_lantern[hanging=true]');
 
-  // ---- the stair to the sanctum (north upper room, x 12-13, z 6 up to 1, y 8-13) and the sanctum over the north side
-  for (let k = 0; k <= 5; k++) for (const x of [12, 13]) {
-    P(x, 8 + k, 6 - k, 'purpur_stairs[facing=north,half=bottom,shape=straight]');
-    for (let y = 9 + k; y <= 12 + k; y++) P(x, y, 6 - k, 'air');
-    if (k) P(x, 7 + k, 6 - k, PUR);
+  // Great Reading Hall: wall-to-wall tall shelves on 1st floor (x=1, x=12) and 2nd floor gallery walls (x=1, x=12)!
+  lineWalls(1, 1, 12, 39, 2, 5, shelf);
+  lineWalls(1, 1, 12, 39, 8, 4, shelf);
+  // Ladders along Great Hall bookshelves for authentic library reach
+  for (const lz of [8, 16, 26, 34]) for (let y = 2; y <= 6; y++) if (G(2, y, lz) === 'air') P(2, y, lz, 'ladder[facing=east,waterlogged=false]');
+
+  // Great Hall Nave Pillars at x=4 and x=9 every 6 blocks (leaving wide 2-block side aisles x=2..3 & x=10..11 + 4-block central nave x=5..8 for combat kiting!)
+  for (let z = 6; z <= 36; z += 6) for (const x of [4, 9]) {
+    for (let y = 2; y <= 12; y++) P(x, y, z, (y === 2 || y === F1 || y === 12) ? PUR : PIL);
+    for (const dz of [-1, 1]) P(x, 12, z + dz, 'dark_oak_stairs[facing=' + (dz < 0 ? 'south' : 'north') + ',half=top,shape=straight]');
   }
-  const TX0 = 10, TZ0 = 0, TX1 = 26, TZ1 = 9, TY = ROOF, TH = 6;     // its walls; floor at the roof, ceiling at 19
+  // Reading Long Tables & High-Back Chairs down the spacious 4-wide central nave (x=6..7, generously spaced every 9 blocks for kiting!)
+  for (const tz of [8, 15, 25, 33]) {
+    // Long table of dark-oak top slabs & fence legs (x=6..7, z=tz..tz+1)
+    for (const tx of [6, 7]) for (let z = tz; z <= tz + 1; z++) {
+      P(tx, 2, z, 'dark_oak_slab[type=top]');
+    }
+    P(6, 3, tz, 'candle[candles=3,lit=true,waterlogged=false]');
+    P(7, 3, tz + 1, tz === 15 || tz === 25 ? 'flower_pot' : 'candle[candles=2,lit=true,waterlogged=false]');
+    // High-back dark-oak chairs on East & West ends of each long table (leaving x=5 and x=8 completely clear around pillars!)
+    P(5, 2, tz, 'dark_oak_stairs[facing=east,half=bottom,shape=straight]');
+    P(8, 2, tz + 1, 'dark_oak_stairs[facing=west,half=bottom,shape=straight]');
+  }
+  // Scattered Lecterns, Enchanting Table & Restrained Amethyst Pedestals in Great Hall
+  P(6, 2, 20, 'enchanting_table');
+  P(7, 2, 20, 'lectern[facing=west,has_book=false,powered=false]');
+  P(6, 2, 4, 'amethyst_block'); P(6, 3, 4, 'amethyst_cluster[facing=up,waterlogged=false]');
+  P(7, 2, 37, 'lectern[facing=north,has_book=false,powered=false]');
+  // Loot chest #1 (`forbidden_library`) in Great Hall 2nd-floor North reading bridge!
+  s.chest(6 + O, F1 + 1, 2 + O, 'south', 'forbidden_library');
+  P(7, F1 + 1, 2, 'lectern[facing=south,has_book=false,powered=false]');
+
+  // CHAIN-SUSPENDED "FLOATING BOOKSHELVES" hanging high in the Great Reading Hall nave (y=9..12, clear above floor combat!)
+  for (const fz of [9, 15, 25, 32]) {
+    for (let x = 5; x <= 8; x++) {
+      P(x, 9, fz, 'dark_oak_slab[type=top]');
+      P(x, 10, fz, (x === 6 || x === 7) ? chiseled('south', fz * 3 + x) : 'bookshelf');
+      if (x === 5 || x === 8) {
+        for (let y = 11; y <= 15; y++) P(x, y, fz, 'iron_chain[axis=y]');
+      }
+    }
+    P(6, 8, fz, 'soul_lantern[hanging=true,waterlogged=false]');
+    P(7, 11, fz, 'amethyst_cluster[facing=up,waterlogged=false]');
+  }
+
+  // East Rooms, Chained Stacks, Scriptorium & Upper Librarian's Study: lined shelves, desks, chairs, lecterns, enchanting
+  for (const [x0, z0, x1, z1] of [[30, 1, 39, 7], [30, 9, 39, 16], [30, 18, 39, 25], [30, 27, 39, 39], [14, 1, 28, 6]]) {
+    lineWalls(x0, z0, x1, z1, 2, 3, shelf);
+    P((x0 + x1) >> 1, 6, (z0 + z1) >> 1, 'iron_chain[axis=y]');
+    P((x0 + x1) >> 1, 5, (z0 + z1) >> 1, 'soul_lantern[hanging=true,waterlogged=false]');
+  }
+  for (const [x0, z0, x1, z1] of [[30, 1, 39, 12], [30, 14, 39, 25], [30, 27, 39, 39], [16, 31, 26, 39]]) {
+    lineWalls(x0, z0, x1, z1, 8, 3, shelf);
+    P((x0 + x1) >> 1, 12, (z0 + z1) >> 1, 'iron_chain[axis=y]');
+    P((x0 + x1) >> 1, 11, (z0 + z1) >> 1, 'soul_lantern[hanging=true,waterlogged=false]');
+  }
+  // East ground study desks, skulls, barrels & archive store
+  for (const [x, z] of [[34, 4], [34, 12], [34, 21]]) {
+    P(x, 2, z, 'lectern[facing=west,has_book=false,powered=false]');
+    P(x + 1, 2, z, 'dark_oak_slab[type=top]');
+    P(x + 1, 3, z, 'skeleton_skull[rotation=4]');
+    P(x + 2, 2, z, 'dark_oak_stairs[facing=west,half=bottom,shape=straight]');
+    s.barrel(x + O + 3, 2, z + O, 'up', 'forbidden_library_shelf');
+  }
+  for (let z = 31; z <= 37; z += 2) for (const x of [31, 33]) {
+    s.barrel(x + O, 2, z + O, 'up', 'forbidden_library_shelf');
+    P(x, 3, z, 'barrel[facing=up,open=false]');
+  }
+  // Upper Scriptorium & Librarian's Study: dark-oak reading tables, high-back chairs, enchanting table, Loot Chest #2!
+  for (const [x, z] of [[34, 6], [34, 19], [33, 31], [21, 35]]) {
+    P(x - 1, 8, z, 'dark_oak_slab[type=top]'); P(x, 8, z, 'dark_oak_slab[type=top]'); P(x + 1, 8, z, 'dark_oak_slab[type=top]');
+    P(x, 8, z + 1, 'dark_oak_stairs[facing=north,half=bottom,shape=straight]');
+    P(x - 1, 9, z, 'candle[candles=3,lit=true,waterlogged=false]');
+    P(x + 1, 9, z, 'flower_pot');
+  }
+  P(35, 8, 9, 'enchanting_table');
+  P(21, 8, 37, 'lectern[facing=north,has_book=false,powered=false]');
+  s.chest(24 + O, 8, 38 + O, 'north', 'forbidden_library');
+  // North Chained Stacks: free-standing chain-suspended floating bookshelves!
+  for (const x of [17, 21, 25]) for (let z = 2; z <= 4; z++) {
+    P(x, 2, z, 'bookshelf');
+    P(x, 3, z, chiseled('south', x * 5 + z));
+    P(x, 4, z, 'iron_chain[axis=y]');
+    P(x, 5, z, 'iron_chain[axis=y]');
+  }
+  // Foyer dark-oak waiting benches + lantern
+  for (const x of [17, 25]) {
+    P(x, 2, 36, 'dark_oak_stairs[facing=' + (x < 21 ? 'east' : 'west') + ',half=bottom,shape=straight]');
+    P(x, 2, 37, 'dark_oak_stairs[facing=' + (x < 21 ? 'east' : 'west') + ',half=bottom,shape=straight]');
+  }
+  P(21, 6, 36, 'iron_chain[axis=y]'); P(21, 5, 36, 'soul_lantern[hanging=true,waterlogged=false]');
+
+  // ---- 9. Stair to Sanctum (North Upper Room x=15..16, z=6..1, y=8..13) & Top Sanctum Tower (TX0=13..TX1=29, TZ0=0..TZ1=9)
+  for (let k = 0; k <= 5; k++) for (const x of [15, 16]) {
+    P(x, 8 + k, 6 - k, 'dark_oak_stairs[facing=north,half=bottom,shape=straight]');
+    for (let y = 9 + k; y <= 12 + k; y++) P(x, y, 6 - k, 'air');
+    if (k) P(x, 7 + k, 6 - k, DO);
+  }
+  const TX0 = 13, TZ0 = 0, TX1 = 29, TZ1 = 9, TY = ROOF, TH = 6;
   for (let x = TX0; x <= TX1; x++) for (let z = TZ0; z <= TZ1; z++) {
     const wall = x === TX0 || x === TX1 || z === TZ0 || z === TZ1, corner = (x === TX0 || x === TX1) && (z === TZ0 || z === TZ1);
-    if (!(x >= 12 && x <= 13 && z >= 1 && z <= 6)) P(x, TY, z, (x + z) % 2 ? PUR : ESB);
+    if (!(x >= 15 && x <= 16 && z >= 1 && z <= 6)) P(x, TY, z, (x + z) % 2 ? PUR : ESB);
     for (let y = TY + 1; y < TY + TH; y++) {
       const along = x === TX0 || x === TX1 ? z : x, win = wall && !corner && (y === TY + 2 || y === TY + 3) && along % 4 === 2;
-      P(x, y, z, !wall ? (x >= 12 && x <= 13 && z >= 1 && z <= 6 && y <= TY + 1 ? G(x, y, z) : 'air') : corner ? PIL : win ? 'purple_stained_glass_pane' : ESB);
+      P(x, y, z, !wall ? (x >= 15 && x <= 16 && z >= 1 && z <= 6 && y <= TY + 1 ? G(x, y, z) : 'air') : corner ? PIL : win ? 'purple_stained_glass_pane' : ESB);
     }
     P(x, TY + TH, z, PUR);
   }
-  // the cage of iron bars round the dais, chained at its corners, one bar sprung open; the grimoire's chest on bone
-  const DX = 19, DZ = 4;
+  // Sanctum iron-bar cage, chains, bone dais, Forbidden Grimoire chest, restrained amethyst crystals
+  const DX = 22, DZ = 4;
   for (let x = DX - 3; x <= DX + 3; x++) for (let z = DZ - 2; z <= DZ + 2; z++) {
     if (!(Math.abs(x - DX) === 3 || Math.abs(z - DZ) === 2)) continue;
-    if (x === DX && z === DZ + 2) continue;                          // sprung
+    if (x === DX && z === DZ + 2) continue;
     for (let y = TY + 1; y <= TY + 3; y++) P(x, y, z, 'iron_bars');
   }
   for (const [x, z] of [[DX - 3, DZ - 2], [DX + 3, DZ - 2], [DX - 3, DZ + 2], [DX + 3, DZ + 2]]) for (let y = TY + 4; y < TY + TH; y++) P(x, y, z, 'iron_chain[axis=y]');
   for (const [dx, dz] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) P(DX + dx, TY + 1, DZ + dz, 'bone_block[axis=y]');
   s.chest(DX + O, TY + 2, DZ + O, 'south', 'forbidden_library_sanctum');
-  P(DX - 1, TY + 2, DZ, 'soul_lantern[hanging=false]'); P(DX + 1, TY + 2, DZ, 'skeleton_skull[rotation=8]');
+  P(DX - 1, TY + 2, DZ, 'soul_lantern[hanging=false,waterlogged=false]'); P(DX + 1, TY + 2, DZ, 'skeleton_skull[rotation=8]');
+  P(DX - 3, TY + 1, DZ - 3, 'amethyst_block'); P(DX - 3, TY + 2, DZ - 3, 'amethyst_cluster[facing=up,waterlogged=false]');
+  P(DX + 3, TY + 1, DZ - 3, 'amethyst_block'); P(DX + 3, TY + 2, DZ - 3, 'amethyst_cluster[facing=up,waterlogged=false]');
   P(DX, TY + TH - 1, DZ, 'end_rod[facing=down]');
-  for (const [x, z] of [[11, 8], [25, 8], [25, 1]]) P(x, TY + 1, z, 'lectern[facing=' + (x < 18 ? 'east' : 'west') + ',has_book=false]');
+  for (const [x, z] of [[14, 8], [28, 8], [28, 1]]) P(x, TY + 1, z, 'lectern[facing=' + (x < 21 ? 'east' : 'west') + ',has_book=false,powered=false]');
 
-  // ---- the End city's look: eaves of upside-down purpur stairs a block out past the walls (main roof and sanctum),
-  // a purpur parapet, corner turrets with overhanging caps and end rods, banners hung under the eaves
+  // ---- 10. SEALED PITCHED DARK-OAK & PURPUR ROOFS (Great Reading Hall + Sanctum + Eaves + Hanging Lanterns!)
+  const eaves = (x0, z0, x1, z1, y) => {
+    for (let x = x0 - 1; x <= x1 + 1; x++) for (let z = z0 - 1; z <= z1 + 1; z++) {
+      const edge = x === x0 - 1 || x === x1 + 1 || z === z0 - 1 || z === z1 + 1;
+      if (!edge) continue;
+      const f = x === x0 - 1 ? 'east' : x === x1 + 1 ? 'west' : z === z0 - 1 ? 'south' : 'north';
+      const corner = (x === x0 - 1 || x === x1 + 1) && (z === z0 - 1 || z === z1 + 1);
+      P(x, y, z, corner ? 'purpur_slab[type=top]' : 'purpur_stairs[facing=' + f + ',half=top,shape=straight]');
+      P(x, y + 1, z, corner ? PUR : 'dark_oak_slab[type=bottom]');
+    }
+  };
   eaves(0, 0, N - 1, N - 1, ROOF);
   eaves(TX0, TZ0, TX1, TZ1, TY + TH);
-  for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+  // Sealed pitched dark-oak & purpur clerestory gable roof over Great Reading Hall (x = 0..13, z = 0..40, y = 13..18)!
+  for (let z = 0; z < N; z++) {
+    const endGable = z === 0 || z === N - 1;
+    const rib = z % 6 === 0;
+    for (let x = 0; x <= 13; x++) {
+      const dEdge = Math.min(x, 13 - x); // 0..6
+      const ry = ROOF + 1 + Math.floor(dEdge / 2); // 14..17
+      // Clear attic inside Great Hall up to ry-1 (giving extra height!) while keeping roof 100% solid & watertight!
+      if (!endGable && x >= 1 && x <= 12) for (let y = ROOF; y < ry; y++) P(x, y, z, 'air');
+      if (endGable) for (let y = ROOF; y <= ry; y++) P(x, y, z, (y === ry) ? PUR : ESB);
+      // Solid watertight roof deck + vertical step risers (ZERO gaps!)
+      P(x, ry, z, rib ? PUR : DO);
+      if (dEdge > 0) {
+        const prevY = ROOF + 1 + Math.floor((dEdge - 1) / 2);
+        if (ry > prevY) P(x, ry - 1, z, DO);
+      }
+      if (dEdge % 2 === 1 && dEdge < 6) {
+        P(x, ry + 1, z, (rib ? 'purpur_stairs' : 'dark_oak_stairs') + `[facing=${x < 6 ? 'east' : 'west'},half=bottom,shape=straight]`);
+      } else if (x === 6 || x === 7) {
+        P(x, ry + 1, z, rib ? PUR : 'dark_oak_slab[type=bottom]');
+      }
+    }
+    if (z === 0 || z === N - 1) { P(6, 19, z, 'end_rod[facing=up]'); P(7, 19, z, 'end_rod[facing=up]'); }
+  }
+  // Sealed pitched dark-oak & purpur gable roof over the North Sanctum (TX0=13..TX1=29, TZ0=0..TZ1=9, y=19..24)
+  for (let x = TX0; x <= TX1; x++) {
+    const endGable = x === TX0 || x === TX1;
+    const rib = (x - TX0) % 4 === 0;
+    for (let z = TZ0; z <= TZ1; z++) {
+      const dEdge = Math.min(z - TZ0, TZ1 - z); // 0..4
+      const ry = TY + TH + 1 + Math.floor(dEdge / 2); // 20..22
+      if (endGable) for (let y = TY + TH + 1; y < ry; y++) P(x, y, z, ESB);
+      P(x, ry, z, rib ? PUR : DO);
+      if (dEdge > 0) {
+        const prevY = TY + TH + 1 + Math.floor((dEdge - 1) / 2);
+        if (ry > prevY) P(x, ry - 1, z, DO);
+      }
+      if (dEdge % 2 === 1) P(x, ry + 1, z, (rib ? 'purpur_stairs' : 'dark_oak_stairs') + `[facing=${z < 4 ? 'south' : 'north'},half=bottom,shape=straight]`);
+      else if (z === 4 || z === 5) P(x, ry + 1, z, rib ? PUR : 'dark_oak_slab[type=bottom]');
+    }
+  }
+  P(21, 24, 4, PIL); P(21, 25, 4, 'end_rod[facing=up]'); P(21, 26, 4, 'end_rod[facing=up]');
+
+  // Sealed pitched dark-oak & purpur gable roof over the East Scriptorium Wing (x=29..40, z=0..33, y=13..18)!
+  for (let z = 0; z <= 33; z++) {
+    const endGable = z === 0 || z === 33;
+    const rib = z % 6 === 0;
+    for (let x = 29; x <= 40; x++) {
+      const dEdge = Math.min(x - 29, 40 - x); // 0..5
+      const ry = ROOF + 1 + Math.floor(dEdge / 2); // 14..16
+      if (endGable) for (let y = ROOF + 1; y < ry; y++) P(x, y, z, ESB);
+      P(x, ry, z, rib ? PUR : DO);
+      if (dEdge > 0) {
+        const prevY = ROOF + 1 + Math.floor((dEdge - 1) / 2);
+        if (ry > prevY) P(x, ry - 1, z, DO);
+      }
+      if (dEdge % 2 === 1 && dEdge < 5) {
+        P(x, ry + 1, z, (rib ? 'purpur_stairs' : 'dark_oak_stairs') + `[facing=${x < 34 ? 'east' : 'west'},half=bottom,shape=straight]`);
+      } else if (x === 34 || x === 35) {
+        P(x, ry + 1, z, rib ? PUR : 'dark_oak_slab[type=bottom]');
+      }
+    }
+    if (z === 0 || z === 33) P(34, 18, z, 'end_rod[facing=up]');
+  }
+  // Roof terrace parapets & clean stone border trim around Cloister courtyard
+  for (let x = 14; x < N; x++) for (let z = 0; z < N; z++) {
     const inYard = x >= CX0 && x <= CX1 && z >= CZ0 && z <= CZ1, inTower = x >= TX0 && x <= TX1 && z >= TZ0 && z <= TZ1;
     if (inYard || inTower) continue;
-    if (x === 0 || z === 0 || x === N - 1 || z === N - 1) P(x, ROOF + 1, z, (x + z) % 3 ? 'purpur_slab[type=bottom]' : ESB);
+    const yardBorder = (x === CX0 - 1 || x === CX1 + 1) && z >= CZ0 - 1 && z <= CZ1 + 1
+      || (z === CZ0 - 1 || z === CZ1 + 1) && x >= CX0 - 1 && x <= CX1 + 1;
+    if (yardBorder) { P(x, ROOF, z, PUR); P(x, ROOF + 1, z, DFENCE); }
+    if (x === N - 1 || z === 0 || z === N - 1) if (G(x, ROOF + 1, z) === 'air' || !G(x, ROOF + 1, z)) P(x, ROOF + 1, z, (x + z) % 3 ? 'purpur_slab[type=bottom]' : ESB);
   }
-  for (const [x, z] of [[-1, -1], [N, -1], [-1, N], [N, N]]) P(x, ROOF + 2, z, 'end_rod[facing=up]');
-  // eaves at the upper floor's level too (round 4: every floor has its eaves)
+  // Eaves at 2nd floor (F1 = 7) + hanging soul lanterns & end rods under eaves!
   for (let x = -1; x <= N; x++) for (let z = -1; z <= N; z++) {
     const edge = x === -1 || x === N || z === -1 || z === N;
     if (!edge) continue;
     const corner = (x === -1 || x === N) && (z === -1 || z === N);
     const f = x === -1 ? 'east' : x === N ? 'west' : z === -1 ? 'south' : 'north';
     P(x, F1, z, corner ? 'purpur_slab[type=top]' : 'purpur_stairs[facing=' + f + ',half=top,shape=straight]');
+    const along = (x === -1 || x === N) ? z : x;
+    if (!corner && along > 2 && along < N - 2 && along % 10 === 5) {
+      P(x, ROOF - 1, z, 'soul_lantern[hanging=true]');
+    }
   }
-  // ---- the spiral stair room (south-east corner, ring round a purpur pillar at (33, 32)) from the ground floor to the roof
+  for (const [x, z] of [[-1, -1], [N, -1], [-1, N], [N, N]]) { P(x, ROOF + 2, z, 'end_rod[facing=up]'); P(x, ROOF - 1, z, 'end_rod[facing=down]'); }
+
+  // ---- 11. SE Corner Spiral Stair Tower (SX=37, SZ=36) climbing Ground -> Upper -> Roof Terrace!
   {
-    const SX = 33, SZ = 32;
+    const SX = 37, SZ = 36;
     for (let x = SX - 2; x <= SX + 2; x++) for (let z = SZ - 2; z <= SZ + 2; z++) for (let y = 2; y <= ROOF - 1; y++) P(x, y, z, ESB);
     const ring = [[SX - 1, SZ - 1], [SX, SZ - 1], [SX + 1, SZ - 1], [SX + 1, SZ], [SX + 1, SZ + 1], [SX, SZ + 1], [SX - 1, SZ + 1], [SX - 1, SZ]];
     for (const [x, z] of ring) for (let y = 2; y <= ROOF + 3; y++) P(x, y, z, 'air');
@@ -2187,15 +2401,13 @@ function forbiddenLibrary(seed) {
     const dirOf = (a2, b2) => b2[0] > a2[0] ? 'east' : b2[0] < a2[0] ? 'west' : b2[1] > a2[1] ? 'south' : 'north';
     for (let k = 0; k <= 11; k++) {
       const cell = ring[k % 8], next = ring[(k + 1) % 8];
-      P(cell[0], 2 + k, cell[1], 'purpur_stairs[facing=' + dirOf(cell, next) + ',half=bottom,shape=straight]');
-      if (k) P(cell[0], 1 + k, cell[1], PUR);
+      P(cell[0], 2 + k, cell[1], 'dark_oak_stairs[facing=' + dirOf(cell, next) + ',half=bottom,shape=straight]');
+      if (k) P(cell[0], 1 + k, cell[1], DO);
     }
-    for (let i = 4; i <= 7; i++) P(ring[i][0], ROOF, ring[i][1], PUR);        // the landing at the top
-    door(SX - 2, SZ, SX - 2, SZ, 2, 2);                                         // from the store room
-    door(SX - 2, SZ + 1, SX - 2, SZ + 1, 8, 2);                                 // from the scriptorium (onto the 7th step)
-    for (let y = 2; y <= ROOF - 1; y += 4) { P(SX + 2, y + 1, SZ, 'purple_stained_glass_pane'); }
-    P(SX, ROOF + 3, SZ - 1 + 0, 'air');
-    // the little roof house over it: walls, a doorway west onto the roof, an overhanging cap, an end rod
+    for (let i = 4; i <= 7; i++) P(ring[i][0], ROOF, ring[i][1], DO);
+    door(SX - 2, SZ, SX - 2, SZ, 2, 2);
+    door(SX - 2, SZ + 1, SX - 2, SZ + 1, 8, 2);
+    for (let y = 2; y <= ROOF - 1; y += 4) P(SX + 2, y + 1, SZ, 'purple_stained_glass_pane');
     for (let x = SX - 2; x <= SX + 2; x++) for (let z = SZ - 2; z <= SZ + 2; z++) {
       const wall = x === SX - 2 || x === SX + 2 || z === SZ - 2 || z === SZ + 2;
       for (let y = ROOF + 1; y <= ROOF + 3; y++) if (wall) P(x, y, z, (Math.abs(x - SX) === 2 && Math.abs(z - SZ) === 2) ? PIL : ESB);
@@ -2203,26 +2415,22 @@ function forbiddenLibrary(seed) {
     door(SX - 2, SZ, SX - 2, SZ, ROOF + 1, 2);
     P(SX + 2, ROOF + 2, SZ, 'purple_stained_glass_pane'); P(SX, ROOF + 2, SZ + 2, 'purple_stained_glass_pane');
     eaves(SX - 2, SZ - 2, SX + 2, SZ + 2, ROOF + 4);
-    for (let x = SX - 2; x <= SX + 2; x++) for (let z = SZ - 2; z <= SZ + 2; z++) P(x, ROOF + 4, z, PUR);
-    P(SX, ROOF + 6, SZ, 'end_rod[facing=up]');
+    for (let x = SX - 2; x <= SX + 2; x++) for (let z = SZ - 2; z <= SZ + 2; z++) P(x, ROOF + 4, z, DO);
+    P(SX, ROOF + 5, SZ, PUR); P(SX, ROOF + 6, SZ, 'end_rod[facing=up]');
     P(SX - 3, ROOF + 2, SZ - 1, 'magenta_wall_banner[facing=west]', BANNER);
   }
   for (const [x, z] of [[TX0 - 1, TZ0 - 1], [TX1 + 1, TZ0 - 1], [TX0 - 1, TZ1 + 1], [TX1 + 1, TZ1 + 1]]) P(x, TY + TH + 2, z, 'end_rod[facing=up]');
-  P(18, TY + TH + 1, 4, PUR); P(18, TY + TH + 2, 4, 'end_rod[facing=up]');
-  // banners on the outer walls under the eaves, between the pillars
-  for (let k = 3; k < N - 1; k += 6) {
+  // Banners on outer walls under eaves + end rods at courtyard corners
+  for (let k = 5; k < N - 2; k += 10) {
     P(k, 11, -1, 'magenta_wall_banner[facing=north]', BANNER); P(k, 11, N, 'magenta_wall_banner[facing=south]', BANNER);
     P(-1, 11, k, 'magenta_wall_banner[facing=west]', BANNER); P(N, 11, k, 'magenta_wall_banner[facing=east]', BANNER);
   }
-  for (const x of [14, 22]) P(x, TY + 4, -1, 'magenta_wall_banner[facing=north]', BANNER);
-  // end rods by the door and over the courtyard's corners
   for (const [x, z] of [[CX0, CZ0], [CX1, CZ0], [CX0, CZ1], [CX1, CZ1]]) P(x, ROOF + 1, z, 'end_rod[facing=up]');
-  // the keepers: shulkers in the hall, the east rooms and the sanctum
-  // Glory G1: the Scrolls of Biting - spawners in the great hall, the east rooms, the chained stacks and the scriptorium,
-  // and three keeping the sanctum
-  for (const [x, y, z] of [[5, 2, 10], [5, 2, 25], [33, 2, 13], [16, 2, 5], [31, 8, 8], [31, 8, 20]]) s.spawner(x + O, y, z + O, 'spirecraft:scroll_of_biting');
-  for (const [x, z] of [[14, 3], [14, 6], [24, 4]]) s.entity(x + O, TY + 1, z + O, { id: 'spirecraft:scroll_of_biting', PersistenceRequired: { t: 1, v: 1 } });
-  for (const [x, y, z] of [[2, 2, 20], [34, 2, 2], [34, 8, 20], [24, TY + 1, 7]]) s.entity(x + O, y, z + O, { id: 'minecraft:shulker', Color: { t: 1, v: 10 }, AttachFace: { t: 1, v: 0 }, PersistenceRequired: { t: 1, v: 1 } });
+
+  // ---- 12. Keepers: Scroll of Biting spawners (6), Sanctum Scroll of Biting guards (3), purple Shulkers (4)
+  for (const [x, y, z] of [[6, 2, 11], [6, 2, 29], [36, 2, 13], [19, 2, 5], [35, 8, 8], [35, 8, 21]]) s.spawner(x + O, y, z + O, 'spirecraft:scroll_of_biting');
+  for (const [x, z] of [[17, 3], [17, 6], [27, 4]]) s.entity(x + O, TY + 1, z + O, { id: 'spirecraft:scroll_of_biting', PersistenceRequired: { t: 1, v: 1 } });
+  for (const [x, y, z] of [[2, 2, 20], [37, 2, 2], [37, 8, 20], [27, TY + 1, 7]]) s.entity(x + O, y, z + O, { id: 'minecraft:shulker', Color: { t: 1, v: 10 }, AttachFace: { t: 1, v: 0 }, PersistenceRequired: { t: 1, v: 1 } });
   return s.save('forbidden_library/' + seed);
 }
 const libraryTemplates = [forbiddenLibrary(1)];
