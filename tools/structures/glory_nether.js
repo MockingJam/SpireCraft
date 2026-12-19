@@ -382,7 +382,7 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     }
     s.set(54, F + 2, ZM + 1, 'ancient_debris');
     mob(s, 49, F + 1, 24, 'axebot');
-    mob(s, 36, F + 1, 29, 'axebot');
+    mob(s, 36, F + 1, 30, 'axebot');
     mob(s, 23, F + 1, 35, 'axebot');
 
     // ---- Overhead Width-3 Nether-Brick Inspection Catwalk (deck y = 7, railing y = 8)

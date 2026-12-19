@@ -747,6 +747,6 @@ module.exports = function end({ Struct, rng, loot, special }) {
 
   const spires = [aeonSpire(1)];
   special('aeon_spire', 'spirecraft:cave_template', ['minecraft:end_highlands', 'minecraft:end_midlands'],
-    40, 14, { templates: spires, mode: 'open_ground', sink: 1, step: 'surface_structures' });
+    40, 14, { templates: spires, mode: 'open_ground', sink: 1, footprint: 18, step: 'surface_structures' });
   return { spires };
 };
