@@ -73,13 +73,14 @@ const bones = [
       // Smooth mid-dome tier & rounded top crown
       B([-7.5, 18.5, -7], [15, 2, 14], capM),
       B([-5, 20.5, -4.5], [10, 1, 9], capM),
-      // Raised 3D lime-green warts dotting the scarlet dome (unmistakable Fogmog anchor!)
-      B([-6, 20, -3], [3, 1, 3], wartM),
-      B([3.5, 20, 1], [3, 1, 2], wartM),
-      B([-1, 21.5, -1.5], [3, 1, 3], wartM),
-      B([4.5, 18.5, -5.5], [2, 1, 2], wartM),
-      B([-7, 18, 3.5], [2, 1, 2], wartM),
-      B([0.5, 18.5, 5.5], [3, 1, 2], wartM),
+      // Raised 3D lime-green warts sitting cleanly on exterior dome surfaces (zero burial or coplanar overlap!)
+      B([-1.5, 21.5, -1.5], [3, 1, 3], wartM),
+      B([-7, 20.5, -3], [2, 1, 3], wartM),
+      B([5, 20.5, 1], [2, 1, 3], wartM),
+      B([-2, 20.5, -6.5], [3, 1, 2], wartM),
+      B([1, 20.5, 4.5], [3, 1, 2], wartM),
+      B([7.5, 18.5, -4], [2, 1, 2], wartM),
+      B([-9.5, 18.5, 2], [2, 1, 2], wartM),
     ],
   },
   // Cleanly angled drooping red eaves tucked flush around the broad scarlet dome (zero overhang tabs!)
@@ -101,18 +102,18 @@ const bones = [
     ],
   })),
 
-  // Sturdy mossy olive root feet planted solidly at y = 0 with splayed root-toes
+  // Sturdy mossy olive root feet planted solidly at y = 0 with splayed root-toes (flush, zero coplanar overlap!)
   ...[['leg_l', -1], ['leg_r', 1]].map(([n, s]) => ({
     name: n,
     parent: 'body',
-    pivot: [s * 2.5, 3.5, 0],
+    pivot: [s * 2.3, 3, 0],
     cubes: [
-      B([s * 2.5 - 1.5, 1, -2], [3, 3, 4], rootM),
-      // Broad grounded root-foot pad with splayed toes
-      B([s * 2.5 - 2, 0, -3], [4, 1, 5], rootM),
-      B([s * 2.5 - 2, 0, -4.5], [1, 1, 2], rootM),
-      B([s * 2.5 - 0.5, 0, -4.5], [1, 1, 2], rootM),
-      B([s * 2.5 + 1, 0, -4.5], [1, 1, 2], rootM),
+      B([s * 2.3 - 1.5, 1, -2], [3, 2, 4], rootM),
+      // Broad grounded root-foot pad with splayed toes placed flush in front (z = -5..-3)
+      B([s * 2.3 - 2, 0, -3], [4, 1, 5], rootM),
+      B([s * 2.3 - 2, 0, -5], [1, 1, 2], rootM),
+      B([s * 2.3 - 0.5, 0, -5], [1, 1, 2], rootM),
+      B([s * 2.3 + 1, 0, -5], [1, 1, 2], rootM),
     ],
   })),
 ];

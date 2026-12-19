@@ -75,13 +75,13 @@ const bones = [
       B([s * 3 - (s < 0 ? 2 : 0), 3.2, -1], [2, 4, 2], ink),
     ],
   })),
-  // Separated cute stubby ink legs/feet planted cleanly at y = 0 (NOT a fused single block!)
+  // Separated cute stubby ink legs/feet planted cleanly at y = 0 (stacked flush at y = 1, zero Z-fighting!)
   ...[['leg_l', -1], ['leg_r', 1]].map(([n, s]) => ({
     name: n,
     parent: 'body',
     pivot: [s * 1.8, 3, 0],
     cubes: [
-      B([s * 1.8 - 1, 0.5, -1], [2, 3, 2], ink),
+      B([s * 1.8 - 1, 1, -1], [2, 3, 2], ink),
       B([s * 1.8 - 1, 0, -2], [2, 1, 3], inkTip),
     ],
   })),

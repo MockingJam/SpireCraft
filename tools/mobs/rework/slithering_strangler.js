@@ -49,43 +49,43 @@ const bones = [
     name: 'body',
     pivot: [0, 2.5, 2],
     cubes: [
-      // Main grounded front-right coil loop
+      // Main grounded front coil loop (flush segments z = -2..3, 3..8, 8..12 — zero coplanar overlap!)
       B([-5, 0, -2], [10, 4, 5], scales, { faceMat: { down: belly } }),
       // Rear grounded coil arc forming a lush continuous coiled mound
-      B([-6, 0, 2.5], [12, 4, 5], scales, { faceMat: { down: belly } }),
-      B([-4.5, 0, 7], [9, 3, 4], scales, { faceMat: { down: belly } }),
+      B([-6, 0, 3], [12, 4, 5], scales, { faceMat: { down: belly } }),
+      B([-4.5, 0, 8], [9, 3, 4], scales, { faceMat: { down: belly } }),
       // Upper overlapping inner coil where the rearing neck emerges smoothly
       B([-3.5, 3, -1], [7, 3, 7], scales),
     ],
   },
   // Angled ivory bramble thorns bristling around the outer grounded coil
-  thorn('coil_th0', 'body', [-6.2, 2.5, 3.5], [0, 0, -55], 3),
-  thorn('coil_th1', 'body', [6.2, 2.5, 3.5], [0, 0, 55], 3),
+  thorn('coil_th0', 'body', [-6.2, 2.5, 4.5], [0, 0, -55], 3),
+  thorn('coil_th1', 'body', [6.2, 2.5, 4.5], [0, 0, 55], 3),
   thorn('coil_th2', 'body', [-5.2, 3, -0.5], [-20, 0, -45], 3),
   thorn('coil_th3', 'body', [5.2, 3, -0.5], [-20, 0, 45], 3),
-  thorn('coil_th4', 'body', [-3.5, 3.5, 9], [35, 0, -30], 3),
-  thorn('coil_th5', 'body', [3.5, 3.5, 9], [35, 0, 30], 3),
+  thorn('coil_th4', 'body', [-3.5, 3.5, 10], [35, 0, -30], 3),
+  thorn('coil_th5', 'body', [3.5, 3.5, 10], [35, 0, 30], 3),
   thorn('coil_th6', 'body', [0, 6.2, 3.5], [25, 0, 0], 3),
 
-  // Trailing curled serpent tail extending cleanly out of the coil on ground y = 0 (wags in scripted()!)
+  // Trailing curled serpent tail extending cleanly out of the coil on ground (offset 0.04 in Y to prevent coplanar floor Z-fighting!)
   {
     name: 'tail',
     parent: 'body',
-    pivot: [3.5, 2, 8.5],
+    pivot: [3.5, 2, 10],
     rot: [0, -38, 0],
     cubes: [
-      B([2, 0, 8], [3, 3, 6], scales, { faceMat: { down: belly } }),
+      B([2, 0.04, 10], [3, 3, 6], scales, { faceMat: { down: belly } }),
     ],
   },
-  thorn('tail_th0', 'tail', [4.5, 2.2, 11], [0, 0, 50], 2),
+  thorn('tail_th0', 'tail', [4.5, 2.2, 13], [0, 0, 50], 2),
   {
     name: 'tail_1',
     parent: 'tail',
-    pivot: [3.5, 1.5, 13.5],
+    pivot: [3.5, 1.5, 15.5],
     rot: [0, -35, 0],
     cubes: [
-      B([2.5, 0, 13.5], [2, 2, 5], scales),
-      B([3, 0, 18], [1, 1, 3], thornM),
+      B([2.5, 0.08, 15.5], [2, 2, 5], scales),
+      B([3, 0.08, 20.5], [1, 1, 3], thornM),
     ],
   },
 

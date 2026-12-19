@@ -94,9 +94,9 @@ const bones = [
       // Core strictly inset >= 1.5px from outer shell on every side (NO Z-fighting!)
       B([-3.5, 1.5, -3], [7, 5, 6], core),
       B([-2.5, 6.5, -2], [5, 2, 4], core),
-      // Two dark glossy seed-eyes peering forward from just inside the front gel wall
-      B([-2.5, 5, -3.2], [1, 2, 1], seedHull),
-      B([1.5, 5, -3.2], [1, 2, 1], seedHull),
+      // Two dark glossy seed-eyes peering forward from just inside the front gel wall (shifted clear of y=5.0 shell seam!)
+      B([-2.5, 5.2, -3.2], [1, 2, 1], seedHull),
+      B([1.5, 5.2, -3.2], [1, 2, 1], seedHull),
       // Suspended rosy seed kernels inside the translucent lower belly
       B([-2, 2, -2.8], [2, 2, 1], seedPink),
       B([1, 2.5, 1.5], [2, 2, 2], seedPink),
