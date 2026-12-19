@@ -34,8 +34,10 @@ const STS2 = {
   frog_knight: [331, 286], devoted_sculptor: [397, 261], slimed_berserker: [335, 621], the_lost: [170, 109], the_forgotten: [110, 182],
   // Glory G3 (the Soul Nexus ~ from its render: it has no idle sprite)
   axebot: [369, 333], soul_nexus: [360, 250], test_subject: [260, 405],
-  // Glory v2 / G4 (~ the beetle and the trainer from the Frog Knight sprite; the owl and the hourglass from their renders)
-  rhino_beetle: [200, 330], frog_trainer: [235, 170], owl_magistrate: [400, 380], aeonglass: [560, 480],
+  // Glory v2 / G4 (~ the beetle from the Frog Knight sprite; the owl and the hourglass from their renders). The trainer
+  // (issue #55) is drawn at the knight's own scale: on a Rhino Beetle it sits like the knight's rider, and on foot it stands
+  // about as tall as a knight (the first guess, 235 x 170, drew it at 3/4 of that - a small frog on a big beetle).
+  rhino_beetle: [200, 330], frog_trainer: [316, 229], owl_magistrate: [400, 380], aeonglass: [560, 480],
 };
 // Bosses this big cannot move through caves at full width: their hitbox is capped (the model may reach past it).
 const HIT_CAP_W = 5.0, HIT_CAP_H = 5.0;
