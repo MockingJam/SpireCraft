@@ -212,7 +212,7 @@
 
 ## 渲染器对应
 
-`tools/draw_pixel_art.js`：
+`tools/draw_pixel_art.js`（`tools/draw_pixel_art_node.js` 在 Node 里运行同一套渲染代码，不需要 Blockbench）：
 - `shade:'volume'`（默认）：体积光照（漫反射 + 柔和镜面高光）；`groups` 让多个区域共用一个曲面（草莓籽随果实一起受光）。
 - `blend`：同一区域在两条色阶之间按方向渐变，有序抖动过渡（芒果、梨子）。
 - `tex` / `texMix`：把原版纹理的明暗叠加到区域上（紫水晶茄子用原版紫水晶块）。

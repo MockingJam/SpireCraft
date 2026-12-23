@@ -147,6 +147,7 @@ CI 不会运行游戏，也不检查 `src/generated` 是否和 datagen 一致。
 | `node tools/mobs/build_mobs.js` | 根据 `tools/mobs/specs*.js` 生成生物模型 `client/model/MobLayers.java` 和实体贴图，**不要手改这些生成结果** |
 | `node tools/structures/build.js` | 生成结构 NBT 模板和战利品表，写入 `src/main/resources` |
 | `node tools/gen_commands_doc.js` | 根据模组数据重新生成 [docs/COMMANDS.md](docs/COMMANDS.md) |
+| `node tools/draw_pixel_art_node.js <原版资源解压目录> <名称,…>` | 不开 Blockbench 渲染 `tools/pixel_art_defs.js` 里的贴图；`--sheet` 出预览图，`--check` 只和仓库里的贴图比对 |
 | `pwsh tools/selftest.ps1` | 用 `runServer` 在临时目录里运行 `dev/SelfTest`（环境变量 `SPIRECRAFT_SELFTEST=1`） |
 | `pwsh tools/shots.ps1 <脚本>` | 用 `runClient` 按脚本自动截图（`dev/ClientShots`，环境变量 `SPIRECRAFT_SHOTS`），输出到 `run/screenshots/` |
 

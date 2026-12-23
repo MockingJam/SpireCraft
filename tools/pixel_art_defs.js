@@ -1153,3 +1153,7 @@ module.exports = [
   reshade('orichalcum_block', 'block/orichalcum_block.png', 'block/diamond_block.png', 'all', R.oriMetal, { range: [0.32, 0.92] }),
   reshade('brimstone_block', 'block/brimstone_block.png', 'block/raw_gold_block.png', 'all', R.sulfur, { range: [0.1, 0.9] }),
 ];
+
+// The second batch of relics (#11) has its own file; it draws with the palettes and helpers of this one.
+module.exports.helpers = { R, shift, item, reshade, draw, drawAA, drawAAAt, circ, smin, seg, poly, rnd, scatter, smooth, teardrop, pathAt, pathSide, frame, rot, wave, octagon };
+module.exports.push(...require('./pixel_art_relics2.js')(module.exports.helpers));
