@@ -126,10 +126,10 @@ const bones = [
       B([-3.9, 12.2, -17.8], [1, 2, 2], glowGold),
       B([2.9, 12.2, -17.8], [1, 2, 2], glowGold),
       // ICONIC SOLID 3D GLOWING GOLD RING clamped horizontally/vertically in jaws (4 clean 1px emissive bars!)
-      B([-3.5, 11.2, -23.6], [7, 1, 1], glowGold),                           // top arc of gold ring
-      B([-3.5, 5.2, -23.6], [7, 1, 1], glowGold),                            // bottom arc of gold ring
-      B([-4.5, 6.2, -23.6], [1, 5, 1], glowGold),                            // left rim of gold ring
-      B([3.5, 6.2, -23.6], [1, 5, 1], glowGold),                             // right rim of gold ring
+      B([-3.5, 11.2, -23.2], [7, 1, 1], glowGold),                           // top arc of gold ring
+      B([-3.5, 5.2, -23.2], [7, 1, 1], glowGold),                            // bottom arc of gold ring
+      B([-4.5, 6.2, -23.2], [1, 5, 1], glowGold),                            // left rim of gold ring
+      B([3.5, 6.2, -23.2], [1, 5, 1], glowGold),                             // right rim of gold ring
     ],
   },
   // sweeping curved dark wyvern horns arching back from head crest

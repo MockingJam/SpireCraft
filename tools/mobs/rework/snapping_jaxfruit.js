@@ -119,7 +119,7 @@ const bones = [
     ],
   },
   // Broad rosette of curved emerald ground leaves cradling the base of the fruit at y = 0.5
-  ...crownRing('base_leaf', 'body', 6, 5.8, 1.2, 76, 5, 6, leafM, leafMask, 30),
+  ...crownRing('base_leaf', 'body', 6, 5.0, 1.2, 76, 5, 6, leafM, leafMask, 30),
 
   // Upper floral crown (head bone)
   {

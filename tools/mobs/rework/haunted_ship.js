@@ -132,10 +132,10 @@ const bones = [
       // Splintered main mast rising high from mid-deck (x = -1..1, z = 1..3)
       B([-1, 19.0, 1.0], [2, 19, 2], trimWood),
       B([-0.5, 38.0, 1.5], [1, 3, 1], trimWood), // jagged splintered mast peak
-      // Horizontal timber crossyard spar mounted forward of the mast (z = -0.8..0.2)
-      B([-9.5, 34.0, -0.8], [19, 1, 1], trimWood),
+      // Horizontal timber crossyard spar mounted forward of the mast (z = 0.2..1.2, lashed to it)
+      B([-9.5, 34.0, 0.2], [19, 1, 1], trimWood),
       // Secondary lower stub yard
-      B([-7.0, 23.0, -0.8], [14, 1, 1], trimWood),
+      B([-7.0, 23.0, 0.2], [14, 1, 1], trimWood),
       // Glowing spectral pennant streaming from masthead
       B([0.8, 37.5, 1.8], [0, 3, 7], ghostPennant, {
         mask: (f, x, y, w, h) => y >= Math.floor(x / 3) && y < h - Math.floor(x / 4),
@@ -147,7 +147,7 @@ const bones = [
   rotBox('bowsprit', 'body', [0, 20.2, -23.2], [2, 2, 10], [-22, 0, 0], trimWood),
 
   // Billowing tattered translucent ghostly cyan sail hanging directly from the crossyard (zero gap & zero Z-fighting!)
-  rotBox('sail_main', 'body', [0, 28.4, -1.2], [16, 11, 0], [-6, 0, 0], ghostSail, {
+  rotBox('sail_main', 'body', [0, 28.4, -0.2], [16, 11, 0], [-6, 0, 0], ghostSail, {
     mask: (f, x, y, w, h) => {
       // Torn bottom tatters & ragged holes along the edges
       if (!ragged(3, 91)(f, x, y, w, h)) return false;
@@ -157,7 +157,7 @@ const bones = [
     },
   }),
   // Upper smaller tattered topsail puff
-  rotBox('sail_top', 'body', [-0.5, 36.2, -1.1], [10, 4, 0], [-5, 0, 0], ghostSail, {
+  rotBox('sail_top', 'body', [-0.5, 36.2, 0.2], [10, 4, 0], [-5, 0, 0], ghostSail, {
     mask: ragged(2, 97),
   }),
 

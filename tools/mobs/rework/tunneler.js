@@ -57,23 +57,23 @@ const arms = [['arm_l', -1], ['arm_r', 1]].flatMap(([n, s]) => [
   {
     name: n + '_spade',
     parent: n,
-    pivot: [s * 9.8, 6.8, -9.2],
-    rot: [14, s * -18, s * -16],
+    pivot: [s * 8, 6.8, -8],
+    rot: [40, s * -8, s * -10],
     cubes: [
-      B([s * 9.8 - 3, 3.6, -13.2], [6, 3, 7], carapace, { inflate: 0.04 }),  // broad shovel palm
-      B([s * 9.8 - 2.5, 6.0, -12.4], [5, 1, 5], carapaceDark),               // armored wrist ridge
+      B([s * 8 - 3, 3.6, -10.6], [6, 3, 5], carapace, { inflate: 0.04 }),    // broad shovel palm
+      B([s * 8 - 2.5, 6.0, -10], [5, 1, 4], carapaceDark),                   // armored wrist ridge
       // 3 distinct 3D dark chitin digging claw tines along the leading edge!
-      B([s * 9.8 - 2.6, 2.8, -15.4], [1, 2, 3], tineDark),
-      B([s * 9.8 - 0.5, 2.6, -15.8], [1, 2, 3], tineDark),
-      B([s * 9.8 + 1.6, 2.8, -15.4], [1, 2, 3], tineDark),
+      B([s * 8 - 2.6, 3.9, -12.2], [1, 2, 2], tineDark),
+      B([s * 8 - 0.5, 3.7, -12.5], [1, 2, 2], tineDark),
+      B([s * 8 + 1.6, 3.9, -12.2], [1, 2, 2], tineDark),
     ],
   },
 ]);
 
 // --- 4 sturdy splayed maroon hind legs grounded cleanly at y ≈ 0.0
 const legs = [
-  ['leg_l1', -1, 3.2, 10],  ['leg_r1', 1, 3.2, -10],
-  ['leg_l2', -1, 7.8, -18], ['leg_r2', 1, 7.8, 18],
+  ['leg_l1', -1, 1.6, 6],  ['leg_r1', 1, 1.6, -6],
+  ['leg_l2', -1, 5.8, -10], ['leg_r2', 1, 5.8, 10],
 ].flatMap(([n, s, z, ry]) => [
   {
     name: n,
@@ -84,15 +84,15 @@ const legs = [
       B([s * 5.2 - 1, 4.6, z - 1], [2, 2, 2], carapaceDark, { inflate: 0.08 }),
     ],
   },
-  rotBox(n + '_fem', n, [s * 7.6, 6.2, z], [5, 2, 2], [0, 0, s * -18], carapace, { inflate: 0.04 }),
+  rotBox(n + '_fem', n, [s * 6.8, 6.2, z], [3, 2, 2], [0, 0, s * -20], carapace, { inflate: 0.04 }),
   {
     name: n + '_shin',
     parent: n,
-    pivot: [s * 9.6, 6.6, z],
-    rot: [0, 0, s * -10],
+    pivot: [s * 7.8, 6.6, z],
+    rot: [0, 0, s * -4],
     cubes: [
-      B([s * 9.6 - 1, 1.15, z - 1], [2, 6, 2], carapaceDark),
-      B([s * 9.6 - 1, 0.15, z - 1.5], [2, 1, 3], tineDark),
+      B([s * 7.8 - 1, 1.08, z - 1], [2, 6, 2], carapaceDark),
+      B([s * 7.8 - 1, 0.08, z - 1.5], [2, 1, 3], tineDark),
     ],
   },
 ]);
@@ -103,7 +103,7 @@ const bones = [
     name: 'body',
     pivot: [0, 7, 0],
     cubes: [
-      B([-5, 3.4, -6], [10, 3, 12], belly),                                  // pale shaded underbelly
+      B([-5, 3.4, -6], [10, 3, 10], belly),                                  // pale shaded underbelly
       B([-6.5, 6.4, -7.2], [13, 6, 10], carapace),                           // massive armored pronotum core
       B([-5.5, 12.4, -6.2], [11, 2, 8], carapace),                           // high rounded dorsal dome
     ],
@@ -113,9 +113,9 @@ const bones = [
   rotBox('shell_r', 'body', [6.4, 9.8, -2.2], [3, 6, 10], [0, 0, 14], carapace, { inflate: 0.04 }),
   rotBox('brow_hood', 'body', [0, 12.4, -7.4], [11, 3, 3], [24, 0, 0], carapaceDark, { inflate: 0.04 }),
   // 3 tapering ribbed abdomen segments arching cleanly rearward
-  rotBox('abd_1', 'body', [0, 8.6, 5.2], [11, 7, 5], [-10, 0, 0], abdRibs, { inflate: 0.02 }),
-  rotBox('abd_2', 'body', [0, 7.6, 9.4], [9, 6, 5], [-18, 0, 0], abdRibs),
-  rotBox('abd_3', 'body', [0, 6.2, 13], [6, 4, 4], [-26, 0, 0], carapaceDark),
+  rotBox('abd_1', 'body', [0, 8.6, 4], [11, 7, 4], [-10, 0, 0], abdRibs, { inflate: 0.02 }),
+  rotBox('abd_2', 'body', [0, 7.7, 6.8], [9, 6, 3], [-18, 0, 0], abdRibs),
+  rotBox('abd_3', 'body', [0, 6.7, 9], [6, 4, 3], [-26, 0, 0], carapaceDark),
   // --- Blush-pink mole head tucked under the pronotum brow + bulbous snout + curved feelers
   {
     name: 'head',
@@ -127,8 +127,8 @@ const bones = [
     ],
   },
   // curving dark sensory feelers arching forward-up from brow
-  ...horn('feeler_l', 'head', [-2.2, 9.8, -10.2], [[3, 1, 32, -18], [3, 1, 24, -14], [3, 1, 18, -10]], feelerMat),
-  ...horn('feeler_r', 'head', [2.2, 9.8, -10.2], [[3, 1, 32, 18], [3, 1, 24, 14], [3, 1, 18, 10]], feelerMat),
+  ...horn('feeler_l', 'head', [-2.2, 9.8, -10.2], [[3, 1, 14, -18], [3, 1, 16, -14], [3, 1, 18, -10]], feelerMat),
+  ...horn('feeler_r', 'head', [2.2, 9.8, -10.2], [[3, 1, 14, 18], [3, 1, 16, 14], [3, 1, 18, 10]], feelerMat),
   ...arms,
   ...legs,
 ];

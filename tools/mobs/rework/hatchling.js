@@ -49,9 +49,9 @@ const eyeFace = (x, y) => {
 
 // --- 6 short splayed orange hatchling legs (grounded cleanly at y ≈ 0.0)
 const legs = [
-  ['leg_l0', -1, -2.5, 22], ['leg_r0', 1, -2.5, -22],
-  ['leg_l1', -1,  0.5,  0], ['leg_r1', 1,  0.5,   0],
-  ['leg_l2', -1,  3.5, -22], ['leg_r2', 1,  3.5, 22],
+  ['leg_l0', -1, -2.2, 12], ['leg_r0', 1, -2.2, -12],
+  ['leg_l1', -1,  0.2,  0], ['leg_r1', 1,  0.2,   0],
+  ['leg_l2', -1,  2.6, -12], ['leg_r2', 1,  2.6, 12],
 ].flatMap(([n, s, z, ry]) => [
   {
     name: n,
@@ -62,15 +62,15 @@ const legs = [
       B([s * 4.2 - 1, 3.2, z - 1], [2, 2, 2], orangeLeg, { inflate: 0.08 }),
     ],
   },
-  rotBox(n + '_fem', n, [s * 6, 4.5, z], [3, 2, 2], [0, 0, s * -16], orangeLeg, { inflate: 0.04 }),
+  rotBox(n + '_fem', n, [s * 5, 4.4, z], [2, 2, 2], [0, 0, s * -16], orangeLeg, { inflate: 0.04 }),
   {
     name: n + '_shin',
     parent: n,
-    pivot: [s * 7.2, 4.8, z],
-    rot: [0, 0, s * -10],
+    pivot: [s * 5.6, 4.8, z],
+    rot: [0, 0, s * -4],
     cubes: [
-      B([s * 7.2 - 1, 1.12, z - 1], [2, 4, 2], orangeLeg),
-      B([s * 7.2 - 1, 0.12, z - 1], [2, 1, 2], clawDark),
+      B([s * 5.6 - 1, 1.05, z - 1], [2, 4, 2], orangeLeg),
+      B([s * 5.6 - 1, 0.05, z - 1], [2, 1, 2], clawDark),
     ],
   },
 ]);
@@ -81,35 +81,35 @@ const bones = [
     name: 'body',
     pivot: [0, 5.5, 0],
     cubes: [
-      B([-4, 2.2, -3.5], [8, 2, 8], bellyWarm),                              // soft shaded grub underbelly
-      B([-4.5, 4.2, -4], [9, 6, 9], furCream),                               // plump furry core thorax
-      B([-5, 5.2, -3], [10, 4, 7], furCream, { inflate: 0.02 }),             // smooth chubby side swell
-      B([-3.5, 10.2, -3], [7, 1, 7], furCream),                              // rounded fluffy back
+      B([-4, 2.2, -3], [8, 2, 6], bellyWarm),                              // soft shaded grub underbelly
+      B([-4.5, 4.2, -3.5], [9, 6, 7], furCream),                               // plump furry core thorax
+      B([-5, 5.2, -2.5], [10, 4, 5], furCream, { inflate: 0.02 }),             // smooth chubby side swell
+      B([-3.5, 10.2, -2.5], [7, 1, 5], furCream),                              // rounded fluffy back
     ],
   },
-  rotBox('rump_mid', 'body', [0, 6.2, 6], [7, 5, 4], [-14, 0, 0], furCream),
-  rotBox('rump_tip', 'body', [0, 4.8, 8.6], [5, 4, 3], [-24, 0, 0], bellyWarm),
+  rotBox('rump_mid', 'body', [0, 6.2, 4], [7, 5, 3], [-14, 0, 0], furCream),
+  rotBox('rump_tip', 'body', [0, 5, 5.8], [5, 4, 2], [-24, 0, 0], bellyWarm),
   // --- Oversized cream skull-grub head with huge cyan-ringed dark eyes & baby orange mandibles
   {
     name: 'head',
     parent: 'body',
-    pivot: [0, 6.4, -4],
+    pivot: [0, 6.4, -3.2],
     cubes: [
-      B([-4, 3.8, -8.8], [8, 6, 5], headBone, { detail: { north: eyeFace } }),
-      B([-3, 9.8, -8], [6, 1, 4], headBone),                                 // cute domed forehead
+      B([-4, 3.8, -7], [8, 6, 4], headBone, { detail: { north: eyeFace } }),
+      B([-3, 9.8, -6.4], [6, 1, 3], headBone),                                 // cute domed forehead
     ],
   },
   ...[['mand_l', -1], ['mand_r', 1]].map(([n, s]) =>
-    rotBox(n, 'head', [s * 2.0, 3.2, -9.2], [2, 2, 2], [24, s * 18, s * 16], orangeLeg)
+    rotBox(n, 'head', [s * 2.0, 3.7, -7], [2, 2, 2], [24, s * 18, s * 16], orangeLeg)
   ),
   // --- Stubby translucent veined amber wing-buds fluttering off the back
   ...[['wing_l', -1], ['wing_r', 1]].map(([n, s]) => ({
     name: n,
     parent: 'body',
     pivot: [s * 3.2, 9.8, -0.5],
-    rot: [-16, s * 18, s * -28],
+    rot: [-10, s * 10, s * -58],
     cubes: [
-      B([s < 0 ? -9.2 : 3.2, 9.3, -2], [6, 1, 4], wingBud),
+      B([s < 0 ? -8.2 : 3.2, 9.3, -2], [5, 1, 4], wingBud),
     ],
   })),
   ...legs,

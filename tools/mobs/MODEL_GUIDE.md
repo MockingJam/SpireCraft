@@ -69,6 +69,10 @@ module.exports = { <mob>: { render: 'cutout', bones } };   // render: 'cutout' |
 
 ## Checking your work
 
+Overlapping faces in one plane are kept apart by the build itself (`tools/mobs/tidy.js` inflates the smaller box by 0.02 px).
+After changing a model run `node tools/mobs/build_mobs.js`, then `node tools/mobs/sizes.js` (draw scale and hitbox follow the
+model's height); `node tools/mobs/sizes.js --check` lists the mobs whose height or length is far from the STS2 one.
+
 `node tools/mobs/preview_one.js tools/mobs/rework/<mob>.js <out.png> --need=<required,bones>` paints and renders
 the draft (views: face = straight at the front, front = three-quarter, side = from +X, back) and prints errors and
 the size in blocks. Look at the PNG, compare with the STS2 art, fix, repeat.

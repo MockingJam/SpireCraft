@@ -103,21 +103,21 @@ const weaponBones = [
   {
     name: 'weapon',
     parent: 'arm_r_low',
-    pivot: [3.5, 13.5, -1],
+    pivot: [4.5, 13.5, -1],
     rot: [84, 0, 0],
     cubes: [
-      B([2.5, 12.5, -12], [2, 2, 13], woodStock),                            // solid oak tiller/stock centered across chest
-      B([3, 11.5, -2.5], [1, 1, 3], brass),                                  // trigger guard
-      B([2, 12.5, -13], [3, 2, 1], brass),                                   // front brass prod collar/stirrup
-      B([3, 14.5, -12.5], [1, 1, 10], steelBow),                             // loaded steel bolt (z=-12.5..-2.5)
-      B([2.5, 14.5, -2.5], [2, 1, 2], crimsonScarf),                         // crimson bolt fletching flush behind bolt
+      B([3.5, 12.5, -12], [2, 2, 13], woodStock),                            // solid oak tiller/stock centered across chest
+      B([4, 11.5, -2.5], [1, 1, 3], brass),                                  // trigger guard
+      B([3, 12.5, -13], [3, 2, 1], brass),                                   // front brass prod collar/stirrup
+      B([4, 14.5, -12.5], [1, 1, 10], steelBow),                             // loaded steel bolt (z=-12.5..-2.5)
+      B([3.5, 14.5, -2.5], [2, 1, 2], crimsonScarf),                         // crimson bolt fletching flush behind bolt
     ],
   },
   // swept-back horizontal steel prod bow limbs + drawn V-shape taut bowstring
-  rotBox('xbow_l', 'weapon', [-0.8, 13.5, -10.3], [7, 1, 2], [0, -24, 0], steelBow),
-  rotBox('xbow_r', 'weapon', [7.8, 13.5, -10.3], [7, 1, 2], [0, 24, 0], steelBow),
-  rotBox('xbow_sl', 'weapon', [0.2, 13.8, -6.3], [6, 1, 0], [0, 40, 0], featherPlume),
-  rotBox('xbow_sr', 'weapon', [6.8, 13.8, -6.3], [6, 1, 0], [0, -40, 0], featherPlume),
+  rotBox('xbow_l', 'weapon', [0.2, 13.5, -10.3], [7, 1, 2], [0, -24, 0], steelBow),
+  rotBox('xbow_r', 'weapon', [8.8, 13.5, -10.3], [7, 1, 2], [0, 24, 0], steelBow),
+  rotBox('xbow_sl', 'weapon', [1.2, 13.8, -6.3], [6, 1, 0], [0, 40, 0], featherPlume),
+  rotBox('xbow_sr', 'weapon', [7.8, 13.8, -6.3], [6, 1, 0], [0, -40, 0], featherPlume),
 ];
 
 // --- Arms: puffed slate-grey upper sleeves, leather-bracered forearms posed level to hold & brace the crossbow

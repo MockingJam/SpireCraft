@@ -71,24 +71,24 @@ const foreLegs = [['leg_fore_l', -1], ['leg_fore_r', 1]].flatMap(([n, s]) => [
     ],
   },
   // thick swollen digging femur reaching outward & forward
-  rotBox(n + '_fem', n, [s * 5.6, 6.6, -5.2], [3, 3, 4], [18, s * -14, s * -18], huskSolid, { inflate: 0.04 }),
+  rotBox(n + '_fem', n, [s * 4.8, 6.6, -4.8], [3, 3, 4], [18, s * -10, s * -18], huskSolid, { inflate: 0.04 }),
   // hooked forearm dropping outward & down with serrated digging claw resting near ground
   {
     name: n + '_arm',
     parent: n,
-    pivot: [s * 6.6, 5.6, -6.5],
-    rot: [-18, s * 10, s * -10],
+    pivot: [s * 5.6, 5.6, -6],
+    rot: [-8, s * 8, s * -6],
     cubes: [
-      B([s * 6.6 - 1, 1.3, -7.5], [2, 4, 2], legLight),
-      B([s * 6.6 - 1, 0.2, -9.2], [2, 2, 3], clawDark, { inflate: 0.06 }),    // curved spade claw
+      B([s * 5.6 - 1, 1.3, -7], [2, 4, 2], legLight),
+      B([s * 5.6 - 1, 0.2, -8], [2, 2, 3], clawDark, { inflate: 0.06 }),    // curved spade claw
     ],
   },
 ]);
 
 // --- 4 slender splayed mid & hind legs (parented to body, grounded cleanly at y ≈ 0.0)
 const rearLegs = [
-  ['leg_mid_l', -1, 0.6, 10], ['leg_mid_r', 1, 0.6, -10],
-  ['leg_hind_l', -1, 4.4, -22], ['leg_hind_r', 1, 4.4, 22],
+  ['leg_mid_l', -1, 0.6, 8], ['leg_mid_r', 1, 0.6, -8],
+  ['leg_hind_l', -1, 3.6, -14], ['leg_hind_r', 1, 3.6, 14],
 ].flatMap(([n, s, z, ry]) => [
   {
     name: n,
@@ -100,16 +100,16 @@ const rearLegs = [
     ],
   },
   // upward-outward femur
-  rotBox(n + '_fem', n, [s * 5.8, 6.2, z], [5, 2, 2], [0, 0, s * -22], huskSolid, { inflate: 0.04 }),
+  rotBox(n + '_fem', n, [s * 4.8, 6.2, z], [3, 2, 2], [0, 0, s * -26], huskSolid, { inflate: 0.04 }),
   // long slender downward-splayed tibia + tarsus tip at y ≈ 0.05
   {
     name: n + '_shin',
     parent: n,
-    pivot: [s * 7.8, 6.8, z],
-    rot: [0, 0, s * -12],
+    pivot: [s * 5.8, 6.8, z],
+    rot: [0, 0, s * -6],
     cubes: [
-      B([s * 7.8 - 1, 1.05, z - 1], [2, 6, 2], legLight),
-      B([s * 7.8 - 1, 0.05, z - 1.5], [2, 1, 3], clawDark),
+      B([s * 5.8 - 1, 1.02, z - 1], [2, 6, 2], legLight),
+      B([s * 5.8 - 1, 0.02, z - 1.5], [2, 1, 3], clawDark),
     ],
   },
 ]);
@@ -120,12 +120,12 @@ const bones = [
     name: 'body',
     pivot: [0, 5.5, 1],
     cubes: [
-      B([-3.5, 3.6, 0], [7, 5, 4], husk),                                    // broad front abdomen ring
+      B([-3.5, 3.6, 0], [7, 5, 3], husk),                                    // broad front abdomen ring
     ],
   },
-  rotBox('abd_mid', 'body', [0, 5.4, 5.4], [6, 5, 4], [-14, 0, 0], husk, { inflate: 0.02 }),
-  rotBox('abd_back', 'body', [0, 4.3, 8.6], [5, 4, 3], [-24, 0, 0], husk),
-  rotBox('abd_tip', 'body', [0, 3.2, 11], [3, 3, 3], [-32, 0, 0], huskDark),
+  rotBox('abd_mid', 'body', [0, 5.4, 4], [6, 5, 3], [-14, 0, 0], husk, { inflate: 0.02 }),
+  rotBox('abd_back', 'body', [0, 4.5, 6], [5, 4, 2], [-24, 0, 0], husk),
+  rotBox('abd_tip', 'body', [0, 3.6, 7.5], [3, 3, 2], [-32, 0, 0], huskDark),
   // --- Hunched domed split-back thorax (rears upward in front)
   {
     name: 'thorax',

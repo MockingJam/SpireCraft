@@ -90,8 +90,8 @@ const bones = [
       B([-2, 14, -2], [4, 3, 4], stemM),
       // Central dangling taproot reaching y = 0
       B([-0.5, 0, -0.5], [1, 5, 1], rootM),
-      B([-1, 0, 1.5], [1, 4, 1], rootM),
-      B([0.5, 0.5, -1.5], [1, 4, 1], rootM),
+      B([-1, 0, 1.5], [1, 6, 1], rootM),
+      B([0.5, 0.5, -1.5], [1, 5, 1], rootM),
     ],
   },
   // Swinging root-arms (left & right): curved organic root tendrils touching ground / swinging on walk & spores

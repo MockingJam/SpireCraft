@@ -215,7 +215,7 @@ const bones = [
 
   // 7 dramatic tilted jagged gothic gold crown spires
   crownSpire('crown_c', 0, 44.8, -4.2, 2, 7, 10, 0, gold),
-  crownSpire('crown_c_tip', 0, 51.2, -3.2, 1, 3, 14, 0, emGlow),
+  crownSpire('crown_c_tip', 0, 51.2, -4.3, 1, 3, 14, 0, emGlow),
   crownSpire('crown_fl', -2.7, 44.8, -3.9, 1, 6, 8, -14, gold),
   crownSpire('crown_fr', 2.7, 44.8, -3.9, 1, 6, 8, 14, gold),
   crownSpire('crown_sl', -4.6, 44.5, -1.5, 1, 5, 2, -26, darkGold),

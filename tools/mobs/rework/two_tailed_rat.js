@@ -7,7 +7,7 @@
 //
 // Hard-required animated bones (SpireMobModel.rat): body, head, tail, leg_l, leg_r, leg_l_shin, leg_r_shin, arm_l, arm_r.
 // Render: cutout, glow=false (hardcoded in SpireMobRenderer).
-// Size target: STS2 [260, 300] -> ~1.30 tall x 1.50 long blocks (~20 px tall x 24 px long).
+// Size target (sizes.js, re-measured 2026-12-23): 193 x 230 px -> 1.0 tall x 1.19 long blocks: the tail curls up behind the rat.
 const { S, pat, all, shine, spots, B, rotBox } = require('../kit2');
 const { ragged } = require('./helpers');
 
@@ -140,35 +140,35 @@ const bones = [
     pivot: [0, 7.2, 3.8],
     rot: [-32, 0, 0],
     cubes: [
-      B([-1, 6.2, 3.8], [2, 2, 6], tailScale),
+      B([-1, 6.2, 3.8], [2, 2, 5], tailScale),
     ],
   },
   {
     name: 'tail_mid',
     parent: 'tail',
-    pivot: [0, 7.2, 9.6],
-    rot: [16, 0, 0],
+    pivot: [0, 7.2, 8.5],
+    rot: [46, 0, 0],
     cubes: [
-      B([-0.5, 6.7, 9.6], [1, 1, 6], tailScale),
+      B([-0.5, 6.7, 8], [1, 1, 5], tailScale),
     ],
   },
-  // Twin forked tail tips sprouting cleanly from the exact fork junction [0, 7.2, 15.4]!
+  // Twin forked tail tips sprouting from the fork junction [0, 7.2, 12.6]
   {
     name: 'tail_fork_l',
     parent: 'tail_mid',
-    pivot: [0, 7.2, 15.4],
-    rot: [10, -28, 0],
+    pivot: [0, 7.2, 12.6],
+    rot: [38, -30, 0],
     cubes: [
-      B([-0.5, 6.7, 15.4], [1, 1, 7], tailScale),
+      B([-0.5, 6.7, 12.3], [1, 1, 6], tailScale),
     ],
   },
   {
     name: 'tail_fork_r',
     parent: 'tail_mid',
-    pivot: [0, 7.2, 15.4],
-    rot: [-8, 28, 0],
+    pivot: [0, 7.2, 12.6],
+    rot: [24, 30, 0],
     cubes: [
-      B([-0.5, 6.7, 15.4], [1, 1, 7], tailScale),
+      B([-0.5, 6.7, 12.3], [1, 1, 6], tailScale),
     ],
   },
 ];
