@@ -181,6 +181,7 @@ public final class Abilities {
     /** Danse Macabre (off-hand fan): a heavy blow or a long-cooldown ability grants +2 absorption, up to 6. */
     public static void danseMacabre(Player player) {
         if (!player.getOffhandItem().is(ModItems.DANSE_MACABRE.get())) return;
+        if (player.getAbsorptionAmount() >= DANSE_MAX) return; // relics can give more than this fan does
         float target = Math.min(DANSE_MAX, player.getAbsorptionAmount() + DANSE_ABSORPTION);
         if (!player.hasEffect(MobEffects.ABSORPTION)) player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 1, false, false, true));
         player.setAbsorptionAmount(target);
