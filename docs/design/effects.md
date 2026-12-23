@@ -129,7 +129,7 @@ STS2 的效果按“层数”计算，Minecraft 的 MobEffect 用 **等级（amp
 
 ## 实现
 
-- `effect/ModEffects`：注册全部效果；`addStacks`（加层数，取较长时长）、`stacks`（读层数）。
+- `effect/ModEffects`：注册全部效果；`addStacks`（加层数，取较长时长）、`replace`（摘下效果，换一种层数或时长再戴上；咒缚、偷力量和敏捷的怪也用它）、`stacks`（读层数）。`replace` 前后伤害吸收不变：直接摘戴的话，敏捷多出来的点数会掉，伤害吸收效果则会重新补满（以前在咒缚下每秒补满一次）。生命也一样保持不变（别的模组给的生命提升）。
 - `effect/Turns`：回合常量。
 - `effect/SpireEffectEvents`：力量、虚弱、缩小、易伤、荆棘、缓冲、敏捷、脆弱、灾厄、人工制品、无实体、财运，以及电偶和纸割的触发。
 - `effect/GloryEffectEvents`：咒缚、束缚、伤口，以及永世沙漏的凋零存在计数。

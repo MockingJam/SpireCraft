@@ -102,8 +102,21 @@ public final class ModEffects {
         var old = entity.getEffect(holder);
         int stacks = Math.min(maxStacks, (old == null ? 0 : old.getAmplifier() + 1) + n);
         int time = old == null ? duration : Math.max(duration, old.getDuration());
-        if (old != null) entity.removeEffect(holder);
-        entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder, time, stacks - 1));
+        var now = new net.minecraft.world.effect.MobEffectInstance(holder, time, stacks - 1);
+        if (old != null) replace(entity, now);
+        else entity.addEffect(now);
+    }
+
+    /**
+     * Takes an effect off and puts it on in another form. Absorption and health stay as they were, within the new maximum:
+     * a moment without Dexterity or Health Boost would cut them to the lower one, and an Absorption effect fills up when it starts.
+     */
+    public static void replace(LivingEntity entity, net.minecraft.world.effect.MobEffectInstance by) {
+        float absorption = entity.getAbsorptionAmount(), health = entity.getHealth();
+        entity.removeEffect(by.getEffect());
+        entity.addEffect(by);
+        entity.setAbsorptionAmount(absorption);
+        entity.setHealth(health);
     }
 
     /** STS stack count: 0 when absent, otherwise amplifier + 1. */
