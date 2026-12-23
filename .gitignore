@@ -58,6 +58,7 @@ run-selftest/
 .first_run_lock
 .vscode/
 .mcp.json
+local.properties
 # stray preview images saved without an extension
 /-
 /bludgeon

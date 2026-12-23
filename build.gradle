@@ -199,6 +199,35 @@ tasks.named('jar', Jar) {
     }
 }
 
+// Build the jar and copy it into a launcher instance's mods folder (e.g. a PCL version).
+// Set the folder per machine in local.properties (gitignored):  pclModsDir=D:/PCL/.minecraft/versions/1.21.10-forge-60.1.0/mods
+// or pass -PpclModsDir=... on the command line.
+tasks.register('deployToPcl') {
+    group = 'spirecraft'
+    description = 'Builds the mod jar and replaces it in the folder set by pclModsDir.'
+    dependsOn 'assemble'
+    doLast {
+        def localProps = new Properties()
+        def localFile = rootProject.file('local.properties')
+        if (localFile.exists()) localFile.withInputStream { localProps.load(it) }
+        def target = project.findProperty('pclModsDir') ?: localProps.getProperty('pclModsDir')
+        if (!target) {
+            throw new GradleException("pclModsDir is not set. Add 'pclModsDir=<instance mods folder>' to local.properties.")
+        }
+        def modsDir = file(target)
+        if (!modsDir.isDirectory()) {
+            throw new GradleException("pclModsDir does not exist: ${modsDir}")
+        }
+        def jarFile = tasks.named('jar', Jar).get().archiveFile.get().asFile
+        delete fileTree(modsDir) { include "${mod_id}-*.jar" }
+        copy {
+            from jarFile
+            into modsDir
+        }
+        println "Deployed ${jarFile.name} -> ${modsDir}"
+    }
+}
+
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {
