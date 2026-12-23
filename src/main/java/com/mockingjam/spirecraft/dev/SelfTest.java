@@ -372,7 +372,8 @@ public final class SelfTest {
             while (h < 30 && (s.getBlockState(g.above(h)).is(ModBlocks.GNARLWOOD.log.get()) || s.getBlockState(g.above(h).east()).is(ModBlocks.GNARLWOOD.log.get())
                     || s.getBlockState(g.above(h).east(2)).is(ModBlocks.GNARLWOOD.log.get()) || s.getBlockState(g.above(h).west()).is(ModBlocks.GNARLWOOD.log.get())
                     || s.getBlockState(g.above(h).north()).is(ModBlocks.GNARLWOOD.log.get()) || s.getBlockState(g.above(h).south()).is(ModBlocks.GNARLWOOD.log.get())
-                    || s.getBlockState(g.above(h).south().east()).is(ModBlocks.GNARLWOOD.log.get()))) h++;
+                    || s.getBlockState(g.above(h).south().east()).is(ModBlocks.GNARLWOOD.log.get())
+                    || s.getBlockState(g.above(h).south(2)).is(ModBlocks.GNARLWOOD.log.get()))) h++; // where two kinks to the south take the trunk
             report("tall gnarlwood is 8-13 high (got " + h + ")", h >= 8 && h <= 13);
             // quicksand: something standing in it barely moves
             BlockPos q = b.blockPosition().north(12);
