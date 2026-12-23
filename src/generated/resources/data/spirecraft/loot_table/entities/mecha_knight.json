@@ -169,6 +169,14 @@
         {
           "type": "minecraft:item",
           "name": "spirecraft:blood_vial"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:festive_popper"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:strike_dummy"
         }
       ],
       "rolls": 1.0

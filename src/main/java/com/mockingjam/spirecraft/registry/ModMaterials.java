@@ -33,6 +33,8 @@ public final class ModMaterials {
     public static final TagKey<Item> TUNGSTEN_ARMOR = itemTag("tungsten_armor");
     /** Worn (non-dormant) pieces are counted for the orichalcum shield. */
     public static final TagKey<Item> ORICHALCUM_ARMOR = itemTag("orichalcum_armor");
+    /** STS2's "Strike" cards: the plain blades the Strike Dummy relic makes stronger. */
+    public static final TagKey<Item> STRIKES = itemTag("strikes");
     /** Bosses affected by Lava Rock (and any future boss-only rule). */
     public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, SpireCraft.id("bosses"));
 

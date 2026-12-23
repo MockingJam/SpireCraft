@@ -3,6 +3,9 @@ package com.mockingjam.spirecraft.effect;
 import com.mockingjam.spirecraft.SpireCraft;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.ToDoubleBiFunction;
+import java.util.function.ToDoubleFunction;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -29,16 +32,28 @@ import net.minecraftforge.event.entity.living.MobEffectEvent;
 public final class SpireEffectEvents {
     public static final ResourceKey<DamageType> DOOM_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, SpireCraft.id("doom"));
 
-    private static final float WEAK_MULTIPLIER = 0.75f;
-    private static final float VULNERABLE_MULTIPLIER = 1.5f;
+    public static final float WEAK_MULTIPLIER = 0.75f;
+    public static final float VULNERABLE_MULTIPLIER = 1.5f;
     private static final float FRAIL_MULTIPLIER = 0.75f;
 
+    /** Less than this is a rounding rest, not damage or absorption. */
+    public static final float NOTHING = 0.0001F;
     /** Absorption seen last tick, to detect gains for dexterity / frail. Server thread only. */
     private static final Map<LivingEntity, Float> LAST_ABSORPTION = new WeakHashMap<>();
 
-    /** Extra strength from other systems (e.g. the Red Skull relic), added on top of the Strength effect. */
     public static final float SHRINK_MULTIPLIER = 0.7F;
-    public static java.util.function.ToIntFunction<LivingEntity> extraStrength = e -> 0;
+
+    // ---- hooks for other systems (the relics)
+    /** Extra strength (e.g. the Red Skull relic), added on top of the Strength effect. */
+    public static ToIntFunction<LivingEntity> extraStrength = e -> 0;
+    /** Extra dexterity (the Belt Buckle relic), added on top of the Dexterity effect. */
+    public static ToIntFunction<LivingEntity> extraDexterity = e -> 0;
+    /** Flat damage added to an attack together with Strength; the event still carries the base damage. */
+    public static ToDoubleFunction<LivingHurtEvent> attackBonus = e -> 0;
+    /** What Weak makes of an attack, for (attacker, victim). */
+    public static ToDoubleBiFunction<LivingEntity, LivingEntity> weakMultiplier = (attacker, victim) -> WEAK_MULTIPLIER;
+    /** What Vulnerable makes of an attack, for (source, victim). */
+    public static ToDoubleBiFunction<DamageSource, LivingEntity> vulnerableMultiplier = (source, victim) -> VULNERABLE_MULTIPLIER;
 
     private SpireEffectEvents() {}
 
@@ -100,12 +115,14 @@ public final class SpireEffectEvents {
         float amount = event.getAmount();
 
         if (isAttack(source)) {
+            float vulnerable = VULNERABLE_MULTIPLIER;
             if (source.getEntity() instanceof LivingEntity attacker) {
-                amount += ModEffects.stacks(attacker, ModEffects.STRENGTH) + extraStrength.applyAsInt(attacker);
-                if (attacker.hasEffect(ModEffects.holder(ModEffects.WEAK))) amount *= WEAK_MULTIPLIER;
+                amount += ModEffects.stacks(attacker, ModEffects.STRENGTH) + extraStrength.applyAsInt(attacker) + (float) attackBonus.applyAsDouble(event);
+                if (attacker.hasEffect(ModEffects.holder(ModEffects.WEAK))) amount *= (float) weakMultiplier.applyAsDouble(attacker, victim);
                 if (attacker.hasEffect(ModEffects.holder(ModEffects.SHRINK)) && source.getDirectEntity() == attacker) amount *= SHRINK_MULTIPLIER;
+                vulnerable = (float) vulnerableMultiplier.applyAsDouble(source, victim);
             }
-            if (victim.hasEffect(ModEffects.holder(ModEffects.VULNERABLE))) amount *= VULNERABLE_MULTIPLIER;
+            if (victim.hasEffect(ModEffects.holder(ModEffects.VULNERABLE))) amount *= vulnerable;
 
             int thorns = ModEffects.stacks(victim, ModEffects.THORNS);
             if (thorns > 0 && source.getDirectEntity() instanceof LivingEntity melee && melee != victim) {
@@ -135,16 +152,32 @@ public final class SpireEffectEvents {
     private static void applyAbsorptionModifiers(LivingEntity entity) {
         float current = entity.getAbsorptionAmount();
         Float last = LAST_ABSORPTION.put(entity, current);
-        if (last == null || current <= last) return;
+        if (last == null || current - last < NOTHING) return;
 
-        int dexterity = ModEffects.stacks(entity, ModEffects.DEXTERITY);
-        boolean frail = entity.hasEffect(ModEffects.holder(ModEffects.FRAIL));
-        if (dexterity == 0 && !frail) return;
+        if (dexterity(entity) == 0 && !entity.hasEffect(ModEffects.holder(ModEffects.FRAIL))) return;
+        setCountedAbsorption(entity, last + absorptionGain(entity, current - last)); // clamped by MAX_ABSORPTION, which dexterity raises
+    }
 
-        float gained = current - last + dexterity;
-        if (frail) gained = (float) Math.floor(gained * FRAIL_MULTIPLIER);
-        float adjusted = last + Math.max(0, gained);
-        entity.setAbsorptionAmount(adjusted); // clamped by MAX_ABSORPTION, which dexterity raises
+    /** Dexterity stacks, with those from other systems. */
+    public static int dexterity(LivingEntity entity) {
+        return ModEffects.stacks(entity, ModEffects.DEXTERITY) + extraDexterity.applyAsInt(entity);
+    }
+
+    /** What a gain of absorption comes to with dexterity (+1 per stack), then frail (x0.75, rounded down). */
+    public static float absorptionGain(LivingEntity entity, float amount) {
+        float gained = amount + dexterity(entity);
+        if (entity.hasEffect(ModEffects.holder(ModEffects.FRAIL))) gained = (float) Math.floor(gained * FRAIL_MULTIPLIER + NOTHING);
+        return Math.max(0, gained);
+    }
+
+    /** Counts what the entity gained since its last tick now, before other code adds absorption of its own. */
+    public static void settleAbsorption(LivingEntity entity) {
+        applyAbsorptionModifiers(entity);
+    }
+
+    /** Sets absorption whose dexterity and frail are already counted, so the next tick does not count them again. */
+    public static void setCountedAbsorption(LivingEntity entity, float amount) {
+        entity.setAbsorptionAmount(amount);
         LAST_ABSORPTION.put(entity, entity.getAbsorptionAmount());
     }
 

@@ -1,4 +1,4 @@
-// 1.21.10	2026-11-26T08:26:53.7939304	Tags for minecraft:item mod id spirecraft
+// 1.21.10	2026-12-23T18:46:40.9478324	Tags for minecraft:item mod id spirecraft
 eb452468ad6bc19efb5a38d2f033cc3ef9cffe41 data/minecraft/tags/item/axes.json
 cb3cbdc48754a46bd27007c52395ed674b6558bf data/minecraft/tags/item/chest_armor.json
 b2901bb72c0cd16bced23fc0334558ac4fc35627 data/minecraft/tags/item/dirt.json
@@ -36,4 +36,5 @@ ea1b47ed19d7826746f6c82515349e29fcd22c79 data/spirecraft/tags/item/orichalcum_ar
 90a2078fa5e160455bf211d650029b9712f3fbe2 data/spirecraft/tags/item/repairs_orichalcum_armor.json
 f90a9d844795957a6432b2d483bda23639bd968a data/spirecraft/tags/item/repairs_tungsten_armor.json
 29d38a814e79da0443fad521e25fa483db435fdf data/spirecraft/tags/item/rotten_logs.json
+9fe7809d942af3df94bbfc6d424954bc64aadc59 data/spirecraft/tags/item/strikes.json
 f1de1796e63bf1d26723d5ef6d335484bde77d69 data/spirecraft/tags/item/tungsten_armor.json

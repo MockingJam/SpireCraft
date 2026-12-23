@@ -185,6 +185,20 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 92
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:daughter_of_the_wind",
+          "weight": 8
+        }
+      ]
     }
   ]
 }

@@ -38,4 +38,13 @@ public final class Relics {
     public static boolean has(Player player, RegistryObject<Item> relic) {
         return has(player, relic.get());
     }
+
+    /** Takes the relic out of the first carried pouch that holds it, for good. Returns whether there was one. */
+    public static boolean remove(Player player, Item relic) {
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (RelicPouchItem.remove(inventory.getItem(i), relic)) return true;
+        }
+        return false;
+    }
 }

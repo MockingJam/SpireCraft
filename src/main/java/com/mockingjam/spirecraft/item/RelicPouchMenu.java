@@ -1,5 +1,6 @@
 package com.mockingjam.spirecraft.item;
 
+import com.mockingjam.spirecraft.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.InteractionHand;
@@ -47,6 +48,12 @@ public class RelicPouchMenu extends AbstractContainerMenu {
                 @Override
                 public int getMaxStackSize() {
                     return 1;
+                }
+
+                /** Royal Poison stays where it is, like armor with Curse of Binding; the Merchant removes it. */
+                @Override
+                public boolean mayPickup(Player p) {
+                    return !getItem().is(ModItems.ROYAL_POISON.get()) || p.getAbilities().instabuild;
                 }
             });
         }

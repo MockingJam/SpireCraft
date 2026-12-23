@@ -316,7 +316,6 @@ public class ModModelProvider extends ModelProvider {
 
         @Override
         public void run() {
-            generateFlatItem(ModItems.BURNING_BLOOD.get(), ModelTemplates.FLAT_ITEM);
             generateFlatItem(ModItems.TUNGSTEN_ROD.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
             for (var weapon : List.of(ModItems.SOVEREIGN_BLADE, ModItems.CRESCENT_SPEAR, ModItems.HEIRLOOM_HAMMER, ModItems.REGENT_STRIKE, ModItems.PHOTON_CUT, ModItems.SCYTHE, ModItems.SCOURGE, ModItems.FORBIDDEN_GRIMOIRE, ModItems.DANSE_MACABRE, ModItems.POISON_FLASK, ModItems.THROWING_KNIFE, ModItems.SLINGSHOT, ModItems.SNAKEBITE, ModItems.CLEAVER, ModItems.MORNING_STAR, ModItems.INFERNAL_BLADE, ModItems.BLUDGEON, ModItems.ENERGY_CORE, ModItems.TESLA_COIL, ModItems.SHADOW_SHIELD)) {
                 generateFlatItem(weapon.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -325,18 +324,7 @@ public class ModModelProvider extends ModelProvider {
             for (var ammo : List.of(ModItems.PEBBLE, ModItems.SCRAP, ModItems.ORANGE_DOUGH_LUMP, ModItems.CORE_CRYSTAL, ModItems.FLAK_SHELL, ModItems.INK_BUBBLE, ModItems.DOCK_BRICK, ModItems.AUTOMATON_ALLOY_INGOT)) generateFlatItem(ammo.get(), ModelTemplates.FLAT_ITEM);
             generateFlatItem(com.mockingjam.spirecraft.fluid.ModFluids.INK_BUCKET.get(), ModelTemplates.FLAT_ITEM);
             generateFlatItem(ModItems.RELIC_POUCH.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.ANCHOR.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.VAJRA.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.ODDLY_SMOOTH_STONE.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.BAG_OF_MARBLES.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.RED_MASK.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.BRONZE_SCALES.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.BLOOD_VIAL.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.RED_SKULL.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.PEN_NIB.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.MERCURY_HOURGLASS.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.SHURIKEN.get(), ModelTemplates.FLAT_ITEM);
-            generateFlatItem(ModItems.LIZARD_TAIL.get(), ModelTemplates.FLAT_ITEM);
+            for (var relic : ModItems.RELICS) if (relic != ModItems.TUNGSTEN_ROD) generateFlatItem(relic.get(), ModelTemplates.FLAT_ITEM);
             for (var egg : ModItems.SPAWN_EGGS) generateFlatItem(egg.get(), ModelTemplates.FLAT_ITEM);
             generateFlatItem(ModItems.CEREMONIAL_BELL.get(), ModelTemplates.FLAT_ITEM);
             for (var it : ModItems.BOSS_SUMMONS) generateFlatItem(it.get(), ModelTemplates.FLAT_ITEM);

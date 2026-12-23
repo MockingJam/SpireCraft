@@ -18,6 +18,26 @@
           "type": "minecraft:item",
           "name": "spirecraft:lizard_tail",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:beating_remnant",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:captains_wheel",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:kunai",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:stone_calendar",
+          "weight": 1
         }
       ]
     }

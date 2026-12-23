@@ -303,6 +303,20 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 95
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:the_boot",
+          "weight": 5
+        }
+      ]
     }
   ]
 }

@@ -3,6 +3,19 @@
   "addition": "minecraft:quartz",
   "base": "minecraft:clock",
   "result": {
+    "components": {
+      "!minecraft:banner_patterns": {},
+      "!minecraft:base_color": {},
+      "!minecraft:bundle_contents": {},
+      "!minecraft:custom_name": {},
+      "!minecraft:damage": {},
+      "!minecraft:dyed_color": {},
+      "!minecraft:fireworks": {},
+      "!minecraft:instrument": {},
+      "!minecraft:trim": {},
+      "minecraft:enchantments": {},
+      "minecraft:repair_cost": 0
+    },
     "id": "spirecraft:mercury_hourglass"
   },
   "template": "spirecraft:relic_fragment"

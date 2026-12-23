@@ -41,6 +41,16 @@
         },
         {
           "type": "minecraft:item",
+          "name": "spirecraft:festive_popper",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:strike_dummy",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "spirecraft:red_skull",
           "weight": 1
         }

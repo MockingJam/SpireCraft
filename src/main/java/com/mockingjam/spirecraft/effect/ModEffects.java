@@ -95,7 +95,8 @@ public final class ModEffects {
 
     /**
      * Adds {@code n} stacks (amplifier + n), capped at {@code maxStacks}; keeps the longer of the old and new duration.
-     * Used by relics so their stacks add up with other sources instead of being ignored.
+     * So the stacks of all sources add up, where vanilla would ignore the weaker one. What relics give has an account of its
+     * own (relic/RelicStacks).
      */
     public static void addStacks(LivingEntity entity, RegistryObject<MobEffect> effect, int n, int duration, int maxStacks) {
         var holder = holder(effect);

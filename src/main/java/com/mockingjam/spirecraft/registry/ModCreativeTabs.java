@@ -2,8 +2,11 @@ package com.mockingjam.spirecraft.registry;
 
 import com.mockingjam.spirecraft.SpireCraft;
 import com.mockingjam.spirecraft.alchemy.ModPotions;
+import com.mockingjam.spirecraft.item.RelicItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -90,11 +93,13 @@ public final class ModCreativeTabs {
             })
             .build());
 
-    public static final RegistryObject<CreativeModeTab> RELICS = tab("relics", ModItems.BURNING_BLOOD, () -> List.of(
-            ModItems.RELIC_POUCH.get(), ModItems.BURNING_BLOOD.get(), ModItems.ANCHOR.get(), ModItems.VAJRA.get(),
-            ModItems.ODDLY_SMOOTH_STONE.get(), ModItems.BAG_OF_MARBLES.get(), ModItems.RED_MASK.get(), ModItems.BRONZE_SCALES.get(),
-            ModItems.BLOOD_VIAL.get(), ModItems.RED_SKULL.get(), ModItems.PEN_NIB.get(), ModItems.MERCURY_HOURGLASS.get(),
-            ModItems.SHURIKEN.get(), ModItems.LIZARD_TAIL.get(), ModItems.TUNGSTEN_ROD.get()));
+    /** The pouch, then the relics by rarity. */
+    public static final RegistryObject<CreativeModeTab> RELICS = tab("relics", ModItems.BURNING_BLOOD, () -> {
+        List<ItemLike> out = new ArrayList<>();
+        out.add(ModItems.RELIC_POUCH.get());
+        ModItems.RELICS.stream().map(RegistryObject::get).sorted(Comparator.comparing(relic -> ((RelicItem) relic).tier())).forEach(out::add);
+        return out;
+    });
 
     public static final RegistryObject<CreativeModeTab> MOBS = tab("mobs", ModItems.CEREMONIAL_BELL, () -> {
         List<ItemLike> out = new java.util.ArrayList<>(ModItems.SPAWN_EGGS.stream().<ItemLike>map(RegistryObject::get).toList());

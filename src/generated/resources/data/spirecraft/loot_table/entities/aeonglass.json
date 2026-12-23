@@ -131,6 +131,46 @@
         {
           "type": "minecraft:item",
           "name": "spirecraft:lizard_tail"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:beating_remnant"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:captains_wheel"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:kunai"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:stone_calendar"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "chance": 0.2,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:diamond_diadem"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:sai"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:throwing_axe"
         }
       ],
       "rolls": 1.0

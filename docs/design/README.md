@@ -34,6 +34,7 @@
 1. 打开 Blockbench（MCP 插件自动在 39287 端口启动服务）。
 2. 贴图定义在 `tools/pixel_art_defs.js`（几何形状生成或以原版同类贴图为底），由 `tools/draw_pixel_art.js` 在 Blockbench 中渲染（体积光照、渐变混色、原版纹理叠加），规则见 [art_style.md](art_style.md)：
    - `node tools/draw_pixel_art.js <原版资源解压目录> [名称过滤]`，然后 `node tools/bb.mjs call risky_eval a.json`
+   - 不开 Blockbench 也能渲染：`node tools/draw_pixel_art_node.js <原版资源解压目录> <名称,名称…>`，直接写出 PNG；用法见文件开头。
    - 效果图标：`tools/draw_effect_icons.js`
    - 本会话的 MCP 工具未连接时，`node tools/bb.mjs list / call <工具名> <参数.json>` 可直接调用 Blockbench。
 3. 贴图写入 `src/main/resources/assets/spirecraft/textures/<item|block|entity|mob_effect>/`，Blockbench 工程存 `art/`。
