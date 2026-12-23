@@ -1,0 +1,5 @@
+- On Windows, set `JAVA_HOME` to `runtime/jdk-21.0.9+10` before running Gradle.
+- On WSL or Linux, use a separately installed Linux JDK 21, not the bundled Windows JDK.
+- Keep `pack.mcmeta` range `69–88`; do not change the resource format to only `88`.
+- Record new content in the matching `docs/design/` table before writing code for it.
+- Use official Mojang mappings `1.21.10`; do not reintroduce the Parchment/Librarian mappings.
