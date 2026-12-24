@@ -5588,75 +5588,75 @@ public final class MobLayers {
         PartDefinition legL0 = seg1.addOrReplaceChild("leg_l0", CubeListBuilder.create()
                 , PartPose.offset(-4.0F, 5.0F, 0.0F));
         PartDefinition legL0A = legL0.addOrReplaceChild("leg_l0_a", CubeListBuilder.create()
-                .texOffs(28, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
+                .texOffs(28, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
         PartDefinition legL0B = legL0.addOrReplaceChild("leg_l0_b", CubeListBuilder.create()
-                .texOffs(20, 56).addBox(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F), PartPose.offsetAndRotation(-4.199999999999999F, 3.0F, 0.0F, 0.0F, 0.0F, 0.13963F));
+                .texOffs(20, 56).addBox(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(-4.199999999999999F, 3.0F, 0.0F, 0.0F, 0.0F, 0.13963F));
         PartDefinition legR0 = seg1.addOrReplaceChild("leg_r0", CubeListBuilder.create()
                 , PartPose.offset(4.0F, 5.0F, 0.0F));
         PartDefinition legR0A = legR0.addOrReplaceChild("leg_r0_a", CubeListBuilder.create()
-                .texOffs(38, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
+                .texOffs(38, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
         PartDefinition legR0B = legR0.addOrReplaceChild("leg_r0_b", CubeListBuilder.create()
-                .texOffs(24, 56).addBox(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F), PartPose.offsetAndRotation(4.199999999999999F, 3.0F, 0.0F, 0.0F, 0.0F, -0.13963F));
+                .texOffs(24, 56).addBox(-0.5F, -1.0F, -0.5F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(4.199999999999999F, 3.0F, 0.0F, 0.0F, 0.0F, -0.13963F));
         PartDefinition legL1 = seg2.addOrReplaceChild("leg_l1", CubeListBuilder.create()
                 , PartPose.offset(-4.0F, 5.0F, 0.0F));
         PartDefinition legL1A = legL1.addOrReplaceChild("leg_l1_a", CubeListBuilder.create()
-                .texOffs(48, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
+                .texOffs(48, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
         PartDefinition legL1B = legL1.addOrReplaceChild("leg_l1_b", CubeListBuilder.create()
                 .texOffs(250, 47).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 6.0F, 1.0F), PartPose.offsetAndRotation(-4.199999999999999F, 5.0F, 0.0F, 0.0F, 0.0F, 0.13963F));
         PartDefinition legR1 = seg2.addOrReplaceChild("leg_r1", CubeListBuilder.create()
                 , PartPose.offset(4.0F, 5.0F, 0.0F));
         PartDefinition legR1A = legR1.addOrReplaceChild("leg_r1_a", CubeListBuilder.create()
-                .texOffs(58, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
+                .texOffs(58, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
         PartDefinition legR1B = legR1.addOrReplaceChild("leg_r1_b", CubeListBuilder.create()
                 .texOffs(0, 56).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 6.0F, 1.0F), PartPose.offsetAndRotation(4.199999999999999F, 5.0F, 0.0F, 0.0F, 0.0F, -0.13963F));
         PartDefinition legL2 = seg3.addOrReplaceChild("leg_l2", CubeListBuilder.create()
                 , PartPose.offset(-4.0F, 5.0F, 0.0F));
         PartDefinition legL2A = legL2.addOrReplaceChild("leg_l2_a", CubeListBuilder.create()
-                .texOffs(68, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
+                .texOffs(68, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
         PartDefinition legL2B = legL2.addOrReplaceChild("leg_l2_b", CubeListBuilder.create()
                 .texOffs(170, 47).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 8.0F, 1.0F), PartPose.offsetAndRotation(-4.199999999999999F, 6.0F, 0.0F, 0.0F, 0.0F, 0.13963F));
         PartDefinition legR2 = seg3.addOrReplaceChild("leg_r2", CubeListBuilder.create()
                 , PartPose.offset(4.0F, 5.0F, 0.0F));
         PartDefinition legR2A = legR2.addOrReplaceChild("leg_r2_a", CubeListBuilder.create()
-                .texOffs(78, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
+                .texOffs(78, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
         PartDefinition legR2B = legR2.addOrReplaceChild("leg_r2_b", CubeListBuilder.create()
                 .texOffs(174, 47).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 8.0F, 1.0F), PartPose.offsetAndRotation(4.199999999999999F, 6.0F, 0.0F, 0.0F, 0.0F, -0.13963F));
         PartDefinition legL3 = seg4.addOrReplaceChild("leg_l3", CubeListBuilder.create()
                 , PartPose.offset(-4.0F, 5.0F, 0.0F));
         PartDefinition legL3A = legL3.addOrReplaceChild("leg_l3_a", CubeListBuilder.create()
-                .texOffs(88, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
+                .texOffs(88, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
         PartDefinition legL3B = legL3.addOrReplaceChild("leg_l3_b", CubeListBuilder.create()
                 .texOffs(178, 47).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 8.0F, 1.0F), PartPose.offsetAndRotation(-4.199999999999999F, 6.0F, 0.0F, 0.0F, 0.0F, 0.13963F));
         PartDefinition legR3 = seg4.addOrReplaceChild("leg_r3", CubeListBuilder.create()
                 , PartPose.offset(4.0F, 5.0F, 0.0F));
         PartDefinition legR3A = legR3.addOrReplaceChild("leg_r3_a", CubeListBuilder.create()
-                .texOffs(98, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
+                .texOffs(98, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
         PartDefinition legR3B = legR3.addOrReplaceChild("leg_r3_b", CubeListBuilder.create()
                 .texOffs(182, 47).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 8.0F, 1.0F), PartPose.offsetAndRotation(4.199999999999999F, 6.0F, 0.0F, 0.0F, 0.0F, -0.13963F));
         PartDefinition legLx = seg5.addOrReplaceChild("leg_lx", CubeListBuilder.create()
                 , PartPose.offset(-4.0F, 5.0F, 0.0F));
         PartDefinition legLxA = legLx.addOrReplaceChild("leg_lx_a", CubeListBuilder.create()
-                .texOffs(108, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
+                .texOffs(108, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
         PartDefinition legLxB = legLx.addOrReplaceChild("leg_lx_b", CubeListBuilder.create()
                 .texOffs(4, 56).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 6.0F, 1.0F), PartPose.offsetAndRotation(-4.199999999999999F, 5.0F, 0.0F, 0.0F, 0.0F, 0.13963F));
         PartDefinition legRx = seg5.addOrReplaceChild("leg_rx", CubeListBuilder.create()
                 , PartPose.offset(4.0F, 5.0F, 0.0F));
         PartDefinition legRxA = legRx.addOrReplaceChild("leg_rx_a", CubeListBuilder.create()
-                .texOffs(118, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
+                .texOffs(118, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
         PartDefinition legRxB = legRx.addOrReplaceChild("leg_rx_b", CubeListBuilder.create()
                 .texOffs(8, 56).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 6.0F, 1.0F), PartPose.offsetAndRotation(4.199999999999999F, 5.0F, 0.0F, 0.0F, 0.0F, -0.13963F));
         PartDefinition legLy = seg6.addOrReplaceChild("leg_ly", CubeListBuilder.create()
                 , PartPose.offset(-4.0F, 5.0F, 0.0F));
         PartDefinition legLyA = legLy.addOrReplaceChild("leg_ly_a", CubeListBuilder.create()
-                .texOffs(128, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
+                .texOffs(128, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(-2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
         PartDefinition legLyB = legLy.addOrReplaceChild("leg_ly_b", CubeListBuilder.create()
-                .texOffs(12, 56).addBox(-0.5F, -1.5F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.offsetAndRotation(-4.199999999999999F, 3.25F, 0.0F, 0.0F, 0.0F, 0.13963F));
+                .texOffs(12, 56).addBox(-0.5F, -1.5F, -0.5F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(-4.199999999999999F, 3.25F, 0.0F, 0.0F, 0.0F, 0.13963F));
         PartDefinition legRy = seg6.addOrReplaceChild("leg_ry", CubeListBuilder.create()
                 , PartPose.offset(4.0F, 5.0F, 0.0F));
         PartDefinition legRyA = legRy.addOrReplaceChild("leg_ry_a", CubeListBuilder.create()
-                .texOffs(138, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, -0.5236F));
+                .texOffs(138, 56).addBox(-2.0F, -0.5F, -0.5F, 4.0F, 1.0F, 1.0F), PartPose.offsetAndRotation(2.4000000000000004F, 1.0F, 0.0F, 0.0F, 0.0F, 0.5236F));
         PartDefinition legRyB = legRy.addOrReplaceChild("leg_ry_b", CubeListBuilder.create()
-                .texOffs(16, 56).addBox(-0.5F, -1.5F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.offsetAndRotation(4.199999999999999F, 3.25F, 0.0F, 0.0F, 0.0F, -0.13963F));
+                .texOffs(16, 56).addBox(-0.5F, -1.5F, -0.5F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(4.199999999999999F, 3.25F, 0.0F, 0.0F, 0.0F, -0.13963F));
         return LayerDefinition.create(mesh, 256, 64);
     }
 

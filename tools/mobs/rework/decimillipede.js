@@ -33,7 +33,7 @@ const segBones = SEGS.flatMap((s, i) => [
 // thin orange legs hanging from the belly: 4 animated pairs + 2 still pairs
 const leg = (name, parent, z, side, top) => [
   { name, parent, pivot: [side * 4, top, z], cubes: [] },
-  rotBox(name + '_a', name, [side * 6.4, top - 1, z], [4, 1, 1], [0, 0, side * -30], legM),
+  rotBox(name + '_a', name, [side * 6.4, top - 1, z], [4, 1, 1], [0, 0, side * 30], legM),
   rotBox(name + '_b', name, [side * 8.2, (top - 2) / 2, z], [1, Math.round(top - 2), 1], [0, 0, side * -8], legM),
 ];
 const legPlan = [[0, 1], [1, 2], [2, 3], [3, 4]];   // leg pair i under segment n
