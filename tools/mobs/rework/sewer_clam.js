@@ -23,7 +23,7 @@ const shellFlutes = (f, x, y, w, h) => {
 };
 
 const shellMat = pat(
-  S('#e8d4fc', '#c8aaee', '#a482d6', '#7e5eb4', '#5c4290', '#402c6c'),
+  S('#f0e6fa', '#dccbf0', '#c2acde', '#a08ac4', '#7c68a4', '#5c4c84'),
   all(shellFlutes, shine(0.65, 0.34), spots('#4a3478', { cell: 6, r: 1.5, seed: 31, amount: 0.25 }))
 );
 
@@ -54,26 +54,26 @@ const upperScallops = [-4.5, -1.5, 1.5, 4.5].map(x =>
 
 // Natural asymmetric branching rust-orange staghorn coral colonies growing atop the upper valve (`jaw`)
 const coralBranches = [
-  ...horn('coral_a', 'jaw', [-4.5, 10.5, -1.5], [
-    [4, 2, -10, -18],
-    [3, 1, -14, -12],
+  ...horn('coral_a', 'jaw', [-4.5, 16, -1.5], [
+    [6, 2, -10, -38],
+    [5, 2, -14, -20],
   ], coralMat),
-  rotBox('coral_a_fork', 'coral_a_0', [-5.8, 13.8, -1.8], [1, 3, 1], [12, 0, 32], coralMat),
+  rotBox('coral_a_fork', 'coral_a_0', [-5.8, 20.5, -1.8], [1, 3, 1], [12, 0, 32], coralMat),
 
-  ...horn('coral_b', 'jaw', [-0.8, 10.8, 0.8], [
-    [5, 2, 6, -8],
-    [4, 1, -12, 14],
+  ...horn('coral_b', 'jaw', [-0.8, 16, 0.8], [
+    [7, 2, 6, -8],
+    [5, 2, -12, 14],
   ], coralMat),
-  rotBox('coral_b_fork', 'coral_b_0', [0.4, 14.5, 0.6], [1, 4, 1], [-14, 0, -28], coralMat),
+  rotBox('coral_b_fork', 'coral_b_0', [0.4, 22, 0.6], [1, 4, 1], [-14, 0, -28], coralMat),
 
-  ...horn('coral_c', 'jaw', [3.2, 10.5, -1.8], [
-    [4, 2, -14, 16],
-    [3, 1, -8, 18],
+  ...horn('coral_c', 'jaw', [3.2, 16, -1.8], [
+    [6, 2, -14, 38],
+    [5, 2, -8, 20],
   ], coralMat),
-  rotBox('coral_c_fork', 'coral_c_0', [2.2, 13.6, -2.2], [1, 3, 1], [-18, 0, -26], coralMat),
+  rotBox('coral_c_fork', 'coral_c_0', [2.2, 20.4, -2.2], [1, 3, 1], [-18, 0, -26], coralMat),
 
-  ...horn('coral_d', 'jaw', [5.2, 10.2, 1.5], [
-    [3, 1, 16, 26],
+  ...horn('coral_d', 'jaw', [5.2, 15.8, 1.5], [
+    [6, 2, 16, 48],
     [3, 1, 10, 14],
   ], coralMat),
 ];
@@ -86,17 +86,14 @@ const bones = [
     cubes: [
       // Broad lower shell base resting firmly on the seafloor (y = 0)
       B([-7, 0, -5.5], [14, 2, 11], shellMat),
-      // Flared fluted lower valve bowl
-      B([-8.5, 2, -6.8], [17, 3, 13], shellMat),
+      // 2026-12-22 round 3 (STS2): tall ruffled valves, the purple zigzag of the closed lips across the front
+      B([-8.5, 2, -6.8], [17, 6, 13], shellMat, { detail: { north: (x, y) => (y === Math.floor(x / 2) % 2 ? '#6a4698' : y === 1 + Math.floor(x / 2) % 2 ? '#9c84c6' : null) } }),
       // Thick rear umbo hinge boss
       B([-5, 2, 6.2], [10, 4, 2], shellMat),
       // 3D scalloped lower front lip bosses
-      ...lowerScallops,
       // Shadowy recessed inner shell throat & plump fleshy peach-pink mantle cushion
-      B([-6.5, 4.5, -4.5], [13, 2, 9], cavityMat),
-      B([-7.2, 4.8, -6.0], [14, 2, 4], mantleMat),
-      // Gleaming pearlescent orb nestled softly inside the mantle
-      B([-1.5, 5.8, -3.6], [3, 3, 3], pearlMat),
+      B([-6.5, 6.5, -4.5], [13, 2, 9], cavityMat),
+      B([-7.2, 7.4, -6.2], [14, 1, 4], mantleMat),
     ],
   },
 
@@ -104,17 +101,13 @@ const bones = [
   {
     name: 'jaw',
     parent: 'body',
-    pivot: [0, 6.0, 5.8],
-    rot: [-22, 0, 0],
+    pivot: [0, 8.0, 5.8],
+    rot: [-8, 0, 0],
     cubes: [
       // Flared fluted upper valve bowl
-      B([-8.5, 6.0, -6.8], [17, 3, 13], shellMat),
-      // Rounded dome crown of the upper valve (strictly inset so zero coplanar overlap)
-      B([-6.5, 9.0, -5.0], [13, 2, 10], shellMat),
-      // Thick upper hinge umbo
-      B([-4.5, 6.0, 6.2], [9, 3, 2], shellMat),
-      // 3D interlocking scalloped upper lip bosses
-      ...upperScallops,
+      B([-8.5, 8.0, -6.8], [17, 6, 13], shellMat, { detail: { north: (x, y, w, h) => (y === h - 1 - (Math.floor(x / 2) + 1) % 2 ? '#6a4698' : y === h - 2 - (Math.floor(x / 2) + 1) % 2 ? '#9c84c6' : null) } }),
+      B([-6.5, 14.0, -5.0], [13, 2, 10], shellMat),
+      B([-4.5, 8.0, 6.2], [9, 5, 2], shellMat),
     ],
   },
   // Branching rust-orange staghorn coral growing on the upper shell

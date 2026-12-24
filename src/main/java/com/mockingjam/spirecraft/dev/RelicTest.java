@@ -69,7 +69,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * The second batch of relics (#11, docs/design/relics.md), part of {@link SelfTest}. Every case plays a short fight of its
+ * The second batch of relics (#11, docs/design/relics.md) and what the Ancients' relics share with it, part of {@link SelfTest}. Every case plays a short fight of its
  * own within one server tick: {@link #pass} lets time run for the player and the relics only.
  */
 final class RelicTest {
@@ -101,6 +101,7 @@ final class RelicTest {
         step(1, RelicTest::defence);
         step(1, RelicTest::stacks);
         step(1, RelicTest::waitingPotions);
+        step(1, RelicTest::ancients);
         step(1, RelicTest::beltBuckle);
         step(1, RelicTest::royalPoison);
         step(1, RelicTest::ticket);
@@ -1014,6 +1015,56 @@ final class RelicTest {
         check("... which costs nothing", absorption(), 5);
     }
 
+    private static void ancients(ServerLevel s) {
+        prepare(s, ModItems.PHILOSOPHERS_STONE, ModItems.SOZU, ModItems.BLOOD_SOAKED_ROSE, ModItems.VAJRA);
+        for (int fight = 1; fight <= 3; fight++) {
+            hit(s, 1);
+            check("fight " + fight + ": philosopher's stone 2 + sozu 1 + rose 1 + vajra 1 strength", stacks(ModEffects.STRENGTH), 5);
+            check("fight " + fight + ": sozu 1 dexterity", stacks(ModEffects.DEXTERITY), 1);
+            pass(RelicEvents.COMBAT_GAP + 1);
+        }
+        pass(RelicEvents.BUFF_DURATION);
+        check("the ancients' strength is over after 30 s", stacks(ModEffects.STRENGTH), 0);
+
+        prepare(s, ModItems.SOZU, ModItems.ANCHOR, ModItems.DIAMOND_DIADEM);
+        hit(s, 1);
+        check("sozu's dexterity counts for the anchor and the diadem: 5 + 9", absorption(), 14);
+
+        prepare(s, ModItems.VERY_HOT_COCOA, ModItems.VAJRA);
+        hit(s, 1);
+        check("very hot cocoa 2 + vajra 1", stacks(ModEffects.STRENGTH), 3);
+        pass(110);
+        check("very hot cocoa: still there within 6 s", stacks(ModEffects.STRENGTH), 3);
+        pass(20);
+        check("very hot cocoa: gone after 6 s, vajra stays", stacks(ModEffects.STRENGTH), 1);
+        prepare(s, ModItems.VERY_HOT_COCOA);
+        effect(player, ModEffects.STRENGTH, 1);
+        for (int fight = 1; fight <= 2; fight++) {
+            hit(s, 1);
+            check("fight " + fight + ": very hot cocoa 2 + a potion of 1", stacks(ModEffects.STRENGTH), 3);
+            pass(RelicEvents.COMBAT_GAP + 1);
+            check("fight " + fight + ": afterwards only the potion", stacks(ModEffects.STRENGTH), 1);
+        }
+
+        prepare(s, ModItems.PAELS_FLESH);
+        effect(player, ModEffects.STRENGTH, 5);
+        hit(s, 1);
+        pass(119);
+        check("pael's flesh: nothing before the third turn", stacks(ModEffects.STRENGTH), 5);
+        pass(1);
+        check("pael's flesh: 1 from the third turn on", stacks(ModEffects.STRENGTH), 6);
+        hit(s, 1);
+        pass(180);
+        check("pael's flesh: 3 at most, and the potion of 5 stays whole", stacks(ModEffects.STRENGTH), 8);
+
+        prepare(s, ModItems.PAELS_TEARS);
+        check("pael's tears: the first attack is an ordinary one", hit(s, 4), 4);
+        check("pael's tears: so is the next", hit(s, 4), 4);
+        pass(60);
+        check("pael's tears: +50% after a turn without attacking", hit(s, 4), 6);
+        check("pael's tears: once", hit(s, 4), 4);
+    }
+
     private static void beltBuckle(ServerLevel s) {
         prepare(s, ModItems.BELT_BUCKLE, ModItems.HORN_CLEAT, ModItems.ANCHOR);
         check("belt buckle: 2 dexterity", SpireEffectEvents.dexterity(player), 2);
@@ -1291,6 +1342,6 @@ final class RelicTest {
         for (Entity orb : s.getEntities((Entity) null, merchant.getBoundingBox().inflate(8), e -> e instanceof net.minecraft.world.entity.ExperienceOrb)) orb.discard();
         merchant.discard();
         report("every relic has a pouch slot to go to", Arrays.stream(items(ModItems.RELICS)).allMatch(relic -> RelicPouchItem.insert(new ItemStack(ModItems.RELIC_POUCH.get()), new ItemStack(relic))));
-        check("relics in all", ModItems.RELICS.size(), 49);
+        check("relics in all: 14 + 35 + 29 more from the Ancients", ModItems.RELICS.size(), 78);
     }
 }

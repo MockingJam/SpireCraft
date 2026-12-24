@@ -209,7 +209,7 @@
 
 **角色建筑的主箱**（structures.md 里留的“遗物位置”）：铁甲战士营地 `ironclad_camp` 在红头骨 3%、燃烧之血 2% 之外加纸蛙 2%、自成型黏土 2%；猎人的聚集地 `silent_gathering` 在手里剑 5% 之外加扭曲漏斗 3%、纸鹤 2%。
 
-**先古**（暂定，等先古之民 NPC 定下来再改）：钻石头冠、钗、投斧放进新的“先古池”（`RelicEvents.ANCIENT`），本模组的 Boss 除了必掉的稀有遗物外，另有 20% 掉一件先古池遗物。
+**先古**：先古之民已经做好（[ancients.md](ancients.md)），钻石头冠是诺努佩佩的馈赠，钗、投斧是坦克斯的。在那之前暂定的 Boss 掉落先保留：这三件放在“先古池”（`RelicEvents.ANCIENT`），本模组的 Boss 除了必掉的稀有遗物外，另有 20% 掉一件。要不要取消待定。
 
 **头环**：不进任何池，只能 `/give` 或创造模式拿到。低优先级。
 
@@ -225,6 +225,7 @@
 - `RelicStacks` 把力量/敏捷/荆棘按时间分段搭成一个效果，用的是原版“弱药水排在强药水后面”的隐藏效果：先是遗物 + 药水，再是剩下的那份。硫磺、放血匕首、偷力量的怪、咒缚都会整个换掉这个效果，`follow` 负责认出它们改了什么。它们只会放回看得见的那一段，所以遗物的时间过后，只要还有药水排在后面，账就继续记着；重进游戏后的第一个 tick 从效果里读回排队的部分。
 - 遗物伤害打完后恢复目标的 `invulnerableTime` 和 `lastHurt`（后者是 protected，用反射读写），否则紧接着的下一击会穿过无敌帧。
 - 死亡重生、从末地回来都会换一个玩家实体，战斗状态和遗物伤害吸收从头算（`PlayerEvent.Clone`）。从末地回来时原版只带上效果看得见的那一段，排在后面的由 `onNewBody` 补上。
+- 先古之民的遗物在 `AncientRelics`，由 `RelicEvents` 在战斗开始、每回合、攻击和击杀时调用；钻石头冠、钗、投斧的效果留在 `RelicEvents`。给力量、敏捷、荆棘的同样走 `RelicStacks`，每件各有上限；烫嘴可可只持续 6 秒，用 `giveBriefly` 单独计时。
 - 自测在 `dev/RelicTest.java`：每件遗物用模拟玩家打一小场仗，另外检查锻造、箱子、商人和 Boss 掉落。
 - 新物品标签 `spirecraft:strikes`：`regent_strike`、`cleaver`、`#minecraft:swords`。
 - 贴图定义在 `tools/pixel_art_relics2.js`，用 `tools/draw_pixel_art_node.js` 渲染（不需要 Blockbench）。
@@ -237,7 +238,7 @@
 ## 还没做的遗物（#11，2026-11-20 对照，2026-12-23 更新）
 
 > 资料：slaythespire.wiki.gg 的 Slay_the_Spire_2:Relics_List，2026-11-19 版，共 315 件。比开头的 298 件多，是因为 beta 版新增了角色 Fool 和它的遗物。
-> 已做 49 件：第一批 14 件（燃烧之血、锚、金刚杵、意外光滑的石头、弹珠袋、红面具、铜质鳞片、小血瓶、红头骨、钢笔尖、水银沙漏、手里剑、蜥蜴尾巴、钨合金棍）和第二批 35 件（见上）。下面是剩下的 266 件，英文名后的括号里是游戏官方简体中文名。
+> 已做 78 件：第一批 14 件（燃烧之血、锚、金刚杵、意外光滑的石头、弹珠袋、红面具、铜质鳞片、小血瓶、红头骨、钢笔尖、水银沙漏、手里剑、蜥蜴尾巴、钨合金棍）、第二批 35 件（见上），以及先古之民的 29 件（见 [ancients.md](ancients.md)；他们一共给 32 件，另外 3 件算在第二批里）。下面是剩下的 237 件，英文名后的括号里是游戏官方简体中文名。
 > 每件做之前要先定 MC 效果（挂到 `RelicEvents` 的哪个钩子）和获取途径。抽牌、能量、金币、卡组、药水栏、地图这类效果在 MC 里没有直接对应，要单独换算或跳过。
 > 每件的 STS2 效果和设计难度分拣（直接做 / 新机制 / 重新设计 / 已有 / 第一版不做）见 [relics_triage.md](relics_triage.md)。
 
@@ -294,18 +295,18 @@
 - Byrdpip（异鸟宝宝）、Byrdine（小异鸟）、Pollinous Core（花粉核心）、Bing Bong（宾邦）、Fresnel Lens（菲涅耳透镜）、Forgotten Soul（遗忘之魂）、Big Mushroom（大蘑菇）、Fragrant Mushroom（芳香蘑菇）、Obsidian Vice（黑曜石钳子）、Thumbscrew（拇指夹）、Tormentous Collar（苦痛项圈）、The Chosen Cheese（天选芝士）、Bone Tea（骨茶）、Ember Tea（余烬茶）、Tea of Discourtesy（无礼之茶）、Lost Wisp（迷失鬼火）、Sword of Stone（石之剑）、Bath Robes（浴袍）、Darkstone Periapt（黑石护符）、Dream Catcher（捕梦网）、Hand Drill（手钻）、Maw Bank（巨口储蓄罐）、History Course（历史课）、Wuppy（瓦皮）
 - 带“???”的变种（原遗物的变体）：Anchor???（锚？？？）、Blood Vial???（小血瓶？？？）、Happy Flower???（开心小花？？？）、Lee's Waffle???（李家华夫饼？？？）、Mango???（芒果？？？）、Orichalcum???（奥利哈钢？？？）、Snecko Eye???（异蛇之眼？？？）、Strike Dummy???（打击木偶？？？）、The Merchant's Rug???（商人的地毯？？？）、Venerable Tea Set???（古茶具套装？？？）
 
-### 先古（还差 99 / 共 102）
+### 先古（还差 70 / 共 102）
 
-按给出遗物的先古之民分组。Boss 遗物（先古之民）的获取途径还没定。
+按给出遗物的先古之民分组。获取途径是他们的馈赠（[ancients.md](ancients.md)）。
 
-- **Neow**（30）：Arcane Scroll（奥术卷轴）、Booming Conch（轰鸣海螺）、Cursed Pearl（诅咒珍珠）、Dowsing Rod（寻龙尺）、Fishing Rod（钓鱼竿）、Golden Pearl（金色珍珠）、Hefty Tablet（沉重石板）、Kaleidoscope（万花筒）、Large Capsule（巨大扭蛋）、Lava Rock（熔岩石）、Lead Paperweight（铅制镇纸）、Leafy Poultice（树叶药膏）、Lost Coffer（失物盒）、Massive Scroll（巨大卷轴）、Neow's Bones（涅奥骨骰）、Neow's Sacrifice（涅奥的牺牲）、Neow's Talisman（涅奥的护符）、Neow's Torment（涅奥的苦痛）、New Leaf（新叶）、Nutritious Oyster（营养牡蛎）、Phial Holster（药瓶皮套）、Pomander（橙型香盒）、Precarious Shears（松动羊毛剪）、Precise Scissors（精准剪刀）、Scroll Boxes（卷轴箱）、Silken Tress（华美发束）、Silver Crucible（白银熔炉）、Small Capsule（小型扭蛋）、Stone Humidifier（石炉加湿器）、Winged Boots（羽翼之靴）
-- **Orobas**（10）：Alchemical Coffer（炼金箱）、Archaic Tooth（古老牙齿）、Driftwood（浮木）、Electric Shrymp（放电异虾）、Glass Eye（玻璃眼珠）、Prismatic Gem（棱彩宝石）、Radiant Pearl（发光珍珠）、Sand Castle（沙堡）、Sea Glass（海玻璃）、Touch of Orobas（欧洛巴斯之触）
-- **Pael**（10）：Pael's Blood（佩尔之血）、Pael's Claw（佩尔之爪）、Pael's Eye（佩尔之眼）、Pael's Flesh（佩尔之肉）、Pael's Growth（佩尔的增生组织）、Pael's Horn（佩尔之角）、Pael's Legion（佩尔的士兵）、Pael's Tears（佩尔之泪）、Pael's Tooth（佩尔之牙）、Pael's Wing（佩尔之翼）
-- **Tezcatara**（10）：Biiig Hug（大～抱抱）、Golden Compass（黄金罗盘）、Nutritious Soup（营养汤）、Pumpkin Candle（南瓜蜡烛）、Seal of Gold（黄金印）、Storybook（故事书）、Toasty Mittens（烘焙手套）、Toy Box（玩具盒）、Very Hot Cocoa（烫嘴可可）、Yummy Cookie（美味饼干）
-- **Nonupeipe**（9）：Beautiful Bracelet（华美手镯）、Blessed Antler（赐福鹿角）、Brilliant Scarf（艳丽围巾）、Delicate Frond（娇嫩蕨草）、Fur Coat（皮草大衣）、Glitter（亮片）、Jewelry Box（珠宝盒）、Looming Fruit（布质果实）、Signet Ring（图章戒指）
-- **Tanx**（8）：Claws（利爪）、Crossbow（十字弓）、Iron Club（铁棒）、Meat Cleaver（切肉刀）、Spiked Gauntlets（带刺手甲）、Tanx's Whistle（坦克斯的哨子）、Tri-Boomerang（三刃回旋镖）、War Hammer（战锤）
-- **Vakuu**（10）：Blood-Soaked Rose（血染玫瑰）、Choices Paradox（选择悖论）、Distinguished Cape（卓越斗篷）、Fiddle（小提琴）、Jeweled Mask（宝石面具）、Lord's Parasol（领主阳伞）、Music Box（音乐盒）、Preserved Fog（腌制活雾）、Sere Talon（原初之爪）、Whispering Earring（低语耳环）
-- **Darv**（12）：Astrolabe（星盘）、Black Star（黑星）、Calling Bell（召唤铃铛）、Dusty Tome（尘封魔典）、Ectoplasm（灵体外质）、Empty Cage（空鸟笼）、Pandora's Box（潘多拉魔盒）、Philosopher's Stone（贤者之石）、Runic Pyramid（符文金字塔）、Snecko Eye（异蛇之眼）、Sozu（添水）、Velvet Choker（天鹅绒颈圈）
+- **Neow**（26）：Arcane Scroll（奥术卷轴）、Booming Conch（轰鸣海螺）、Dowsing Rod（寻龙尺）、Fishing Rod（钓鱼竿）、Hefty Tablet（沉重石板）、Kaleidoscope（万花筒）、Large Capsule（巨大扭蛋）、Lava Rock（熔岩石）、Lead Paperweight（铅制镇纸）、Leafy Poultice（树叶药膏）、Lost Coffer（失物盒）、Massive Scroll（巨大卷轴）、Neow's Bones（涅奥骨骰）、Neow's Sacrifice（涅奥的牺牲）、Neow's Talisman（涅奥的护符）、Neow's Torment（涅奥的苦痛）、New Leaf（新叶）、Phial Holster（药瓶皮套）、Pomander（橙型香盒）、Precarious Shears（松动羊毛剪）、Precise Scissors（精准剪刀）、Scroll Boxes（卷轴箱）、Silken Tress（华美发束）、Silver Crucible（白银熔炉）、Stone Humidifier（石炉加湿器）、Winged Boots（羽翼之靴）
+- **Orobas**（6）：Alchemical Coffer（炼金箱）、Archaic Tooth（古老牙齿）、Driftwood（浮木）、Glass Eye（玻璃眼珠）、Sand Castle（沙堡）、Touch of Orobas（欧洛巴斯之触）
+- **Pael**（6）：Pael's Claw（佩尔之爪）、Pael's Eye（佩尔之眼）、Pael's Growth（佩尔的增生组织）、Pael's Horn（佩尔之角）、Pael's Legion（佩尔的士兵）、Pael's Tooth（佩尔之牙）
+- **Tezcatara**（6）：Biiig Hug（大～抱抱）、Golden Compass（黄金罗盘）、Pumpkin Candle（南瓜蜡烛）、Seal of Gold（黄金印）、Storybook（故事书）、Toy Box（玩具盒）
+- **Nonupeipe**（6）：Beautiful Bracelet（华美手镯）、Blessed Antler（赐福鹿角）、Brilliant Scarf（艳丽围巾）、Fur Coat（皮草大衣）、Glitter（亮片）、Jewelry Box（珠宝盒）
+- **Tanx**（6）：Claws（利爪）、Crossbow（十字弓）、Iron Club（铁棒）、Spiked Gauntlets（带刺手甲）、Tanx's Whistle（坦克斯的哨子）、Tri-Boomerang（三刃回旋镖）
+- **Vakuu**（6）：Choices Paradox（选择悖论）、Fiddle（小提琴）、Jeweled Mask（宝石面具）、Music Box（音乐盒）、Preserved Fog（腌制活雾）、Whispering Earring（低语耳环）
+- **Darv**（8）：Astrolabe（星盘）、Dusty Tome（尘封魔典）、Ectoplasm（灵体外质）、Empty Cage（空鸟笼）、Pandora's Box（潘多拉魔盒）、Runic Pyramid（符文金字塔）、Snecko Eye（异蛇之眼）、Velvet Choker（天鹅绒颈圈）
 
 ### 特殊（还差 0 / 共 1）
 

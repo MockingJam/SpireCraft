@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "minecraft:end_stone_bricks",
+    "W": "spirecraft:wither_sand"
+  },
+  "pattern": [
+    "###",
+    "#W#",
+    "###"
+  ],
+  "result": {
+    "count": 8,
+    "id": "spirecraft:ancient_end_stone_bricks"
+  }
+}

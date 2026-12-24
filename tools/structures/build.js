@@ -2132,12 +2132,13 @@ function forbiddenLibrary(seed) {
     if (k) P(x, 1 + k, 35 - k, DO);
   }
   // Clear top of Stair C landing on gallery at z=29 (y=8..11) and remove inner rail along stair opening
-  for (let z = 30; z <= 35; z++) P(10, F1 + 1, z, 'air');
+  for (let z = 29; z <= 35; z++) P(10, F1 + 1, z, 'air');
+  P(9, F1, 29, PUR); P(9, F1 + 1, 29, DFENCE);   // a rail on the open side of the landing
 
   // ---- 7. PRESERVE WORKING BOOKSHELF PUZZLE DOOR (Foyer North Wall at ZW = 33, Iron Door at XD = 19, Chiseled Shelves at SH = [22, 24, 26])
   const ZW = 33, XD = 19, SH = [22, 24, 26];
-  P(XD, 2, ZW, 'iron_door[facing=north,half=lower,hinge=left,open=false,powered=false]');
-  P(XD, 3, ZW, 'iron_door[facing=north,half=upper,hinge=left,open=false,powered=false]');
+  P(XD, 2, ZW, 'iron_door[facing=north,half=lower,hinge=right,open=false,powered=false]');
+  P(XD, 3, ZW, 'iron_door[facing=north,half=upper,hinge=right,open=false,powered=false]');
   for (const x of SH) {
     P(x, 2, ZW, 'chiseled_bookshelf[facing=south,slot_0_occupied=false,slot_1_occupied=false,slot_2_occupied=false,slot_3_occupied=false,slot_4_occupied=false,slot_5_occupied=false]');
     P(x, 2, ZW - 1, 'comparator[facing=south,mode=compare,powered=false]');
@@ -2150,6 +2151,14 @@ function forbiddenLibrary(seed) {
   P(20, 2, ZW - 1, 'redstone_wire[east=none,north=none,power=0,south=none,west=none]');
   P(20, 1, ZW - 1, ESB); P(20, 1, ZW - 2, ESB);
   for (const x of SH) { P(x - 1, 2, ZW - 1, ESB); P(x + 1 > 26 ? 26 : x + 1, 2, ZW - 1, x + 1 > 26 ? G(26, 2, ZW - 1) : ESB); }
+  // Issue #54 (user: the circuit at the library's secret door lay open): the way behind the iron door no longer runs
+  // north past the torches and dust at x = 20 - it turns west inside the wall (z = 33) and comes out into the north
+  // hall at x = 14; the old 1-wide passage is filled, and a row of shelves covers the dust on top of the wall at z = 30.
+  for (const z of [30, 31, 32]) for (const y of [2, 3]) P(XD, y, z, ESB);
+  for (let x = 14; x < XD; x++) { P(x, 2, ZW, 'air'); P(x, 3, ZW, 'air'); P(x, 1, ZW, PUR); }
+  for (const z of [30, 31, 32]) { P(14, 2, z, 'air'); P(14, 3, z, 'air'); P(14, 1, z, PUR); }
+  P(16, 4, ZW, 'soul_lantern[hanging=true,waterlogged=false]');
+  for (let x = 20; x <= 27; x++) for (let y = 2; y <= 4; y++) P(x, y, 29, y === 3 && x % 2 ? chiseled('north', (x * 5) & 63) : 'bookshelf');
   for (const x of SH) s.entity(x + O, 3, ZW + 1 + O, { id: 'minecraft:item_frame', Facing: BYTE(3), Item: { id: 'minecraft:book', count: 1 } });
   for (let x = 16; x <= 26; x++) if (G(x, 2, ZW + 1) === 'air' && !SH.includes(x) && x !== XD && x !== XD + 1 && x !== 23 && x !== 25) for (let y = 2; y <= 4; y++) P(x, y, ZW + 1, 'bookshelf');
   // South Entrance Portico Steps + Framed Dark-Oak/Purpur Gothic Portal Arch + Foyer Reception Barrel (holds spare books!)
@@ -2271,14 +2280,16 @@ function forbiddenLibrary(seed) {
 
   // ---- 9. Stair to Sanctum (North Upper Room x=15..16, z=6..1, y=8..13) & Top Sanctum Tower (TX0=13..TX1=29, TZ0=0..TZ1=9)
   for (let k = 0; k <= 5; k++) for (const x of [15, 16]) {
-    P(x, 8 + k, 6 - k, 'dark_oak_stairs[facing=north,half=bottom,shape=straight]');
-    for (let y = 9 + k; y <= 12 + k; y++) P(x, y, 6 - k, 'air');
-    if (k) P(x, 7 + k, 6 - k, DO);
+    // issue #54 (user: stairs started at a wall and ran into one): the flight climbs south from inside the room
+    // (foot z1) and lands on the sanctum floor at z8
+    P(x, 8 + k, 2 + k, 'dark_oak_stairs[facing=south,half=bottom,shape=straight]');
+    for (let y = 9 + k; y <= 12 + k; y++) P(x, y, 2 + k, 'air');
+    for (let y = 8; y < 8 + k; y++) P(x, y, 2 + k, DO);
   }
   const TX0 = 13, TZ0 = 0, TX1 = 29, TZ1 = 9, TY = ROOF, TH = 6;
   for (let x = TX0; x <= TX1; x++) for (let z = TZ0; z <= TZ1; z++) {
     const wall = x === TX0 || x === TX1 || z === TZ0 || z === TZ1, corner = (x === TX0 || x === TX1) && (z === TZ0 || z === TZ1);
-    if (!(x >= 15 && x <= 16 && z >= 1 && z <= 6)) P(x, TY, z, (x + z) % 2 ? PUR : ESB);
+    if (!(x >= 15 && x <= 16 && z >= 2 && z <= 7)) P(x, TY, z, (x + z) % 2 ? PUR : ESB);
     for (let y = TY + 1; y < TY + TH; y++) {
       const along = x === TX0 || x === TX1 ? z : x, win = wall && !corner && (y === TY + 2 || y === TY + 3) && along % 4 === 2;
       P(x, y, z, !wall ? (x >= 15 && x <= 16 && z >= 1 && z <= 6 && y <= TY + 1 ? G(x, y, z) : 'air') : corner ? PIL : win ? 'purple_stained_glass_pane' : ESB);
@@ -2290,7 +2301,7 @@ function forbiddenLibrary(seed) {
   for (let x = DX - 3; x <= DX + 3; x++) for (let z = DZ - 2; z <= DZ + 2; z++) {
     if (!(Math.abs(x - DX) === 3 || Math.abs(z - DZ) === 2)) continue;
     if (x === DX && z === DZ + 2) continue;
-    for (let y = TY + 1; y <= TY + 3; y++) P(x, y, z, 'iron_bars');
+    for (let y = TY + 1; y <= TY + 3; y++) P(x, y, z, 'purple_stained_glass_pane');   // issue #54: purple glass, not bars
   }
   for (const [x, z] of [[DX - 3, DZ - 2], [DX + 3, DZ - 2], [DX - 3, DZ + 2], [DX + 3, DZ + 2]]) for (let y = TY + 4; y < TY + TH; y++) P(x, y, z, 'iron_chain[axis=y]');
   for (const [dx, dz] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) P(DX + dx, TY + 1, DZ + dz, 'bone_block[axis=y]');
@@ -2441,6 +2452,18 @@ function forbiddenLibrary(seed) {
   for (const [x, y, z] of [[6, 2, 11], [6, 2, 29], [36, 2, 13], [19, 2, 5], [35, 8, 8], [35, 8, 21]]) s.spawner(x + O, y, z + O, 'spirecraft:scroll_of_biting');
   for (const [x, z] of [[17, 3], [17, 6], [27, 4]]) s.entity(x + O, TY + 1, z + O, { id: 'spirecraft:scroll_of_biting', PersistenceRequired: { t: 1, v: 1 } });
   for (const [x, y, z] of [[2, 2, 20], [37, 2, 2], [37, 8, 20], [27, TY + 1, 7]]) s.entity(x + O, y, z + O, { id: 'minecraft:shulker', Color: { t: 1, v: 10 }, AttachFace: { t: 1, v: 0 }, PersistenceRequired: { t: 1, v: 1 } });
+  // Issue #54 (user: no dark wood in the forbidden library - purpur or dark prismarine instead)
+  const WOOD = [[/^dark_oak_planks/, 'dark_prismarine'], [/^dark_oak_stairs/, 'dark_prismarine_stairs'], [/^dark_oak_slab/, 'dark_prismarine_slab'],
+    [/^dark_oak_log/, 'purpur_pillar'], [/^dark_oak_fence(?!_gate)/, 'end_stone_brick_wall'], [/^dark_oak_wood/, 'purpur_pillar']];
+  // issue #54 (user: the library's roof is purpur): from the roof deck up, the stand-in wood becomes purpur
+  const ROOFWOOD = [[/^dark_oak_planks/, 'purpur_block'], [/^dark_oak_stairs/, 'purpur_stairs'], [/^dark_oak_slab/, 'purpur_slab']];
+  s.forEach((x, y, z, st, nbt) => {
+    for (const [re, to] of (y >= ROOF ? ROOFWOOD.concat(WOOD) : WOOD)) if (re.test(st)) {
+      const props = st.includes('[') && !/wall$/.test(to) ? st.slice(st.indexOf('[')) : '';
+      s.set(x, y, z, to + props, nbt);
+      break;
+    }
+  });
   return s.save('forbidden_library/' + seed);
 }
 const libraryTemplates = [forbiddenLibrary(1)];
@@ -2772,6 +2795,11 @@ require('./glory_end')({ Struct, rng, loot, special });
 
 // The Ancient Tree (issue #15, docs/design/structures.md section 16)
 require('./ancient_tree')({ Struct, rng, loot, special });
+// The Ancients' homes (docs/design/ancients.md, 2026-12-23)
+require('./ancients')({ Struct, rng, loot, special });
+// The STS2 event NPCs' buildings, first batch (docs/design/ancients.md §4)
+require('./event_npcs')({ Struct, rng, loot, special });
+require('./event_npcs2')({ Struct, rng, loot, special });
 
 // template ids used by worldgen/TemplateFeature placements (see BiomeData)
 console.log('ok', JSON.stringify(hiveTemplates), pierTemplates);

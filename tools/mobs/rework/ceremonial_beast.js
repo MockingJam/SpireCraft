@@ -176,4 +176,4 @@ const bones = [
   frontLeg('leg_fl', -1), frontLeg('leg_fr', 1), ...backLeg('leg_bl', -1), ...backLeg('leg_br', 1),
 ];
 
-module.exports = { ceremonial_beast: { render: 'cutout', scale: 1.4, bones } };
+module.exports = { ceremonial_beast: { render: 'cutout', scale: 1.4, tone: { sat: 0.9, knee: 0.82, keep: 0.6 }, bones } };   // 2026-12-22: keep the white hide white

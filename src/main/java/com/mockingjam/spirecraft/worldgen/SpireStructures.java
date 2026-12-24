@@ -173,7 +173,7 @@ public final class SpireStructures {
             BlockPos anchor = new BlockPos(x, y, z);
             Rotation rot = Rotation.getRandom(r);
             BlockPos pivot = new BlockPos(hw, sink, hd);
-            return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry))));
+            return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry, sink))));
         }
 
         /**
@@ -194,7 +194,7 @@ public final class SpireStructures {
                 if (!ok) continue;
                 BlockPos anchor = new BlockPos(x, y, z), pivot = new BlockPos(hw, 0, hd);
                 Rotation rot = Rotation.getRandom(r);
-                return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry))));
+                return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry, sink))));
             }
             return Optional.empty();
         }
@@ -227,7 +227,7 @@ public final class SpireStructures {
                 if (!water || Math.abs(surface - 1 - waterTop) > 2) continue;
                 Rotation rot = switch (d) { case WEST -> Rotation.CLOCKWISE_90; case NORTH -> Rotation.CLOCKWISE_180; case EAST -> Rotation.COUNTERCLOCKWISE_90; default -> Rotation.NONE; };
                 BlockPos anchor = new BlockPos(x, waterTop + 1, z), pivot = new BlockPos(size.getX() / 2, sink, 0);
-                return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry))));
+                return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry, sink))));
             }
             return Optional.empty();
         }
@@ -268,7 +268,7 @@ public final class SpireStructures {
             }
             Rotation rot = switch (best) { case WEST -> Rotation.CLOCKWISE_90; case NORTH -> Rotation.CLOCKWISE_180; case EAST -> Rotation.COUNTERCLOCKWISE_90; default -> Rotation.NONE; };
             BlockPos anchor = new BlockPos(x, ground, z), pivot = new BlockPos(size.getX() / 2, sink, size.getZ() / 2);
-            return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry))));
+            return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry, sink))));
         }
 
         /**
@@ -295,22 +295,35 @@ public final class SpireStructures {
             if (ground - minFloor > Math.min(sink - 1, 4) || maxSurface - ground > 2) return Optional.empty();
             Rotation rot = Rotation.getRandom(ctx.random());
             BlockPos anchor = new BlockPos(x, ground, z), pivot = new BlockPos(size.getX() / 2, sink, size.getZ() / 2);
-            return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry))));
+            return Optional.of(new GenerationStub(anchor, b -> b.addPiece(new TemplatePiece(ctx.structureTemplateManager(), id, anchor.subtract(pivot), rot, pivot, dry, sink))));
         }
     }
 
     public static final class TemplatePiece extends TemplateStructurePiece {
         private final boolean dry;
+        /** the template layer that stands on the world's ground (the structure's sink), for the Glory land shaping */
+        private final int sink;
 
-        TemplatePiece(StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rot, BlockPos pivot, boolean dry) {
-            super(TEMPLATE_PIECE.get(), 0, manager, id, id.toString(), settings(rot, pivot, dry), pos);
-            this.dry = dry;
+        TemplatePiece(StructureTemplateManager manager, ResourceLocation id, BlockPos pos, Rotation rot, BlockPos pivot, boolean dry, int sink) {
+            // Glory sites never waterlog (issue #54: the court's fountain waterlogged its rim walls and ran over; an
+            // aquifer waterlogged the castle dungeon's bars and stairs)
+            super(TEMPLATE_PIECE.get(), 0, manager, id, id.toString(), settings(rot, pivot, dry || GloryBlend.modeOf(id.toString()) != null), pos);
+            this.dry = dry || GloryBlend.modeOf(id.toString()) != null;
+            this.sink = sink;
         }
 
         TemplatePiece(StructureTemplateManager manager, CompoundTag tag) {
             super(TEMPLATE_PIECE.get(), tag, manager, id -> settings(tag.read("Rot", Rotation.LEGACY_CODEC).orElse(Rotation.NONE),
                     new BlockPos(tag.getIntOr("PX", 0), 0, tag.getIntOr("PZ", 0)), tag.getBooleanOr("Dry", false)));
             this.dry = tag.getBooleanOr("Dry", false);
+            this.sink = tag.getIntOr("Sink", 1);
+        }
+
+        /** A Glory site shapes the land round itself: its piece reaches that far, so the chunks round it run it too. */
+        @Override
+        public BoundingBox getBoundingBox() {
+            BoundingBox b = super.getBoundingBox();
+            return GloryBlend.modeOf(templateName) == null ? b : b.inflatedBy(GloryBlend.MARGIN, 0, GloryBlend.MARGIN);
         }
 
         private static StructurePlaceSettings settings(Rotation rot, BlockPos pivot, boolean dry) {
@@ -326,6 +339,7 @@ public final class SpireStructures {
             tag.putInt("PX", placeSettings.getRotationPivot().getX());
             tag.putInt("PZ", placeSettings.getRotationPivot().getZ());
             tag.putBoolean("Dry", dry);
+            tag.putInt("Sink", sink);
         }
 
         @Override
@@ -338,16 +352,15 @@ public final class SpireStructures {
             boolean gloryGround = templateName.contains("queens_castle") || templateName.contains("knights_keep") || templateName.contains("owl_court")
                     || templateName.contains("statuary") || templateName.contains("slime_jail") || templateName.contains("beetle_grounds") || templateName.contains("brass_works");
             if (tribe || giant || gloryGround) fellTrees(level, box, chunk);
+            GloryBlend.Mode blend = GloryBlend.modeOf(templateName);
+            if (blend != null) GloryBlend.shape(level, box, GloryBlend.shape(templateName, template, sink), blend, placeSettings, templatePosition);
             super.postProcess(level, sm, gen, random, box, chunk, pos);
             if (templateName.contains("regent_starship")) scorch(level, box);
             if (tribe) tidy(level, box, (x, z) -> Math.hypot(x - 22, z - 22) <= 21.5, 1);
             if (giant) tidy(level, box, TemplatePiece::giantClearing, 10);
             if (templateName.contains("forbidden_library")) foundation(level, box, Blocks.END_STONE.defaultBlockState());
-            // Glory v2 (2026-11-26): the big glory sites stand on a filled foundation (never over a gap, nothing natural
-            // inside them) and leave no half-cut trees hanging over their ground
-            BlockState base = gloryFoundation(templateName);
-            if (base != null) {
-                foundation(level, box, base);
+            // Glory v2 (2026-11-26): no half-cut trees left hanging over the site (the land itself: GloryBlend)
+            if (blend != null) {
                 if (templateName.contains("queens_castle") || templateName.contains("knights_keep") || templateName.contains("owl_court")
                         || templateName.contains("brass_works") || templateName.contains("statuary") || templateName.contains("slime_jail")
                         || templateName.contains("beetle_grounds") || templateName.contains("forgotten_ruins/surface") || templateName.contains("em_laboratory"))
@@ -443,18 +456,6 @@ public final class SpireStructures {
                         level.setBlock(p, fill, 2);
                     }
                 }
-        }
-
-        /** The fill under a Glory v2 site (null: not one of them). */
-        private static BlockState gloryFoundation(String name) {
-            if (name.contains("queens_castle") || name.contains("knights_keep")) return Blocks.COBBLED_DEEPSLATE.defaultBlockState();
-            if (name.contains("owl_court")) return Blocks.TUFF.defaultBlockState();
-            if (name.contains("brass_works") || name.contains("statuary") || name.contains("slime_jail") || name.contains("beetle_grounds")
-                    || name.contains("forgotten_ruins/surface") || name.contains("em_laboratory")) return Blocks.DIRT.defaultBlockState();
-            if (name.contains("axebot_foundry")) return Blocks.BLACKSTONE.defaultBlockState();
-            if (name.contains("prison_lab")) return Blocks.NETHER_BRICKS.defaultBlockState();
-            if (name.contains("aeon_spire")) return Blocks.END_STONE.defaultBlockState();
-            return null;
         }
 
         /** The giant's cleared ground in its template's own columns (tools/structures/build.js necrobinderGiant). */

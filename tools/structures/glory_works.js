@@ -511,9 +511,9 @@ module.exports = function works({ Struct, rng, loot, special }) {
     hang(s, 29, 9, 16, false);
 
     // ---- All Doorways Connecting Main Hall <-> Warehouse <-> North Wing (100% Survival Connectivity!)
-    portal(s, 33, 1, Z1 - 1, 4, 5, 'x', 2, TA);   // Main South Entrance
+    portal(s, 33, 1, Z1 - 1, 5, 5, 'x', 2, TA);   // Main South Entrance (issue #54: centred in its bay, pilasters 32 / 38)
     portal(s, X1 - 1, 1, 27, 5, 5, 'z', 2, TA);   // East Loading Doors
-    portal(s, X0, 1, 27, 3, 4, 'z', 2, TA);       // Hall <-> Warehouse Ground
+    portal(s, X0, 1, 28, 3, 4, 'z', 2, TA);       // Hall <-> Warehouse Ground (on the hall's axis z = 29)
     portal(s, X0, 5, 23, 2, 3, 'z', 2, TA);       // Hall <-> Warehouse Mezzanine
     portal(s, 22, 1, Z0, 2, 3, 'x', 2, TA);       // Hall <-> Locker Room
     portal(s, 29, 1, Z0, 2, 3, 'x', 2, TA);       // Hall <-> Steel Stairwell
@@ -540,22 +540,20 @@ module.exports = function works({ Struct, rng, loot, special }) {
     s.set(16, 5, 24, 'deepslate_tile_stairs[facing=east,half=bottom,shape=straight]');
     s.set(16, 4, 23, TRIM); s.set(16, 4, 24, TRIM);
     solidStair(s, 48, 1, 22, 'west', 5, 1, 'deepslate_tile_stairs', null);
-    for (let x = 44; x <= 48; x++) s.set(x, 5, 22, 'air');
+    for (let x = 45; x <= 48; x++) s.set(x, 5, 22, 'air');   // headroom over the flight; x = 44 is its top step
 
     // ---- Main Manufacturing Hall Interior Furnishings
-    railBeltX(s, 19, 50, 26);
-    railBeltX(s, 19, 46, 33);
-    railBeltZ(s, 27, 32, 46);
+    // Issue #54 (user: the hall's machines stood about at random): two matching lines, the same stations at the same x
+    // on both - press, two arms, inspection gate - and a clear aisle down the middle (z 28..31).
+    railBeltX(s, 19, 49, 26);
+    railBeltX(s, 19, 49, 33);
     for (const z of [25, 26, 27, 32, 33, 34]) {
       s.set(18, 1, z, z === 26 || z === 33 ? 'dispenser[facing=east,triggered=false]' : 'blast_furnace[facing=east,lit=true]');
       s.set(18, 2, z, z === 26 || z === 33 ? PA : 'hopper[facing=down,enabled=true]');
       if (z === 25 || z === 34) { for (let y = 3; y <= 7; y++) s.set(18, y, z, 'deepslate_brick_wall'); }
     }
-    hydraulicPress(s, 28, 26);
-    hydraulicPress(s, 37, 33);
-    inspectGate(s, 42, 26);
-    inspectGate(s, 26, 33);
-    for (const [ax, az, sz] of [[22, 29, 1], [33, 29, 1], [23, 30, -1], [31, 30, -1], [41, 30, -1]]) robotArm(s, ax, az, sz);
+    for (const z of [26, 33]) { hydraulicPress(s, 26, z); inspectGate(s, 44, z); }
+    for (const x of [32, 38]) { robotArm(s, x, 28, 1); robotArm(s, x, 31, -1); }
 
     // Overhead Chain Gantry Crane with suspended automaton parts
     for (const x of [21, 39]) {
@@ -690,7 +688,7 @@ module.exports = function works({ Struct, rng, loot, special }) {
     for (const [bx, bz] of [[24, 41], [25, 41], [24, 42]]) s.set(bx, 1, bz, 'barrel[facing=up,open=false]');
     s.set(24, 2, 41, 'barrel[facing=up,open=false]');
     worksWall(s, W, D, foot, 4, [[34.5, Z1 + 4, 3.4], [X1 + 4, 29, 3.4]]);
-    return s.save('brass_works/fabrication_' + seed);
+    return K.finish(s, { ground: 0 }).save('brass_works/fabrication_' + seed);
   }
 
   // ======================================================================================== 2. TURRET BASTION
@@ -886,8 +884,8 @@ module.exports = function works({ Struct, rng, loot, special }) {
 
     // ---- Ground Floor Furnishings
     // 1) South Guard Entry Hall: weapon/shield racks + Living Shields x2
-    stand(s, C - 3, 1, C + 9, 270, { head: 'iron_helmet', chest: 'iron_chestplate', offhand: 'shield' });
-    stand(s, C + 3, 1, C + 9, 90, { head: 'iron_helmet', chest: 'iron_chestplate', offhand: 'shield' });
+    // issue #54: no armour-stand sentries - pedestals with lanterns, the shields hung on the wall
+    for (const dx of [-3, 3]) s.set(C + dx, 1, C + 9, 'polished_deepslate').set(C + dx, 2, C + 9, 'lantern[hanging=false,waterlogged=false]');
     s.set(C - 4, 1, C + 10, 'barrel[facing=up,open=false]').set(C + 4, 1, C + 10, 'barrel[facing=up,open=false]');
     hang(s, C, 5, C + 9, false);
     mob(s, C - 1, 1, C + 10, 'living_shield');
@@ -948,7 +946,7 @@ module.exports = function works({ Struct, rng, loot, special }) {
     for (const [lx, lz] of [[C - 4, C + 15], [C + 4, C + 15]]) {
       s.set(lx, 1, lz, 'deepslate_brick_wall').set(lx, 2, lz, 'deepslate_brick_wall').set(lx, 3, lz, LANT);
     }
-    return s.save('brass_works/turret_bastion_' + seed);
+    return K.finish(s, { ground: 0 }).save('brass_works/turret_bastion_' + seed);
   }
 
   // ======================================================================================== 3. MECHA HANGAR
@@ -1033,43 +1031,15 @@ module.exports = function works({ Struct, rng, loot, special }) {
       }
     }
 
-    // ---- Giant Iron Gate + External/Internal Overhead Gantry Frame (X=35..37)
+    // ---- Gate between the two bays (X=35..37). Issue #54 (user: the doors were lopsided, and the big frame standing
+    // over the middle of the hangar is not wanted): one centred 3-wide arch (z 24..26) with bars either side, and no
+    // gantry frame above the roof.
     portal(s, 35, 1, 22, 7, 7, 'z', 3, TA);
     for (let z = 22; z <= 28; z++) {
       for (let y = 5; y <= 7; y++) s.set(36, y, z, 'iron_bars');
-      if (z === 22 || z === 23 || z === 27 || z === 28) {
-        for (let y = 1; y <= 4; y++) s.set(36, y, z, z === 23 || z === 27 ? TRIM : 'iron_bars');
-      }
-    }
-    s.set(36, 1, 24, 'iron_door[facing=east,half=lower,hinge=left,open=false,powered=false]');
-    s.set(36, 2, 24, 'iron_door[facing=east,half=upper,hinge=left,open=false,powered=false]');
-    s.set(36, 1, 25, 'iron_door[facing=east,half=lower,hinge=right,open=false,powered=false]');
-    s.set(36, 2, 25, 'iron_door[facing=east,half=upper,hinge=right,open=false,powered=false]');
-    s.set(36, 1, 26, TRIM).set(36, 2, 26, TRIM);
-    s.set(36, 3, 24, 'iron_bars').set(36, 3, 25, 'iron_bars').set(36, 3, 26, PA);
-    s.set(36, 4, 24, PA).set(36, 4, 25, PA).set(36, 4, 26, PA);
-    // Attached directly to solid polished_deepslate jambs (36,2,23) & (36,2,26) to power both iron doors from either side
-    s.set(35, 2, 23, 'lever[face=wall,facing=west,powered=false]');
-    s.set(35, 2, 26, 'stone_button[face=wall,facing=west,powered=false]');
-    s.set(37, 2, 23, 'lever[face=wall,facing=east,powered=false]');
-    s.set(37, 2, 26, 'stone_button[face=wall,facing=east,powered=false]');
-
-    // Imposing Gantry Frame rising above the giant iron gate & roofline
-    for (const z of [HZ0 - 1, HZ1 + 1]) {
-      for (let x = 35; x <= 37; x++) {
-        foot.add(x + ',' + z);
-        s.set(x, 0, z, 'cobbled_deepslate');
-        for (let y = 1; y <= 18; y++) s.set(x, y, z, (x === 36 && y > 4 && y < 17 && y % 2 === 0) ? 'iron_bars' : (y === 18 ? PA : DS(x, y, z)));
-      }
-    }
-    for (let z = HZ0 - 1; z <= HZ1 + 1; z++) {
-      s.set(35, 17, z, PA); s.set(37, 17, z, PA);
-      s.set(36, 17, z, OGRATE);
-      s.set(35, 18, z, 'iron_bars'); s.set(37, 18, z, 'iron_bars');
-      if (z === CZ) {
-        s.set(36, 19, z, PA); s.set(36, 20, z, ROD('up'));
-        s.set(36, 16, z, 'iron_chain[axis=y]');
-      }
+      if (z === 22 || z === 28) for (let y = 1; y <= 4; y++) s.set(36, y, z, 'iron_bars');
+      if (z === 23 || z === 27) for (let y = 1; y <= 4; y++) s.set(36, y, z, TRIM);
+      if (z >= 24 && z <= 26) { for (let y = 1; y <= 3; y++) s.set(36, y, z, 'air'); s.set(36, 4, z, PA); }
     }
 
     // ---- Main West Hangar Entrance
@@ -1256,7 +1226,9 @@ module.exports = function works({ Struct, rng, loot, special }) {
     for (let x = 0; x < HX0; x++) for (let z = 22; z <= 28; z++) s.set(x, 0, z, H(x, 0, z) < 0.5 ? 'dirt_path' : 'gravel');
     for (const [bx, bz] of [[9, 19], [9, 20], [10, 19]]) s.set(bx, 1, bz, 'barrel[facing=up,open=false]');
     worksWall(s, W, D, foot, 4, [[8, 25, 3.6]]);
-    return s.save('brass_works/mecha_hangar_' + seed);
+    // issue #54: raised and sunk work on the hangar's two end faces under the arch
+    for (const [at, out] of [[HX0, -1], [HX1, 1]]) K.relief(s, { axis: 'x', at, out, u0: HZ0 + 1, u1: HZ1 - 1, top: z => ARCH[Math.abs(z - CZ)][1] - 1, course: 7, step: 4, mid: CZ });
+    return K.finish(s, { ground: 0 }).save('brass_works/mecha_hangar_' + seed);
   }
 
   // ======================================================================================== 4. ELECTROMAGNETIC LABORATORY
@@ -1539,14 +1511,14 @@ module.exports = function works({ Struct, rng, loot, special }) {
       const x = r.int(0, W - 1), z = r.int(0, D - 1);
       if (s.get(x, 1, z) === 'air' && s.get(x, 0, z) === 'snow_block') s.set(x, 1, z, 'snow[layers=1]');
     }
-    return s.save('em_laboratory/' + seed);
+    return K.finish(s, { ground: 0 }).save('em_laboratory/' + seed);
   }
 
   const brassTemplates = [fabrication(1), turretBastion(1), mechaHangar(1)];
   special('brass_works', 'spirecraft:cave_template', ['minecraft:plains', 'minecraft:sunflower_plains', 'minecraft:meadow', 'minecraft:forest', 'minecraft:birch_forest', 'minecraft:taiga'],
-    48, 16, { templates: brassTemplates, mode: 'open_ground', sink: 1, footprint: 20, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    48, 16, { templates: brassTemplates, mode: 'open_ground', sink: 1, footprint: 20, terrain_adaptation: 'none', step: 'top_layer_modification' });
   const labTemplates = [emLaboratory(1)];
   special('em_laboratory', 'spirecraft:cave_template', ['minecraft:snowy_plains', 'minecraft:ice_spikes', 'minecraft:snowy_taiga'],
-    48, 16, { templates: labTemplates, mode: 'open_ground', sink: 1, footprint: 18, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    48, 16, { templates: labTemplates, mode: 'open_ground', sink: 1, footprint: 18, terrain_adaptation: 'none', step: 'top_layer_modification' });
   return { brassTemplates, labTemplates };
 };

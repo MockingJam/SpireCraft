@@ -1,0 +1,13 @@
+{
+  "type": "spirecraft:cave_template",
+  "biomes": "#spirecraft:has_structure/pael_greenhouse",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "templates": [
+    "spirecraft:pael_greenhouse/1"
+  ],
+  "mode": "open_ground",
+  "sink": 1,
+  "footprint": 12
+}

@@ -25,11 +25,11 @@ const brassDark = pat(
   all(plate(4), shine(0.7, 0.3)),
 );
 const bronze = pat(
-  S('#7e684c', '#604e38', '#463826', '#2e2418'),
+  S('#c8b080', '#a8905e', '#887244', '#665430'),
   all(plate(4), shine(0.55, 0.3)),
 );
 const cobaltHub = pat(
-  S('#6e92d4', '#4e70b4', '#385490', '#243a68'),
+  S('#8a9cb4', '#6e8098', '#56667c', '#404c5e'),
   shine(1.1, 0.25),
 );
 const toothBrass = pat(S('#fff8d8', '#f2d888', '#d0a850', '#9e7830'), shine(1.25, 0.25));

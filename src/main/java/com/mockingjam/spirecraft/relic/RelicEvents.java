@@ -187,6 +187,7 @@ public final class RelicEvents {
                 ? KRANE_MULTIPLIER : SpireEffectEvents.WEAK_MULTIPLIER;
         SpireEffectEvents.vulnerableMultiplier = (source, victim) -> source.getEntity() instanceof Player player && isFoe(victim) && isPlayersAttack(player, source)
                 && Relics.has(player, ModItems.PAPER_PHROG) ? PHROG_MULTIPLIER : SpireEffectEvents.VULNERABLE_MULTIPLIER;
+        AncientRelics.register();
     }
 
     public static Combat combat(Player player) {
@@ -234,6 +235,7 @@ public final class RelicEvents {
     private static void onCombatStart(Player player, ServerLevel level, Combat c, long now) {
         var relics = Relics.active(player);
         // dexterity first: it counts for the absorption that follows
+        AncientRelics.combatStart(player, level, relics, c.stacks, now);
         if (relics.contains(ModItems.ODDLY_SMOOTH_STONE.get())) c.stacks.give(player, ModItems.ODDLY_SMOOTH_STONE, ModEffects.DEXTERITY, 1, 1);
         if (relics.contains(ModItems.ANCHOR.get())) {
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ANCHOR_DURATION, 0));
@@ -283,6 +285,7 @@ public final class RelicEvents {
             }
             level.playSound(null, player.blockPosition(), SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.0F, 0.7F);
         }
+        AncientRelics.turn(player, relics, c.turn, c.stacks);
     }
 
     private static void onCombatEnd(Player player, ServerLevel level, Combat c) {
@@ -471,6 +474,7 @@ public final class RelicEvents {
         c.quietSince = now;
         var relics = Relics.active(player);
         if (first && relics.contains(ModItems.THROWING_AXE.get())) doubleDamage(player, level, event);
+        AncientRelics.attack(player, level, event, relics, now);
         if (relics.contains(ModItems.PEN_NIB.get())) {
             var data = player.getPersistentData();
             int count = data.getIntOr(PEN_NIB_KEY, 0) + 1;
@@ -666,6 +670,7 @@ public final class RelicEvents {
         if (event.getSource().getEntity() instanceof Player killer && dead != killer && isFoe(dead)) {
             if (!striking) enterCombat(killer, level);
             combat(killer).kills++;
+            AncientRelics.kill(killer, level, dead);
         }
         return false;
     }

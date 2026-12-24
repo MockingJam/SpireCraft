@@ -11,8 +11,8 @@ const { S, pat, glow, all, shine, spots, folds, B, rotBox } = require('../kit2')
 const { ragged } = require('./helpers');
 
 // Wet glossy obsidian-indigo liquid ink
-const inkGloss = pat(S('#68609a', '#484272', '#302c50', '#1e1a36', '#120f24', '#080612'), all(shine(1.25, 0.28), spots('#524a84', { cell: 7, r: 2.0, seed: 11, amount: 0.35 })));
-const inkDeep = pat(S('#504a7c', '#343058', '#201c3a', '#141126', '#0a0816'), all(folds(4), shine(0.9, 0.3)));
+const inkGloss = pat(S('#56565e', '#3a3a42', '#26262c', '#18181c', '#0e0e12', '#060608'), all(shine(1.25, 0.28), spots('#d8e05a', { cell: 7, r: 2.0, seed: 11, amount: 0.35 })));
+const inkDeep = pat(S('#44444c', '#2c2c32', '#1c1c20', '#121216', '#08080a'), all(folds(4), shine(0.9, 0.3)));
 // Emissive chartreuse-gold ink blisters & glaring eyes
 const blisterGlow = glow(pat(S('#ffffd4', '#eef878', '#c8e044', '#98b428'), shine(0.8, 0.3)));
 const eyeGlow = glow(S('#ffffff', '#f8ff98', '#d4f048', '#98c024'));

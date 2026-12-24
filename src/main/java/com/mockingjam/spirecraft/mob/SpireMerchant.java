@@ -67,6 +67,7 @@ public class SpireMerchant extends WanderingTrader {
 
     @Override
     public net.minecraft.world.InteractionResult mobInteract(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        if (!level().isClientSide() && !isTrading()) parasol(player);
         ItemStack held = player.getItemInHand(hand);
         if (isAlive() && !isTrading() && cursed(held)) {
             if (player.isSecondaryUseActive()) {
@@ -77,6 +78,12 @@ public class SpireMerchant extends WanderingTrader {
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("spirecraft.merchant.purge_hint", PURGE_PRICE), true);
         }
         return super.mobInteract(player, hand);
+    }
+
+    /** Lord's Parasol (Vakuu): half price for its bearer (reset for everyone else). */
+    private void parasol(net.minecraft.world.entity.player.Player player) {
+        boolean has = com.mockingjam.spirecraft.relic.Relics.has(player, ModItems.LORDS_PARASOL);
+        for (MerchantOffer o : getOffers()) o.setSpecialPriceDiff(has ? -(o.getBaseCostA().getCount() / 2) : 0);
     }
 
     public static boolean cursed(ItemStack stack) {

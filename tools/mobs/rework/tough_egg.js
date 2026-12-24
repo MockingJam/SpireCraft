@@ -28,34 +28,22 @@ const nestSilk = pat(
   folds(3),
 );
 
+// 2026-12-22 round 3: STS2 draws the Tough Egg as a squat, soft teal blob - wider than tall, a little lopsided,
+// with big darker round spots - sitting straight on the ground (no nest).
+const eggSoft = pat(S('#a8e2d4', '#86ccc0', '#68b2a8', '#4e968e', '#387a74'), all(spots('#1f4846', { cell: 6, r: 2.4, seed: 5, amount: 1 }), shine(0.4, 0.3)));
 const bones = [
-  // --- Woven organic hive-silk nest cradle grounded solidly at y = 0.00
-  {
-    name: 'body',
-    pivot: [0, 0, 0],
-    cubes: [
-      B([-5.5, 0, -5.5], [11, 2, 11], nestBase),                             // wide grounded nest pad
-      B([-4.5, 2, -4.5], [9, 1, 9], nestSilk),                               // pale woven silk cushion rim
-    ],
-  },
-  // 4 organic tilted hive-resin fronds cradling the lower sides of the egg
-  rotBox('frond_n', 'body', [0, 3.2, -5.2], [7, 3, 2], [-22, 0, 0], nestBase),
-  rotBox('frond_s', 'body', [0, 3.2, 5.2], [7, 3, 2], [22, 0, 0], nestBase),
-  rotBox('frond_w', 'body', [-5.2, 3.2, 0], [2, 3, 7], [0, 0, 22], nestBase),
-  rotBox('frond_e', 'body', [5.2, 3.2, 0], [2, 3, 7], [0, 0, -22], nestBase),
-  // --- Plump speckled teal ovoid egg nestled cleanly in the cradle
+  { name: 'body', pivot: [0, 0, 0], cubes: [B([-4, 0, -3], [8, 1, 6], eggSoft)] },
   {
     name: 'egg_shell',
     parent: 'body',
-    pivot: [0, 6.5, 0],
-    rot: [-6, 14, 5],
+    pivot: [0, 4, 0],
+    rot: [0, 10, 4],
     cubes: [
-      B([-4.5, 2.2, -4.5], [9, 8, 9], eggTeal),                              // plump central ovoid core
-      B([-5, 3.2, -4], [10, 6, 8], eggTeal, { inflate: 0.02 }),              // smooth lateral swell
-      B([-4, 3.2, -5], [8, 6, 10], eggTeal, { inflate: 0.04 }),              // smooth front-back swell
-      B([-3.5, 10.2, -3.5], [7, 2, 7], eggTeal),                             // upper rounded shoulder
-      B([-2.5, 12.2, -2.5], [5, 2, 5], eggTip),                              // smooth glossy apex dome
-      B([-1.5, 14.2, -1.5], [3, 1, 3], eggTip),                              // rounded tip crown
+      B([-6, 1, -4], [12, 6, 8], eggSoft),
+      B([-5, 1, -5], [10, 6, 10], eggSoft),
+      B([-5, 7, -3.5], [10, 2, 7], eggSoft),
+      B([-4, 7, -4.5], [8, 2, 9], eggSoft),
+      B([-3, 9, -3], [6, 1, 6], eggSoft),
     ],
   },
 ];

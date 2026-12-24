@@ -1,13 +1,13 @@
 # 遗物分拣（#11）
 
-> 资料：slaythespire.wiki.gg 的 Slay_the_Spire_2:Relics_List，2026-11-19 版，共 315 件；第一批 14 件之外的 301 件都在这里。其中标 ✅ 的 35 件已在第二批做完（2026-12-23，见 [relics.md](relics.md)），还剩 266 件。
+> 资料：slaythespire.wiki.gg 的 Slay_the_Spire_2:Relics_List，2026-11-19 版，共 315 件；第一批 14 件之外的 301 件都在这里。其中标 ✅ 的 64 件已做完：第二批 35 件（2026-12-23，见 [relics.md](relics.md)），先古之民的 29 件（见 [ancients.md](ancients.md)），还剩 237 件。
 > 英文名后的括号里是游戏官方简体中文名（取自游戏本地化文件）。“STS2 效果”是 wiki 原效果的中文概括。
 
 ## 分类
 
 | 标记 | 含义 | 设计工作量 |
 |---|---|---|
-| ✅ 已做 | 原来标“直接做”的 35 件，第二批已实现 | — |
+| ✅ 已做 | 第二批的 35 件（原来标“直接做”）和先古之民馈赠的 29 件 | — |
 | 🟢 直接做 | 现有 `RelicEvents` 钩子（战斗开始/结束、受伤、攻击、击杀、致命伤、战斗中定时）加上已有效果（力量、敏捷、荆棘、虚弱、易伤、中毒、伤害吸收……）就能实现 | 只需定数值 |
 | 🟡 新机制 | MC 里有对应的概念，但要先加钩子或系统：喝药水、睡床（休息）、商人、绿宝石（金币）、精英/Boss 战判定、拾取时一次性效果、永久生命上限、附魔、充能球、奥斯提、飞刀 | 先定机制，再定数值 |
 | 🔴 重新设计 | 效果建立在抽牌、能量、卡组、卡牌升级/变化/删除、卡牌奖励、地图、? 房间上，MC 没有对应 | 只能保留主题另起效果，或不做 |
@@ -26,11 +26,11 @@
 | 稀有 | 6 | 11 | 28 | 2 | 4 | 51 |
 | 商店 | 2 | 10 | 16 | 2 | 1 | 31 |
 | 事件 | 9 | 11 | 10 | 0 | 13 | 43 |
-| 先古 | 3 | 17 | 81 | 1 | 0 | 102 |
+| 先古 | 32 | 6 | 63 | 1 | 0 | 102 |
 | 特殊 | 1 | 0 | 0 | 0 | 0 | 1 |
-| **合计** | **35** | **69** | **164** | **11** | **22** | **301** |
+| **合计** | **64** | **58** | **146** | **11** | **22** | **301** |
 
-能直接做的 35 件已经做完（[relics.md](relics.md) 的“第二批遗物”）。接下来 🟡 里“睡床”“精英/Boss 判定”“拾取时一次性效果”“绿宝石”几个机制各自能解锁好几件，值得先定。
+能直接做的 35 件已经做完（[relics.md](relics.md) 的“第二批遗物”）。接下来 🟡 里“睡床”“绿宝石”几个机制各自能解锁好几件，值得先定；“精英/Boss 判定”和“拾取时一次性效果”已经随先古之民做好（`AncientRelics`），可以直接用。
 
 ## 初始（11）
 
@@ -272,10 +272,10 @@
 |---|---|---|---|---|
 | Arcane Scroll（奥术卷轴） | Neow | 拾取时获得一张随机稀有牌 | 🔴 | |
 | Booming Conch（轰鸣海螺） | Neow | 精英战开始多抽 2 张、+1 能量 | 🔴 | |
-| Cursed Pearl（诅咒珍珠） | Neow | 拾取时获得诅咒“贪婪”，+333 金币 | 🟡 | 诅咒附魔 + 绿宝石 |
+| Cursed Pearl（诅咒珍珠） | Neow | 拾取时获得诅咒“贪婪”，+333 金币 | ✅ | 诅咒附魔 + 绿宝石 |
 | Dowsing Rod（寻龙尺） | Neow | 拾取时加入任务牌“探寻” | 🔴 | |
 | Fishing Rod（钓鱼竿） | Neow | 每 3 场普通战斗升级一张随机牌 | 🔴 | |
-| Golden Pearl（金色珍珠） | Neow | 拾取时获得 150 金币 | 🟡 | 拾取时给绿宝石 |
+| Golden Pearl（金色珍珠） | Neow | 拾取时获得 150 金币 | ✅ | 拾取时给绿宝石 |
 | Hefty Tablet（沉重石板） | Neow | 三选一稀有牌，加入诅咒“伤病” | 🔴 | |
 | Kaleidoscope（万花筒） | Neow | 拾取时获得 2 份其他角色的卡牌奖励 | 🔴 | |
 | Large Capsule（巨大扭蛋） | Neow | 拾取时获得 2 件随机遗物，加一张打击一张防御 | 🟡 | 拾取时给遗物 |
@@ -289,7 +289,7 @@
 | Neow's Talisman（涅奥的护符） | Neow | 升级一张打击一张防御 | 🔴 | |
 | Neow's Torment（涅奥的苦痛） | Neow | 加入“尼奥之怒” | 🔴 | |
 | New Leaf（新叶） | Neow | 变化一张牌 | 🔴 | |
-| Nutritious Oyster（营养牡蛎） | Neow | 拾取时 +11 最大生命 | 🟡 | 同水果的生命上限机制 |
+| Nutritious Oyster（营养牡蛎） | Neow | 拾取时 +11 最大生命 | ✅ | 同水果的生命上限机制 |
 | Phial Holster（药瓶皮套） | Neow | +1 药水栏，获得 2 瓶随机药水 | 🔴 | MC 没有药水栏 |
 | Pomander（橙型香盒） | Neow | 升级一张牌 | 🔴 | |
 | Precarious Shears（松动羊毛剪） | Neow | 删 2 张牌，受到 16 伤害 | 🔴 | |
@@ -297,80 +297,80 @@
 | Scroll Boxes（卷轴箱） | Neow | 二选一卡包 | 🔴 | |
 | Silken Tress（华美发束） | Neow | 失去所有金币，第一份卡牌奖励全部附魔“华丽” | 🔴 | |
 | Silver Crucible（白银熔炉） | Neow | 前 3 份卡牌奖励已升级；第一个宝箱是空的 | 🔴 | |
-| Small Capsule（小型扭蛋） | Neow | 拾取时获得一件随机遗物 | 🟡 | 拾取时给遗物 |
+| Small Capsule（小型扭蛋） | Neow | 拾取时获得一件随机遗物 | ✅ | 拾取时给遗物 |
 | Stone Humidifier（石炉加湿器） | Neow | 在休息处休息时 +5 最大生命 | 🟡 | 睡床 + 生命上限，要设上限 |
 | Winged Boots（羽翼之靴） | Neow | 3 次可以不按路线选下一个房间 | 🔴 | |
 | Alchemical Coffer（炼金箱） | Orobas | +4 药水栏并装满随机药水 | 🔴 | |
 | Archaic Tooth（古老牙齿） | Orobas | 把一张初始牌变成先古版 | 🔴 | |
 | Driftwood（浮木） | Orobas | 每份卡牌奖励可以重抽一次 | 🔴 | |
-| Electric Shrymp（放电异虾） | Orobas | 给一张技能附魔“灌注” | 🔴 | |
+| Electric Shrymp（放电异虾） | Orobas | 给一张技能附魔“灌注” | ✅ | |
 | Glass Eye（玻璃眼珠） | Orobas | 获得 2 普通、2 罕见、1 稀有牌 | 🔴 | |
-| Prismatic Gem（棱彩宝石） | Orobas | 每回合 +1 能量；卡牌奖励含其他颜色 | 🔴 | |
-| Radiant Pearl（发光珍珠） | Orobas | 战斗开始加一张“辉光”到手里 | 🔴 | |
+| Prismatic Gem（棱彩宝石） | Orobas | 每回合 +1 能量；卡牌奖励含其他颜色 | ✅ | |
+| Radiant Pearl（发光珍珠） | Orobas | 战斗开始加一张“辉光”到手里 | ✅ | |
 | Sand Castle（沙堡） | Orobas | 升级 6 张随机牌 | 🔴 | |
-| Sea Glass（海玻璃） | Orobas | 看 15 张其他角色的牌，任选加入 | 🔴 | |
+| Sea Glass（海玻璃） | Orobas | 看 15 张其他角色的牌，任选加入 | ✅ | |
 | Touch of Orobas（欧洛巴斯之触） | Orobas | 把初始遗物换成先古版 | 🟡 | 燃烧之血 → Black Blood 等，要先做先古版初始遗物 |
-| Pael's Blood（佩尔之血） | Pael | 回合开始多抽 1 张 | 🔴 | |
+| Pael's Blood（佩尔之血） | Pael | 回合开始多抽 1 张 | ✅ | |
 | Pael's Claw（佩尔之爪） | Pael | 所有防御附魔“黏稠” | 🔴 | |
 | Pael's Eye（佩尔之眼） | Pael | 每场首次不出牌结束回合时，消耗手牌并多一个回合 | 🔴 | |
-| Pael's Flesh（佩尔之肉） | Pael | 第 3 回合起每回合 +1 能量 | 🔴 | |
+| Pael's Flesh（佩尔之肉） | Pael | 第 3 回合起每回合 +1 能量 | ✅ | |
 | Pael's Growth（佩尔的增生组织） | Pael | 给一张牌附魔“克隆” | 🔴 | |
 | Pael's Horn（佩尔之角） | Pael | 加入 2 张“放松” | 🔴 | |
 | Pael's Legion（佩尔的士兵） | Pael | 一次从牌获得的格挡翻倍，然后沉睡 2 回合 | 🟡 | 要“获得伤害吸收”钩子 + 冷却 |
-| Pael's Tears（佩尔之泪） | Pael | 回合结束有剩余能量时，下回合 +2 能量 | 🔴 | |
+| Pael's Tears（佩尔之泪） | Pael | 回合结束有剩余能量时，下回合 +2 能量 | ✅ | |
 | Pael's Tooth（佩尔之牙） | Pael | 删 5 张牌，每场战斗后随机加回一张升级版 | 🔴 | |
-| Pael's Wing（佩尔之翼） | Pael | 可以把卡牌奖励献给 Pael，每献 2 次得一件遗物 | 🔴 | |
+| Pael's Wing（佩尔之翼） | Pael | 可以把卡牌奖励献给 Pael，每献 2 次得一件遗物 | ✅ | |
 | Biiig Hug（大～抱抱） | Tezcatara | 删 4 张牌；洗抽牌堆时加一张烟灰 | 🔴 | |
 | Golden Compass（黄金罗盘） | Tezcatara | 第二幕地图换成一条特殊路线 | 🔴 | |
-| Nutritious Soup（营养汤） | Tezcatara | 所有打击附魔“特斯卡塔拉之焰” | 🔴 | |
+| Nutritious Soup（营养汤） | Tezcatara | 所有打击附魔“特斯卡塔拉之焰” | ✅ | |
 | Pumpkin Candle（南瓜蜡烛） | Tezcatara | 每回合 +1 能量；5 场战斗后熄灭，可在休息处重新点燃 | 🔴 | |
 | Seal of Gold（黄金印） | Tezcatara | 回合开始花 3 金币换 1 能量 | 🔴 | |
 | Storybook（故事书） | Tezcatara | 加入“最亮之焰” | 🔴 | |
-| Toasty Mittens（烘焙手套） | Tezcatara | 回合开始消耗一张手牌，+1 力量 | 🔴 | |
+| Toasty Mittens（烘焙手套） | Tezcatara | 回合开始消耗一张手牌，+1 力量 | ✅ | |
 | Toy Box（玩具盒） | Tezcatara | 获得 5 件蜡制遗物，每 3 场战斗融化最左边一件 | 🟡 | 限时遗物（按战斗数失效） |
-| Very Hot Cocoa（烫嘴可可） | Tezcatara | 战斗开始 +4 能量 | 🔴 | |
-| Yummy Cookie（美味饼干） | Tezcatara | 升级 4 张牌 | 🔴 | |
+| Very Hot Cocoa（烫嘴可可） | Tezcatara | 战斗开始 +4 能量 | ✅ | |
+| Yummy Cookie（美味饼干） | Tezcatara | 升级 4 张牌 | ✅ | |
 | Beautiful Bracelet（华美手镯） | Nonupeipe | 4 张随机牌附魔“迅捷 2” | 🔴 | |
 | Blessed Antler（赐福鹿角） | Nonupeipe | 每回合 +1 能量；战斗开始洗入 3 张晕眩 | 🔴 | |
 | Brilliant Scarf（艳丽围巾） | Nonupeipe | 每回合第 6 张牌免费 | 🔴 | |
-| Delicate Frond（娇嫩蕨草） | Nonupeipe | 战斗开始把空药水栏装满 | 🟡 | 改成战斗开始给一瓶随机药水 |
+| Delicate Frond（娇嫩蕨草） | Nonupeipe | 战斗开始把空药水栏装满 | ✅ | 改成战斗开始给一瓶随机药水 |
 | Diamond Diadem（钻石头冠） | Nonupeipe | 战斗开始 20 格挡，第 2 回合不清空 | ✅ | 战斗开始给伤害吸收 |
 | Fur Coat（皮草大衣） | Nonupeipe | 标记 8 场战斗，其中敌人只有 1 生命 | 🔴 | |
 | Glitter（亮片） | Nonupeipe | 所有卡牌奖励附魔“华丽” | 🔴 | |
 | Jewelry Box（珠宝盒） | Nonupeipe | 加入“神化” | 🔴 | |
-| Looming Fruit（布质果实） | Nonupeipe | 拾取时 +31 最大生命 | 🟡 | 同水果的生命上限机制 |
-| Signet Ring（图章戒指） | Nonupeipe | 拾取时获得 888 金币 | 🟡 | 拾取时给绿宝石 |
+| Looming Fruit（布质果实） | Nonupeipe | 拾取时 +31 最大生命 | ✅ | 同水果的生命上限机制 |
+| Signet Ring（图章戒指） | Nonupeipe | 拾取时获得 888 金币 | ✅ | 拾取时给绿宝石 |
 | Claws（利爪） | Tanx | 最多 6 张牌变成“撕咬” | 🔴 | |
 | Crossbow（十字弓） | Tanx | 回合开始加一张随机攻击，本回合免费 | 🔴 | |
 | Iron Club（铁棒） | Tanx | 每打出 4 张牌抽 1 张 | 🔴 | |
-| Meat Cleaver（切肉刀） | Tanx | 可在休息处烹饪 | 🟡 | 可对应营火烹饪加成 |
+| Meat Cleaver（切肉刀） | Tanx | 可在休息处烹饪 | ✅ | 可对应营火烹饪加成 |
 | Sai（钗） | Tanx | 回合开始获得 7 格挡 | ✅ | 战斗中每 3 秒给伤害吸收 |
 | Spiked Gauntlets（带刺手甲） | Tanx | 每回合 +1 能量；能力牌 +1 费 | 🔴 | |
 | Tanx's Whistle（坦克斯的哨子） | Tanx | 加入“口哨” | 🔴 | |
 | Throwing Axe（投斧） | Tanx | 每场第一张牌打两次 | ✅ | 每场首击伤害结算两次 |
 | Tri-Boomerang（三刃回旋镖） | Tanx | 选 3 张攻击附魔“本能” | 🔴 | |
-| War Hammer（战锤） | Tanx | 击杀精英时升级 4 张随机牌 | 🔴 | 触发能做（精英击杀），效果要另想 |
-| Blood-Soaked Rose（血染玫瑰） | Vakuu | 加入诅咒“着迷”；每回合 +1 能量 | 🔴 | |
+| War Hammer（战锤） | Tanx | 击杀精英时升级 4 张随机牌 | ✅ | 触发能做（精英击杀），效果要另想 |
+| Blood-Soaked Rose（血染玫瑰） | Vakuu | 加入诅咒“着迷”；每回合 +1 能量 | ✅ | |
 | Choices Paradox（选择悖论） | Vakuu | 战斗开始五选一加到手里并保留 | 🔴 | |
-| Distinguished Cape（卓越斗篷） | Vakuu | 加 2 张随机诅咒和 3 张“幻影” | 🔴 | |
+| Distinguished Cape（卓越斗篷） | Vakuu | 加 2 张随机诅咒和 3 张“幻影” | ✅ | |
 | Fiddle（小提琴） | Vakuu | 回合开始多抽 2 张；回合内不能再抽牌 | 🔴 | |
 | Jeweled Mask（宝石面具） | Vakuu | 战斗开始从抽牌堆拿一张能力牌到手里，本场免费 | 🔴 | |
-| Lord's Parasol（领主阳伞） | Vakuu | 遇到商人时直接获得他卖的所有东西 | 🟡 | 商人 |
+| Lord's Parasol（领主阳伞） | Vakuu | 遇到商人时直接获得他卖的所有东西 | ✅ | 商人 |
 | Music Box（音乐盒） | Vakuu | 每回合第一张攻击生成一张虚无复制 | 🔴 | |
 | Preserved Fog（腌制活雾） | Vakuu | 删 3 张牌，加入诅咒“愚行” | 🔴 | |
-| Sere Talon（原初之爪） | Vakuu | −9 最大生命，加入 3 张“愿望” | 🔴 | |
+| Sere Talon（原初之爪） | Vakuu | −9 最大生命，加入 3 张“愿望” | ✅ | |
 | Whispering Earring（低语耳环） | Vakuu | 每回合 +1 能量；第一回合由 Vakuu 代打 | 🔴 | |
 | Astrolabe（星盘） | Darv | 变化 3 张牌并升级 | 🔴 | |
-| Black Star（黑星） | Darv | 精英多掉一件遗物 | 🟡 | 精英判定 + 掉落 |
-| Calling Bell（召唤铃铛） | Darv | 获得一个独特诅咒和 3 件遗物 | 🟡 | 拾取时给遗物 + 诅咒附魔 |
+| Black Star（黑星） | Darv | 精英多掉一件遗物 | ✅ | 精英判定 + 掉落 |
+| Calling Bell（召唤铃铛） | Darv | 获得一个独特诅咒和 3 件遗物 | ✅ | 拾取时给遗物 + 诅咒附魔 |
 | Dusty Tome（尘封魔典） | Darv | 获得一张先古牌 | 🔴 | |
 | Ectoplasm（灵体外质） | Darv | 不能再获得金币；每回合 +1 能量 | 🔴 | |
 | Empty Cage（空鸟笼） | Darv | 删 2 张牌 | 🔴 | |
 | Pandora's Box（潘多拉魔盒） | Darv | 变化所有打击和防御 | 🔴 | |
-| Philosopher's Stone（贤者之石） | Darv | 每回合 +1 能量；所有敌人开局 +1 力量 | 🔴 | |
+| Philosopher's Stone（贤者之石） | Darv | 每回合 +1 能量；所有敌人开局 +1 力量 | ✅ | |
 | Runic Pyramid（符文金字塔） | Darv | 回合结束不再弃手牌 | 🔴 | |
 | Snecko Eye（异蛇之眼） | Darv | 回合开始多抽 2 张；战斗开始混乱 | 🔴 | |
-| Sozu（添水） | Darv | 每回合 +1 能量；不能再获得药水 | 🔴 | |
+| Sozu（添水） | Darv | 每回合 +1 能量；不能再获得药水 | ✅ | |
 | Velvet Choker（天鹅绒颈圈） | Darv | 每回合 +1 能量；每回合最多打 6 张牌 | 🔴 | |
 
 ## 特殊（1）

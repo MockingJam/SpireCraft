@@ -766,7 +766,7 @@ public final class ScriptedDefs {
         ALL.get("aeonglass").stationary = true;
         ALL.get("aeonglass").hover = true;
         ALL.get("aeonglass").sleep = 1;
-        ALL.get("aeonglass").wakeRoom = 8;   // issue #55: the chamber is 11 x 11 round it - 8 reaches its corners, no further
+        ALL.get("aeonglass").wakeRoom = 11;   // issue #54: the arena is 11 round it (its Glory Gate stands at 12)
         ALL.get("aeonglass").drop(Items.GLASS, 4, 8).drop(Items.PRISMARINE_CRYSTALS, 4, 10).drop(Items.GOLD_INGOT, 4, 8).drop(Items.ENDER_PEARL, 2, 4);
     }
 

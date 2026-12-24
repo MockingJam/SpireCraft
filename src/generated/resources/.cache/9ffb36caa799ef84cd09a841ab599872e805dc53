@@ -1,4 +1,4 @@
-// 1.21.10	2026-12-23T18:46:40.9478324	Tags for minecraft:item mod id spirecraft
+// 1.21.10	2026-12-24T13:26:38.099923618	Tags for minecraft:item mod id spirecraft
 eb452468ad6bc19efb5a38d2f033cc3ef9cffe41 data/minecraft/tags/item/axes.json
 cb3cbdc48754a46bd27007c52395ed674b6558bf data/minecraft/tags/item/chest_armor.json
 b2901bb72c0cd16bced23fc0334558ac4fc35627 data/minecraft/tags/item/dirt.json
@@ -18,10 +18,10 @@ ee418ce2e5da8c0f929f078b4378b5daccf99c8c data/minecraft/tags/item/logs_that_burn
 30321ecf8f0cf6fe7c4e8dc629b4f09ca783196d data/minecraft/tags/item/planks.json
 fc83b08823293a06469cc58fdbfebe6dcaa806c3 data/minecraft/tags/item/saplings.json
 0db39a14385f8d65f83d419e35b37d89042dbbf9 data/minecraft/tags/item/shovels.json
-094702bd1016111c573ac2ff29c6bebfa5772a33 data/minecraft/tags/item/slabs.json
-03b82e37c8f0ff2ed1f83523dcd171acff226d70 data/minecraft/tags/item/stairs.json
+cd86d0fd34417badad6f5a20fb1f9c73fb8ae49e data/minecraft/tags/item/slabs.json
+43c7d1992588402488e3571ce26e2a4c1df18942 data/minecraft/tags/item/stairs.json
 5d38beab87aa008546112d53b364e7a959dfdb19 data/minecraft/tags/item/swords.json
-ac738b266c09b9b141ebfc4433c70ab6057ed59c data/minecraft/tags/item/walls.json
+e898b597a2c2ec33ac80359462b61ff7d1f9821a data/minecraft/tags/item/walls.json
 fce026a9a537a068374f6078d63295ffa3a9454c data/minecraft/tags/item/wooden_buttons.json
 fa7176372d2d911f34b678437f214427bb65106a data/minecraft/tags/item/wooden_doors.json
 940d0a54af10761ef5fb570b55baa666518ceb96 data/minecraft/tags/item/wooden_fences.json

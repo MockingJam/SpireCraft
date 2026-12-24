@@ -66,24 +66,27 @@ const bones = [
     pivot: [0, 0, 0],
     cubes: [
       // Soft jelly foot puddle resting flat at y = 0
-      B([-6, 0, -5], [12, 1, 10], gel),
-      // Wide lower bell body (10x4x9) with prominent pink-centered seed pods on north face
-      B([-5, 1, -4.5], [10, 4, 9], gel, {
+      B([-7, 0, -6], [14, 1, 12], gel),
+      // 2026-12-22 round 3: a wide round dome (STS2), not a narrow stepped bell
+      B([-7, 1, -5], [14, 4, 10], gel),
+      B([-6, 1, -6], [12, 4, 12], gel, {
         detail: {
           north: podDetail([[2, 2, true], [7, 2, true], [5, 1, false], [1, 0, false]]),
           west: glint,
         },
       }),
       // Mid bell taper (8x3x7)
-      B([-4, 5, -3.5], [8, 3, 7], gel, {
+      B([-6, 5, -4.5], [12, 3, 9], gel),
+      B([-5, 5, -5.5], [10, 3, 11], gel, {
         detail: {
           north: podDetail([[2, 1, false], [6, 2, false]]),
           west: glint,
         },
       }),
       // Upper bell dome (6x2x5) + rounded tip (4x1x3)
-      B([-3, 8, -2.5], [6, 2, 5], gel),
-      B([-2, 10, -1.5], [4, 1, 3], gel),
+      B([-4.5, 8, -3.5], [9, 2, 7], gel),
+      B([-3.5, 8, -4.5], [7, 2, 9], gel),
+      B([-3, 10, -3], [6, 1, 6], gel),
     ],
   },
   {
@@ -92,8 +95,8 @@ const bones = [
     pivot: [0, 4, 0],
     cubes: [
       // Core strictly inset >= 1.5px from outer shell on every side (NO Z-fighting!)
-      B([-3.5, 1.5, -3], [7, 5, 6], core),
-      B([-2.5, 6.5, -2], [5, 2, 4], core),
+      B([-4.5, 1.5, -3.5], [9, 5, 7], core),
+      B([-3.5, 6.5, -2.5], [7, 2, 5], core),
       // Two dark glossy seed-eyes peering forward from just inside the front gel wall (shifted clear of y=5.0 shell seam!)
       B([-2.5, 5.2, -3.2], [1, 2, 1], seedHull),
       B([1.5, 5.2, -3.2], [1, 2, 1], seedHull),

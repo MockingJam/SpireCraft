@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * wait behind a strong one: first relics and potion together, then what lasts longer. Rules: docs/design/relics.md.
  */
 final class RelicStacks {
-    private static final List<RegistryObject<MobEffect>> EFFECTS = List.of(ModEffects.STRENGTH, ModEffects.DEXTERITY, ModEffects.THORNS);
+    static final List<RegistryObject<MobEffect>> EFFECTS = List.of(ModEffects.STRENGTH, ModEffects.DEXTERITY, ModEffects.THORNS);
     private static final int FOREVER = Integer.MAX_VALUE;
 
     /** So many stacks until so many ticks from now. */
@@ -117,6 +117,18 @@ final class RelicStacks {
         ledger.left = RelicEvents.BUFF_DURATION;
         ledger.shown = build(effect, ledger);
         // an effect that is there already is not taken off first: with Dexterity that would cost absorption, and it is no new buff (Galvanic)
+        if (now == null) player.addEffect(ledger.shown);
+        else player.forceAddEffect(ledger.shown, null);
+    }
+
+    /** Gives n stacks that run out sooner than the rest (Very Hot Cocoa): a step of their own on top of the strongest potion. */
+    void giveBriefly(Player player, RegistryObject<MobEffect> effect, int n, int ticks) {
+        var ledger = ledger(player, effect);
+        settle(player, effect, ledger);
+        MobEffectInstance now = player.getEffect(ModEffects.holder(effect));
+        if (ledger.shown == null) ledger.potions.addAll(partsOf(now));
+        ledger.potions.add(new Part(ledger.strongestPotion(0) + n, ticks));
+        ledger.shown = build(effect, ledger);
         if (now == null) player.addEffect(ledger.shown);
         else player.forceAddEffect(ledger.shown, null);
     }

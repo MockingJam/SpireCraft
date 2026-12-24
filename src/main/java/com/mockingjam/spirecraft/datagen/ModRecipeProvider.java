@@ -306,6 +306,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.HIVE_ROCK.base.get()), has(ModBlocks.HIVE_ROCK.base.get())).save(output, key("polished_hive_rock"));
         shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.HIVE_ROCK_BRICKS.base.get(), 4).define('#', ModBlocks.POLISHED_HIVE_ROCK.base.get()).pattern("##").pattern("##")
                 .unlockedBy(getHasName(ModBlocks.POLISHED_HIVE_ROCK.base.get()), has(ModBlocks.POLISHED_HIVE_ROCK.base.get())).save(output, key("hive_rock_bricks"));
+        // issue #54: the hourglass spire's stones - eight vanilla blocks round one wither sand (a use for the cursed sand)
+        shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.ANCIENT_END_STONE_BRICKS.base.get(), 8).define('#', Items.END_STONE_BRICKS).define('W', ModItems.WITHER_SAND.get())
+                .pattern("###").pattern("#W#").pattern("###").unlockedBy(getHasName(ModItems.WITHER_SAND.get()), has(ModItems.WITHER_SAND.get())).save(output, key("ancient_end_stone_bricks"));
+        shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.ERODED_PURPUR_BRICKS.base.get(), 8).define('#', Items.PURPUR_BLOCK).define('W', ModItems.WITHER_SAND.get())
+                .pattern("###").pattern("#W#").pattern("###").unlockedBy(getHasName(ModItems.WITHER_SAND.get()), has(ModItems.WITHER_SAND.get())).save(output, key("eroded_purpur_bricks"));
         for (StoneSet set : BiomeBlocks.stones()) {
             generateRecipes(new BlockFamily.Builder(set.base.get()).stairs(set.stairs.get()).slab(set.slab.get()).wall(set.wall.get())
                     .getFamily(), FeatureFlags.VANILLA_SET);

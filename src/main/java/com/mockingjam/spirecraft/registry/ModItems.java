@@ -71,7 +71,7 @@ public final class ModItems {
     public static final RegistryObject<Item> MERCURY_HOURGLASS = relic("mercury_hourglass", RelicItem.Tier.UNCOMMON);
     public static final RegistryObject<Item> SHURIKEN = relic("shuriken", RelicItem.Tier.RARE);
     public static final RegistryObject<Item> LIZARD_TAIL = relic("lizard_tail", RelicItem.Tier.RARE);
-    // second batch (#11)
+    // second batch (#11); its three Ancient relics are with the others below
     public static final RegistryObject<Item> BLACK_BLOOD = relic("black_blood", RelicItem.Tier.STARTER);
     public static final RegistryObject<Item> FESTIVE_POPPER = relic("festive_popper", RelicItem.Tier.COMMON);
     public static final RegistryObject<Item> STRIKE_DUMMY = relic("strike_dummy", RelicItem.Tier.COMMON);
@@ -103,10 +103,40 @@ public final class ModItems {
     public static final RegistryObject<Item> THE_BOOT = relic("the_boot", RelicItem.Tier.EVENT);
     public static final RegistryObject<Item> WONGO_BADGE = relic("wongo_badge", RelicItem.Tier.EVENT);
     public static final RegistryObject<Item> WONGOS_MYSTERY_TICKET = relic("wongos_mystery_ticket", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> CIRCLET = relic("circlet", RelicItem.Tier.SPECIAL);
+    // the Ancients' gifts (docs/design/ancients.md, 2026-12-23): four per Ancient, picked one of three
+    public static final RegistryObject<Item> GOLDEN_PEARL = relic("golden_pearl", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> NUTRITIOUS_OYSTER = relic("nutritious_oyster", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> SMALL_CAPSULE = relic("small_capsule", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> CURSED_PEARL = relic("cursed_pearl", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> BLACK_STAR = relic("black_star", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> CALLING_BELL = relic("calling_bell", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> PHILOSOPHERS_STONE = relic("philosophers_stone", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> SOZU = relic("sozu", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> ELECTRIC_SHRYMP = relic("electric_shrymp", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> PRISMATIC_GEM = relic("prismatic_gem", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> RADIANT_PEARL = relic("radiant_pearl", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> SEA_GLASS = relic("sea_glass", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> PAELS_FLESH = relic("paels_flesh", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> PAELS_WING = relic("paels_wing", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> PAELS_BLOOD = relic("paels_blood", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> PAELS_TEARS = relic("paels_tears", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> NUTRITIOUS_SOUP = relic("nutritious_soup", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> VERY_HOT_COCOA = relic("very_hot_cocoa", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> YUMMY_COOKIE = relic("yummy_cookie", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> TOASTY_MITTENS = relic("toasty_mittens", RelicItem.Tier.ANCIENT);
     public static final RegistryObject<Item> DIAMOND_DIADEM = relic("diamond_diadem", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> LOOMING_FRUIT = relic("looming_fruit", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> SIGNET_RING = relic("signet_ring", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> DELICATE_FROND = relic("delicate_frond", RelicItem.Tier.ANCIENT);
     public static final RegistryObject<Item> SAI = relic("sai", RelicItem.Tier.ANCIENT);
     public static final RegistryObject<Item> THROWING_AXE = relic("throwing_axe", RelicItem.Tier.ANCIENT);
-    public static final RegistryObject<Item> CIRCLET = relic("circlet", RelicItem.Tier.SPECIAL);
+    public static final RegistryObject<Item> WAR_HAMMER = relic("war_hammer", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> MEAT_CLEAVER = relic("meat_cleaver", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> BLOOD_SOAKED_ROSE = relic("blood_soaked_rose", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> LORDS_PARASOL = relic("lords_parasol", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> SERE_TALON = relic("sere_talon", RelicItem.Tier.ANCIENT);
+    public static final RegistryObject<Item> DISTINGUISHED_CAPE = relic("distinguished_cape", RelicItem.Tier.ANCIENT);
 
     // ---- Tungsten (Tungsten Rod) ----
     public static final RegistryObject<Item> RAW_TUNGSTEN = register("raw_tungsten");

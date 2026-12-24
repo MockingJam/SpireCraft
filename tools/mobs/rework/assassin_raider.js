@@ -17,24 +17,25 @@ const { ragged } = require('./helpers');
 
 // --- Smooth materials
 const paleSteel = pat(
-  S('#eef3f9', '#cfd8e4', '#a7b4c6', '#7e8ca0', '#586476'),
+  S('#bcc6d2', '#9ea8b6', '#808a9a', '#646e7e', '#4a5262'),
   plate({ rows: 0, rivet: true, rim: true, shineAt: 0.26 }),
 );
 const steelDark = pat(
   S('#8d99ac', '#6b778a', '#4e586a', '#353d4c'),
   plate({ rows: 0, rivet: false, rim: true, shineAt: 0.3 }),
 );
+const robe = pat(S('#b4bfce', '#98a4b6', '#7c889c', '#606c80'), folds(2));
 const rapierBlade = pat(S('#ffffff', '#e8f0f8', '#c2cedc', '#92a0b4'), shine(1.5, 0.35));
 const cobaltCape = pat(
-  S('#6d97da', '#517bc2', '#3d63a6', '#2c4b86', '#1e3666'),
+  S('#6c88b6', '#546ea0', '#405886', '#2e426a', '#20304e'),
   all(folds(3), shine(0.45, 0.3)),
 );
-const coatTail = pat(S('#d4deee', '#b2c0d8', '#8d9eb8', '#6a7a96'), folds(3));
-const crimsonSash = pat(S('#e24c48', '#bf3536', '#942328', '#6a161c'), folds(3));
-const rubyGem = pat(S('#ff7c88', '#e43248', '#a6182c'), shine(1.5, 0.3));
+const coatTail = pat(S('#b8c2d0', '#9aa6b8', '#7c889c', '#606a7e'), folds(3));
+const crimsonSash = pat(S('#6a7486', '#535c6c', '#3e4654', '#2c323e'), folds(3));
+const rubyGem = pat(S('#8aa6c8', '#5e7ca4', '#3e5a80'), shine(1.5, 0.3));
 const darkMask = pat(S('#3e4350', '#2b2f3a', '#1b1e26', '#101218'), folds(4));
 const bootDark = pat(S('#4f5564', '#393e4a', '#262a34', '#181a22'), stitched);
-const gold = pat(S('#fff09e', '#eac458', '#c69a32', '#946c1c'), shine(1.3, 0.3));
+const gold = pat(S('#c8ced8', '#a6aebc', '#848c9a', '#626a78'), shine(1.3, 0.3));
 
 // --- Masked assassin face (7 x 6 north face): dark hood/mask shadow, sharp intense 2x2 amber eyes, steel lower mask
 const maskFace = (x, y, w) => {
@@ -160,9 +161,9 @@ const bones = [
     cubes: [
       // pelvis & flared pale duelist coat-tails
       B([-4, 13, -2.5], [8, 3, 5], coatTail),
-      B([-4.5, 7, -3.1], [4, 7, 1], coatTail, { inflate: 0.02 }),            // front-left coat-tail flap
-      B([0.5, 7, -3.1], [4, 7, 1], coatTail, { inflate: 0.02 }),             // front-right coat-tail flap
-      B([-4.5, 7, 2.2], [9, 7, 1], coatTail, { inflate: 0.02 }),             // rear coat-tail
+      // 2026-12-22 round 3 (STS2): a long pleated robe-skirt down to the ankles, flaring a little at the hem
+      B([-4.5, 7, -3], [9, 7, 6], robe, { inflate: 0.2 }),
+      B([-5, 1.5, -3.5], [10, 6, 7], robe, { inflate: 0.2 }),
       // slim tapered waist + crimson Ruby Raider sash + gold clasp
       B([-3.5, 16, -2.5], [7, 5, 5], paleSteel),
       B([-4, 16.5, -3], [8, 2, 6], crimsonSash, { inflate: 0.03 }),
@@ -184,15 +185,15 @@ const bones = [
     parent: 'body',
     pivot: [0, 28, 0],
     cubes: [
-      B([-1.5, 27.5, -1.5], [3, 2, 3], darkMask),
-      B([-3.5, 28.5, -3.5], [7, 6, 7], darkMask, { detail: { north: maskFace } }),
+      // STS2: a long thin neck and a tall, narrow, beaked steel helm with a dark visor slit
+      B([-1, 27.5, -1], [2, 4, 2], steelDark),
+      B([-2.5, 31, -3], [5, 7, 5], paleSteel, { detail: { north: (x, y) => (y === 2 && x >= 1 && x <= 3 ? '#1c2028' : null) } }),
+      B([-1.5, 31, -4], [3, 4, 1], paleSteel),
+      B([-1.5, 38, -2.5], [3, 2, 4], paleSteel),
     ],
   },
   // sleek angled pointed duelist cap / kettle-sallet helm (seated cleanly on head, tilted back)
-  rotBox('hat_brim', 'head', [0, 34.2, -0.2], [9, 1, 9], [-6, 0, 0], paleSteel),
-  rotBox('hat_crown', 'head', [0, 35.5, 0.1], [6, 2, 6], [-8, 0, 0], steelDark),
-  rotBox('hat_tip', 'head', [0, 37.2, 0.6], [3, 2, 3], [-14, 0, 0], paleSteel),
-  rotBox('hat_spike', 'head', [0, 38.7, 1.1], [1, 2, 1], [-18, 0, 0], gold),
+  rotBox('helm_beak', 'head', [0, 32, -4.6], [1, 3, 2], [-20, 0, 0], paleSteel),
   ...arms,
   weaponBone,
   daggerBone,

@@ -3,7 +3,7 @@
   "biomes": "#spirecraft:has_structure/owl_court",
   "step": "top_layer_modification",
   "spawn_overrides": {},
-  "terrain_adaptation": "beard_box",
+  "terrain_adaptation": "none",
   "templates": [
     "spirecraft:owl_court/1"
   ],
