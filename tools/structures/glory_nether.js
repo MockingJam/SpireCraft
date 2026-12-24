@@ -32,6 +32,46 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     return `chiseled_bookshelf[facing=${facing},${bits.join(',')}]`;
   };
 
+  // Issue #54 (2026-12-20, user: "the Nether buildings don't use the Nether's own blocks - no deepslate; the factory no
+  // red blocks: blackstone (and its cut forms), basalt (and its cut forms), magma, gravel, a little ancient debris; the
+  // prison nether bricks and their variants, nether brick fences instead of iron bars"). Applied to the finished
+  // template, keeping each block's properties.
+  const swap = (st, to) => { const i = st.indexOf('['); return to.includes('[') ? to : to + (i >= 0 ? st.slice(i) : ''); };
+  const FOUNDRY_MAP = {
+    deepslate_tiles: 'polished_blackstone', cracked_deepslate_tiles: 'blackstone', deepslate_tile_stairs: 'polished_blackstone_stairs',
+    deepslate_tile_slab: 'polished_blackstone_slab', deepslate_tile_wall: 'polished_blackstone_wall',
+    polished_deepslate: 'smooth_basalt', polished_deepslate_stairs: 'polished_blackstone_stairs', polished_deepslate_slab: 'polished_blackstone_slab',
+    polished_deepslate_wall: 'polished_blackstone_wall', deepslate_bricks: 'polished_basalt[axis=y]', cracked_deepslate_bricks: 'cracked_polished_blackstone_bricks',
+    deepslate_brick_stairs: 'polished_blackstone_brick_stairs', deepslate_brick_slab: 'polished_blackstone_brick_slab', deepslate_brick_wall: 'polished_blackstone_brick_wall',
+    chiseled_deepslate: 'chiseled_polished_blackstone', cobbled_deepslate: 'blackstone', cobbled_deepslate_stairs: 'blackstone_stairs',
+    cobbled_deepslate_slab: 'blackstone_slab', cobbled_deepslate_wall: 'blackstone_wall', deepslate: 'basalt[axis=y]',
+    nether_bricks: 'polished_blackstone_bricks', cracked_nether_bricks: 'cracked_polished_blackstone_bricks', chiseled_nether_bricks: 'chiseled_polished_blackstone',
+    red_nether_bricks: 'magma_block', nether_brick_fence: 'iron_bars', nether_brick_stairs: 'polished_blackstone_brick_stairs',
+    nether_brick_slab: 'polished_blackstone_brick_slab', nether_brick_wall: 'polished_blackstone_brick_wall',
+    lightning_rod: 'iron_chain[axis=y]', hay_block: 'barrel[facing=up,open=false]',
+    // issue #54 (user: no iron blocks in the Nether): machinery masses are basalt and blackstone instead
+    iron_block: 'polished_basalt[axis=y]',
+  };
+  function FOUNDRY_BLOCKS(st, x, y, z) {
+    const b = st.split('[')[0];
+    if (/(^|_)copper$|^(oxidized|weathered|exposed)_copper|_copper_(block|grate)$|^cut_copper/.test(b)) return H(x, y, z) < 0.07 ? 'ancient_debris' : 'gilded_blackstone';
+    if (b === 'netherrack') return y <= 0 ? st : (H(x, y, z) < 0.5 ? 'gravel' : 'blackstone');
+    return FOUNDRY_MAP[b] ? swap(st, FOUNDRY_MAP[b]) : st;
+  }
+  const PRISON_MAP = {
+    polished_blackstone_bricks: 'nether_bricks', cracked_polished_blackstone_bricks: 'cracked_nether_bricks', chiseled_polished_blackstone: 'chiseled_nether_bricks',
+    polished_blackstone_brick_stairs: 'nether_brick_stairs', polished_blackstone_brick_slab: 'nether_brick_slab', polished_blackstone_brick_wall: 'nether_brick_wall',
+    iron_bars: 'nether_brick_fence',
+    deepslate_bricks: 'nether_bricks', deepslate_tiles: 'red_nether_bricks', polished_deepslate: 'polished_blackstone', chiseled_deepslate: 'chiseled_nether_bricks',
+    deepslate_brick_stairs: 'nether_brick_stairs', deepslate_brick_slab: 'nether_brick_slab', deepslate_brick_wall: 'nether_brick_wall',
+  };
+  function PRISON_BLOCKS(st) {
+    const b = st.split('[')[0];
+    if (b === 'iron_bars') return 'nether_brick_fence';   // its connections are set again on save
+    if (b === 'iron_block') return 'polished_blackstone';  // issue #54: no iron blocks in the Nether
+    return PRISON_MAP[b] ? swap(st, PRISON_MAP[b]) : st;
+  }
+
   loot('axebot_foundry', [
     { rolls: [4, 7], items: [['iron_ingot', 12, 2, 6], ['gold_ingot', 6, 1, 3], ['quartz', 8, 2, 8], ['magma_cream', 4, 1, 2], ['coal', 6, 2, 6], ['spirecraft:scrap', 6, 1, 4], ['spirecraft:relic_fragment', 3]] },
     { rolls: 1, items: [['empty', 85], ['netherite_scrap', 12], ['ancient_debris', 3]] },
@@ -56,7 +96,7 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     const COPPER = (x, y, z) => (H(x, y, z) < 0.55 ? 'oxidized_copper' : 'weathered_copper');
 
     for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
-      s.set(x, 0, z, H(x, 0, z) < 0.5 ? 'blackstone' : H(x, 1, z) < 0.65 ? 'basalt[axis=y]' : 'netherrack');
+      s.set(x, 0, z, 'netherrack');   // issue #54: the Nether wastes' own ground, no blackstone or basalt from other biomes
       for (let y = 1; y < Hh; y++) s.set(x, y, z, 'air');
     }
 
@@ -66,12 +106,8 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     const markFoot = (x0, z0, x1, z1) => { for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) foot.add(x + ',' + z); };
 
     // Yard apron at y = 1 around the buildings (dark industrial blackstone/basalt paving)
-    for (let x = 6; x <= 61; x++) for (let z = 4; z <= 53; z++) {
-      s.set(x, 0, z, 'blackstone');
-      if (H(x, 7, z) < 0.55) s.set(x, 1, z, H(x, 9, z) < 0.35 ? 'polished_basalt[axis=y]' : 'blackstone');
-    }
-    for (let x = X1; x <= 63; x++) for (let z = ZM - 3; z <= ZM + 3; z++) { s.set(x, 0, z, 'blackstone'); s.set(x, 1, z, 'polished_blackstone_bricks'); }
-    for (let x = 31; x <= 37; x++) for (let z = Z1; z <= 54; z++) { s.set(x, 0, z, 'blackstone'); s.set(x, 1, z, 'polished_blackstone_bricks'); }
+    for (let x = X1; x <= 63; x++) for (let z = ZM - 2; z <= ZM + 2; z++) s.set(x, 1, z, 'polished_blackstone_bricks');   // paved roads to the gates only
+    for (let x = 32; x <= 36; x++) for (let z = Z1; z <= 54; z++) s.set(x, 1, z, 'polished_blackstone_bricks');
 
     // ---- Main Hall: sturdy 2-layer foundation (y=0..1), floor y=2, walls y=3..13, 2-block articulated facade
     markFoot(X0 - 1, Z0 - 1, X1 + 1, Z1 + 1);
@@ -420,9 +456,10 @@ module.exports = function nether({ Struct, rng, loot, special }) {
       if (x > 35 && x <= 43) s.set(x, CY + 1, 37, x % 4 === 0 ? 'nether_brick_fence' : 'iron_bars');
     }
     for (let k = 0; k < 5; k++) {
-      const sx = 15 + k, sy = F + 1 + k;
+      // issue #54 (user: the stair foot was shut in by the chimney): the flight climbs west from the open floor at x 25
+      const sx = 24 - k, sy = F + 1 + k;
       for (const sz of [17, 18]) {
-        s.set(sx, sy, sz, 'polished_blackstone_brick_stairs[facing=east,half=bottom,shape=straight]');
+        s.set(sx, sy, sz, 'polished_blackstone_brick_stairs[facing=west,half=bottom,shape=straight]');
         for (let y = F + 1; y < sy; y++) s.set(sx, y, sz, 'polished_blackstone_bricks');
         for (let y = sy + 1; y <= sy + 4; y++) s.set(sx, y, sz, 'air');
       }
@@ -581,7 +618,21 @@ module.exports = function nether({ Struct, rng, loot, special }) {
       cap: (x, z) => ((x * 3 + z * 7) % 10 === 0 ? 'soul_lantern[hanging=false,waterlogged=false]' : 'air'),
     }, (x, z) => (Math.abs(z - ZM) <= 3 && x > X1) || (x >= 31 && x <= 37 && z > Z1));
 
-    return s.save('axebot_foundry/1');
+    // ---- Issue #54 (user: "lava could pour from mouths above the floor down into the lava channels; split the hall's
+    // floor into a casting area and a production area"): two chutes run from the smelters' crucible wall at x 17..21,
+    // each ending in a boxed spout over a channel whose lava falls three blocks into it; the casting floor (x 20..33,
+    // the channels and moulds) is edged from the production floor (x 35.., the presses) by a band of chiseled stone.
+    for (const lz of [ZM - 1, ZM + 1]) {
+      for (let x = 17; x <= 21; x++) {
+        s.set(x, F + 5, lz, x === 21 ? 'polished_blackstone_bricks' : 'polished_blackstone_brick_slab[type=top]');
+        s.set(x, F + 4, lz, x === 21 ? 'lava' : 'magma_block');
+        if (x < 21) s.set(x, F + 3, lz, x % 2 ? 'polished_blackstone_brick_wall' : 'air');
+      }
+      for (const [ox, oz] of [[1, 0], [0, -1], [0, 1]]) s.set(21 + ox, F + 4, lz + oz, 'polished_blackstone_bricks');
+      for (let y = F + 1; y <= F + 3; y++) s.set(21, y, lz, 'air');
+    }
+    for (let z = Z0 + 2; z <= Z1 - 2; z++) if (s.get(34, F, z) && !/lava/.test(s.get(34, F, z))) s.set(34, F, z, 'chiseled_polished_blackstone');
+    return K.finish(s, { ground: 0, remap: FOUNDRY_BLOCKS }).save('axebot_foundry/1');
   }
 
   // =========================================================================================== 2. PRISON LAB (BOSS)
@@ -599,7 +650,7 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     const BS = (x, y, z) => (H(x, y, z) < 0.18 ? 'cracked_polished_blackstone_bricks' : 'polished_blackstone_bricks');
 
     for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
-      s.set(x, 0, z, 'blackstone');
+      s.set(x, 0, z, 'netherrack');   // issue #54: the wastes' own ground
       for (let y = 1; y < Hh; y++) s.set(x, y, z, 'air');
     }
 
@@ -610,7 +661,7 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     for (let x = X0 - 2; x <= X1 + 2; x++) for (let z = Z0 - 2; z <= Z1 + 2; z++) {
       const inOuter = x >= X0 - 1 && x <= X1 + 1 && z >= Z0 - 1 && z <= Z1 + 1;
       const inMain = x >= X0 && x <= X1 && z >= Z0 && z <= Z1;
-      s.set(x, 0, z, 'blackstone');
+      s.set(x, 0, z, inOuter ? 'blackstone' : 'netherrack');
       if (inOuter) s.set(x, 1, z, 'blackstone');
       if (inMain) {
         s.set(x, 2, z, 'polished_blackstone_bricks');
@@ -1021,6 +1072,31 @@ module.exports = function nether({ Struct, rng, loot, special }) {
       }
     }
 
+    // ---- Issue #54 (user, 2026-12-20: "the arena wall could get a ring of arch-like projections and recesses, still
+    // closed all round"): a blind arcade - twelve pilasters stand out from the wall into the pit, and between each pair
+    // the wall is hollowed a block deep and two high under a round-shouldered arch; the wall behind stays whole.
+    {
+      const solidAt = (x, y, z) => { const b = s.get(x, y, z); return b && b !== 'air'; };
+      const recess = [], piers = [];
+      for (let x = CX - 12; x <= CX + 12; x++) for (let z = CZ - 12; z <= CZ + 12; z++) {
+        const dx = x - CX, dz = z - CZ, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx), p = Math.abs(Math.sin(a * 6));
+        // the wall behind must be whole (no gate or passage here)
+        const ox = Math.round(CX + dx * 11 / Math.max(d, 1)), oz = Math.round(CZ + dz * 11 / Math.max(d, 1));
+        if (!solidAt(ox, 2, oz) || !solidAt(ox, 3, oz)) continue;
+        if (d > 9.5 && d <= 10.45 && p > 0.3 && solidAt(x, 2, z) && solidAt(x, 3, z)) recess.push([x, z, p]);
+        else if (d > 8.55 && d <= 9.5 && p <= 0.3) piers.push([x, z]);
+      }
+      for (const [x, z, p] of recess) {
+        s.set(x, 2, z, 'air');
+        s.set(x, 3, z, p < 0.55 ? 'polished_blackstone_bricks' : 'air');   // the arch's shoulders
+        s.set(x, 1, z, 'chiseled_polished_blackstone');
+      }
+      for (const [x, z] of piers) {
+        for (let y = 2; y <= 4; y++) s.set(x, y, z, y === 4 ? 'red_nether_bricks' : 'polished_blackstone_bricks');
+        s.set(x, 5, z, 'polished_blackstone_brick_slab[type=bottom]');
+      }
+    }
+
     // ---- 100% SEALED Ribbed Circular Colosseum Dome (explicit surface height map + solid neighbor riser closure -> ZERO pinholes!)
     const DOME_R = 15.8;
     const DOME_H = 8.5;
@@ -1221,7 +1297,7 @@ module.exports = function nether({ Struct, rng, loot, special }) {
     mob(s, 54, WF + 1, 36, 'axebot');
     mob(s, 36, WF + 1, 60, 'axebot');
 
-    return s.save('prison_lab/1');
+    return K.finish(s, { ground: 0, remap: PRISON_BLOCKS }).save('prison_lab/1');
   }
 
   const foundries = [foundry(1)], labs = [prisonLab(1)];

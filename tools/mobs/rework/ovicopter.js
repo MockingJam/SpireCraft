@@ -34,17 +34,28 @@ const sacTissue = pat(
   shine(0.7, 0.3),
 );
 const wingAmber = pat(
-  jelly(150, '#fff2d0', '#fad092', '#ea9e54', '#c87630'),
+  jelly(100, '#ece8e0', '#d0cac0', '#aea89e', '#8c867e'),
   all(
     (f, x, y, w, h) => (y === 0 || x % 4 === 0 ? 0.9 : 0),                   // crisp insect wing venation
     shine(1.1, 0.25),
   ),
 );
-const wingSpar = pat(S('#f6bc76', '#d88c42', '#ac6024', '#7e3e14'), shine(0.9, 0.28));
+const wingSpar = pat(S('#a49c90', '#867e72', '#686258', '#4c4740'), shine(0.9, 0.28));
 const orangeLimb = pat(S('#ffbe78', '#f29244', '#d26a26', '#a44816'), shine(0.85, 0.28));
 const darkClaw = S('#5a2610', '#3a1608', '#220c04');
 
-// Eerie hollow skull face (8 x 7 north face of skull_face)
+// 2026-12-22: STS2 eyes - two big round black eyes ringed teal with a small glint (8 x 8 face, eyes 4 x 4)
+const roundEyes = (x, y) => {
+  for (const ex of [0, 4]) {
+    const lx = x - ex, ly = y - 2;
+    if (lx < 0 || lx > 3 || ly < 0 || ly > 3) continue;
+    if ((lx === 0 || lx === 3) && (ly === 0 || ly === 3)) return null;
+    if (lx === 1 && ly === 1) return '#dff6f4';
+    return (lx === 0 || lx === 3 || ly === 0 || ly === 3) ? '#4aa8a8' : '#101416';
+  }
+  return null;
+};
+// (old) hollow skull face
 const skullDetail = (x, y) => {
   // large sunken oval eye pits at x=1..2, y=1..3 and x=5..6, y=1..3
   const inLeft = x >= 1 && x <= 2 && y >= 1 && y <= 3;
@@ -145,9 +156,10 @@ const bones = [
     parent: 'body',
     pivot: [0, 14.5, -5],
     cubes: [
-      B([-4, 11.5, -11.5], [8, 7, 7], skullBone, { detail: { north: skullDetail } }), // sculpted bone skull
-      B([-3.5, 18.5, -10.5], [7, 1, 5], skullBone),                          // rounded cranium dome
-      B([-3, 10.2, -10.8], [6, 2, 5], skullBone, { inflate: 0.02 }),         // tapered skeletal jaw
+      // 2026-12-22 round 3 (STS2): a big ROUND bone-white head, its face two large round black eyes ringed teal
+      B([-5, 11, -11], [10, 8, 7], skullBone),
+      B([-4, 10, -11], [8, 10, 7], skullBone),
+      B([-4, 11, -12], [8, 8, 1], skullBone, { detail: { north: roundEyes } }),
     ],
   },
   // curved orange mandibles hanging down beneath the skull jaw

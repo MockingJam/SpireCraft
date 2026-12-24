@@ -337,6 +337,8 @@ public class ModModelProvider extends ModelProvider {
             generateFlatItem(ModItems.MERCURY_HOURGLASS.get(), ModelTemplates.FLAT_ITEM);
             generateFlatItem(ModItems.SHURIKEN.get(), ModelTemplates.FLAT_ITEM);
             generateFlatItem(ModItems.LIZARD_TAIL.get(), ModelTemplates.FLAT_ITEM);
+            for (var relic : java.util.List.of(ModItems.GOLDEN_PEARL,ModItems.NUTRITIOUS_OYSTER,ModItems.SMALL_CAPSULE,ModItems.CURSED_PEARL,ModItems.BLACK_STAR,ModItems.CALLING_BELL,ModItems.PHILOSOPHERS_STONE,ModItems.SOZU,ModItems.ELECTRIC_SHRYMP,ModItems.PRISMATIC_GEM,ModItems.RADIANT_PEARL,ModItems.SEA_GLASS,ModItems.PAELS_FLESH,ModItems.PAELS_WING,ModItems.PAELS_BLOOD,ModItems.PAELS_TEARS,ModItems.NUTRITIOUS_SOUP,ModItems.VERY_HOT_COCOA,ModItems.YUMMY_COOKIE,ModItems.TOASTY_MITTENS,ModItems.DIAMOND_DIADEM,ModItems.LOOMING_FRUIT,ModItems.SIGNET_RING,ModItems.DELICATE_FROND,ModItems.SAI,ModItems.THROWING_AXE,ModItems.WAR_HAMMER,ModItems.MEAT_CLEAVER,ModItems.BLOOD_SOAKED_ROSE,ModItems.LORDS_PARASOL,ModItems.SERE_TALON,ModItems.DISTINGUISHED_CAPE))   // the Ancients' gifts
+                generateFlatItem(relic.get(), ModelTemplates.FLAT_ITEM);
             for (var egg : ModItems.SPAWN_EGGS) generateFlatItem(egg.get(), ModelTemplates.FLAT_ITEM);
             generateFlatItem(ModItems.CEREMONIAL_BELL.get(), ModelTemplates.FLAT_ITEM);
             for (var it : ModItems.BOSS_SUMMONS) generateFlatItem(it.get(), ModelTemplates.FLAT_ITEM);

@@ -9,23 +9,26 @@ const fs = require('fs');
 // Usage: node tools/mobs/sizes.js  →  JSON { name: { scale, hitW, hitH, modelH, modelW } }
 const specs = require('./specs');
 const PX_PER_BLOCK = 200;
+// 2026-12-22 re-measure: the alpha bounding box of each idle sprite's first frame (Ironclad 351 px tall = 1.8 blocks),
+// scaled by 200/195 into this table's units; entries more than 8% off were replaced (the bowlbugs were ~250 px guesses,
+// the floaters - toadpole, ovicopter, haunted ship - had counted their empty hover gap).
 // name: [height px, length px]   (length = the longer horizontal extent in the render)
 const STS2 = {
   leaf_slime: [160, 200], twig_slime: [160, 200],                       // ~ the M slimes, knee-to-waist high
-  fuzzy_wurm_crawler: [160, 271], flyconid: [258, 191], nibbit: [123, 252], shrinker_beetle: [182, 256],
-  byrdonis: [428, 655], ceremonial_beast: [560, 600], osty: [140, 180],  // beast ~ from its static render; Osty ~
-  corpse_slug: [137, 220], toadpole: [149, 300], two_tailed_rat: [260, 300], seapunk: [243, 305], terror_eel: [317, 704], soul_fysh: [449, 444],
-  bowlbug_rock: [250, 300], bowlbug_egg: [137, 170], bowlbug_silk: [250, 300], bowlbug_nectar: [250, 300],   // ~ (no idle sprites)
+  fuzzy_wurm_crawler: [160, 271], flyconid: [252, 128], nibbit: [123, 252], shrinker_beetle: [160, 211],
+  byrdonis: [428, 655], ceremonial_beast: [560, 600], osty: [221, 197],  // beast ~ from its static render; Osty ~
+  corpse_slug: [131, 197], toadpole: [79, 240], two_tailed_rat: [203, 264], seapunk: [243, 305], terror_eel: [295, 630], soul_fysh: [449, 444],
+  bowlbug_rock: [142, 166], bowlbug_egg: [137, 170], bowlbug_silk: [143, 166], bowlbug_nectar: [139, 166],   // ~ (no idle sprites)
   exoskeleton: [148, 157], chomper: [125, 219], myte: [252, 309], entomancer: [395, 408], kaiser_crab: [1309, 3178], knowledge_demon: [635, 540],
-  inklet: [174, 106], fogmog: [224, 236], eye_with_teeth: [393, 442], mawler: [368, 530], snapping_jaxfruit: [300, 230], slithering_strangler: [300, 240],
-  vine_shambler: [333, 420], cubex_construct: [284, 167], axe_raider: [235, 258], assassin_raider: [285, 229], brute_raider: [338, 211],
+  inklet: [161, 95], fogmog: [222, 210], eye_with_teeth: [383, 400], mawler: [331, 485], snapping_jaxfruit: [300, 230], slithering_strangler: [300, 240],
+  vine_shambler: [333, 420], cubex_construct: [284, 167], axe_raider: [235, 258], assassin_raider: [285, 229], brute_raider: [342, 184],
   crossbow_raider: [296, 216], tracker_raider: [233, 294], wriggler: [151, 169], bygone_effigy: [622, 336], phrog_parasite: [501, 506],
-  vantom: [460, 484], kin_priest: [373, 422], kin_follower: [280, 260], sludge_spinner: [310, 236], calcified_cultist: [306, 260], damp_cultist: [329, 244],
-  living_fog: [326, 309], gas_bomb: [136, 146], fossil_stalker: [199, 272], gremlin_merc: [320, 317], fat_gremlin: [195, 101], sneaky_gremlin: [186, 193],
-  haunted_ship: [752, 610], punch_construct: [323, 231], sewer_clam: [239, 254], skulking_colony: [443, 358], phantasmal_gardener: [320, 150],
-  waterfall_giant: [513, 595], lagavulin_matriarch: [544, 736], ovicopter: [504, 520], tough_egg: [79, 96], hatchling: [118, 112], tunneler: [210, 242],
-  thieving_hopper: [297, 258], hunter_killer: [293, 518], louse_progenitor: [357, 555], slumbering_beetle: [364, 710], spiny_toad: [360, 557],
-  obscura: [295, 389], parafright: [348, 357], decimillipede: [320, 600], infested_prism: [381, 250], insatiable: [870, 862],
+  vantom: [463, 444], kin_priest: [314, 352], kin_follower: [280, 260], sludge_spinner: [178, 147], calcified_cultist: [299, 233], damp_cultist: [325, 223],
+  living_fog: [326, 309], gas_bomb: [115, 115], fossil_stalker: [199, 272], gremlin_merc: [297, 241], fat_gremlin: [194, 88], sneaky_gremlin: [138, 179],
+  haunted_ship: [480, 619], punch_construct: [296, 235], sewer_clam: [239, 254], skulking_colony: [443, 358], phantasmal_gardener: [320, 150],
+  waterfall_giant: [519, 514], lagavulin_matriarch: [544, 736], ovicopter: [355, 408], tough_egg: [73, 74], hatchling: [110, 89], tunneler: [210, 242],
+  thieving_hopper: [272, 250], hunter_killer: [293, 518], louse_progenitor: [357, 555], slumbering_beetle: [364, 710], spiny_toad: [360, 557],
+  obscura: [295, 389], parafright: [294, 281], decimillipede: [320, 600], infested_prism: [337, 191], insatiable: [870, 862],
   // Glory G1 (2026-11-26, idle sprites measured on slaythespire.wiki.gg)
   fabricator: [424, 522], zapbot: [189, 196], stabbot: [172, 211], guardbot: [134, 206], noisebot: [150, 190], turret_operator: [201, 250],
   living_shield: [403, 347], mecha_knight: [493, 659], globe_head: [291, 173], scroll_of_biting: [145, 144],
@@ -37,7 +40,7 @@ const STS2 = {
   // Glory v2 / G4 (~ the beetle from the Frog Knight sprite; the owl and the hourglass from their renders). The trainer
   // (issue #55) is drawn at the knight's own scale: on a Rhino Beetle it sits like the knight's rider, and on foot it stands
   // about as tall as a knight (the first guess, 235 x 170, drew it at 3/4 of that - a small frog on a big beetle).
-  rhino_beetle: [200, 330], frog_trainer: [316, 229], owl_magistrate: [400, 380], aeonglass: [560, 480],
+  rhino_beetle: [200, 330], frog_trainer: [316, 229], owl_magistrate: [359, 486], aeonglass: [560, 480],
 };
 // Bosses this big cannot move through caves at full width: their hitbox is capped (the model may reach past it).
 const HIT_CAP_W = 5.0, HIT_CAP_H = 5.0;

@@ -21,10 +21,10 @@ const stoneBand = (f, x, y, w, h) => {
   return 0;
 };
 const stoneM = pat(
-  S('#ebe4b2', '#d4ca90', '#b8ae74', '#988e5a', '#756d44'),
-  all(stoneBand, spots('#7d8c52', { cell: 6, r: 1.8, seed: 14, amount: 0.4 }), shine(0.45, 0.3))
+  S('#ecd488', '#d6b866', '#ba9a4c', '#987a36', '#745c26'),
+  all(stoneBand, spots('#a08c48', { cell: 6, r: 1.8, seed: 14, amount: 0.3 }), shine(0.45, 0.3))
 );
-const stoneDark = pat(S('#b8ae74', '#988e5a', '#756d44', '#565032'), stoneBand);
+const stoneDark = pat(S('#ba9a4c', '#987a36', '#745c26', '#54421a'), stoneBand);
 // Lush Overgrowth moss carpet & draped tendrils clinging to the ancient stone
 const mossM = pat(
   S('#c6dc7c', '#a0be58', '#7e9c40', '#5e7a2e', '#435a20'),
@@ -33,7 +33,7 @@ const mossM = pat(
 const bronzeFrame = pat(S('#9a8858', '#786840', '#564a2c', '#3a321e'), shine(0.7, 0.3));
 // Emissive glowing cyan energy core & warm glowing amber monolith eye-orb (auto-generates cubex_construct_glow.png!)
 const cyanCore = glow(S('#ffffff', '#b8fbff', '#62e8ff', '#28bddc', '#1488ac'));
-const amberEye = glow(S('#fffce0', '#ffda78', '#f6a234', '#d06c18'));
+const amberEye = glow(S('#f4d8c8', '#d8a08a', '#b47060', '#8a4c40'));
 
 // Carved ancient glyph / glowing amber orb detail on the 3x3 orb face (bright upper-left lens highlight)
 const orbGlint = (x, y) => {
@@ -96,20 +96,21 @@ const bones = [
     rot: [0, 0, -10],
     cubes: [
       // Tapered bottom plinth ring hovering above the cyan core
-      B([-3, 11.5, -3], [6, 1, 6], stoneDark),
+      B([-4, 11.5, -2], [8, 1, 4], stoneDark),
       // Main tall carved ancient olive-sandstone monolith shaft (with etched temple rune)
-      B([-3.5, 12.5, -3.5], [7, 13, 7], stoneM, { detail: { north: monolithGlyph } }),
+      // 2026-12-22 round 3 (STS2): a wide, thin golden slab, not a square column
+      B([-4.5, 12.5, -2], [9, 14, 4], stoneM),
       // Carved bronze-stone bezel framing the glowing warm-amber eye-orb low on the front face
-      B([-2.2, 13.5, -3.8], [4, 4, 1], bronzeFrame, { inflate: 0.05 }),
+      B([-2, 13.5, -2.3], [4, 4, 1], bronzeFrame, { inflate: 0.05 }),
       // Luminous warm-amber eye-orb protruding cleanly from its carved bezel (iconic STS2 anchor!)
-      B([-1.5, 14.1, -4.3], [3, 3, 1], amberEye, { detail: { north: orbGlint } }),
+      B([-1.5, 14.1, -2.8], [3, 3, 1], amberEye, { detail: { north: orbGlint } }),
       // Weathered overhanging moss tuft clinging to the left upper shoulder of the monolith
-      B([-3.7, 23.5, -3.7], [4, 2, 7], mossM, { inflate: 0.12, mask: mossHem(1, 11) }),
+      B([-4.7, 24.5, -2.2], [4, 2, 4], mossM, { inflate: 0.12, mask: mossHem(1, 11) }),
     ],
   },
   // Slanted weathered capstone crowning the tall monolith (adds crisp angled ancient silhouette!)
-  rotBox('capstone', 'head', [0.2, 25.8, 0], [8, 2, 8], [0, 0, -8], stoneDark),
-  rotBox('cap_moss', 'capstone', [-1.2, 26.8, 0], [5, 1, 6], [0, 0, -8], mossM, { inflate: 0.05 }),
+  rotBox('capstone', 'head', [0.2, 26.8, 0], [10, 2, 5], [0, 0, -8], stoneDark),
+  rotBox('cap_moss', 'capstone', [-1.2, 27.8, 0], [5, 1, 4], [0, 0, -8], mossM, { inflate: 0.05 }),
 ];
 
 module.exports = { cubex_construct: { render: 'cutout', glow: true, bones } };

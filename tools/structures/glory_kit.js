@@ -213,3 +213,234 @@ const wallTorch = (s, x, y, z, facing, soul) => s.set(x, y, z, `${soul ? 'soul_'
 const banner = (s, x, y, z, color, facing) => s.set(x, y, z, `${color}_wall_banner[facing=${facing}]`);
 
 module.exports = { PERSIST, box, walls, room, mob, isAir, crenelRect, corbelsRect, roundTower, coneRoof, dome, gable, stairRun, doorway, distanceField, perimeter, curtain, hangLantern, wallTorch, banner };
+
+// ------------------------------------------------------------------ issue #54 finishing pass (2026-12-20)
+const DIR4 = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
+const OPP4 = { north: 'south', south: 'north', east: 'west', west: 'east' };
+const stBase = st => (st || '').split('[')[0];
+const stProp = (st, k) => { const m = (st || '').match(new RegExp('[\\[,]' + k + '=([a-z0-9_]+)')); return m ? m[1] : null; };
+const hash2 = (x, z, salt) => { let v = (x * 374761393 + z * 668265263 + salt * 2246822519) ^ 0x5bd1e995; v = Math.imul(v ^ (v >>> 13), 1274126177); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
+
+/** A table next to a lone stair (a chair): a top slab, a shut top trapdoor, a fence or post under a carpet / plate, a work block. */
+function tableAt(s, x, y, z) {
+  const st = s.get(x, y, z), b = stBase(st);
+  if (!st) return false;
+  if (/_slab$/.test(b) && stProp(st, 'type') === 'top') return true;
+  if (/_stairs$/.test(b) && stProp(st, 'half') === 'top' && /planks|_stairs/.test(b) && !/brick|stone|deepslate|tile|copper|blackstone|purpur|prismarine|quartz/.test(b)) return true;   // a desk's front
+  if (/_trapdoor$/.test(b) && stProp(st, 'half') === 'top' && stProp(st, 'open') !== 'true') return true;
+  if (/_fence$|_wall$/.test(b) && /carpet|pressure_plate|candle|lantern|flower_pot|potted/.test(stBase(s.get(x, y + 1, z)))) return true;
+  return /crafting_table|cartography_table|fletching_table|smithing_table|lectern|enchanting_table/.test(b);
+}
+
+/**
+ * Issue #54 (user: "a lot of furniture is placed or turned wrong, chairs made of stairs and so on"): a stair used as a
+ * chair has its high back on its `facing` side, so the sitter looks the other way. Every lone bottom stair (not part
+ * of a flight) with a table on exactly one side is turned to face that table; one standing in a row of seats along a
+ * table keeps its own neighbours' turn.
+ */
+function fixChairs(s) {
+  const flight = (x, y, z, st) => {
+    const [dx, dz] = DIR4[stProp(st, 'facing')] || [0, 0];
+    const up = s.get(x + dx, y + 1, z + dz), down = s.get(x - dx, y - 1, z - dz);
+    return /_stairs$/.test(stBase(up)) || /_stairs$/.test(stBase(down)) || !isAir(s.get(x, y + 1, z));
+  };
+  let n = 0;
+  s.forEach((x, y, z, st, nbt) => {
+    if (!/_stairs$/.test(stBase(st)) || stProp(st, 'half') !== 'bottom' || flight(x, y, z, st)) return;
+    const tables = Object.keys(DIR4).filter(d => tableAt(s, x + DIR4[d][0], y, z + DIR4[d][1]));
+    if (tables.length !== 1) return;
+    const want = OPP4[tables[0]];   // back away from the table
+    if (stProp(st, 'facing') === want) return;
+    s.set(x, y, z, st.replace(/facing=[a-z]+/, 'facing=' + want).replace(/shape=[a-z_]+/, 'shape=straight'), nbt);
+    n++;
+  });
+  return n;
+}
+
+/**
+ * The last step of every Glory generator (issue #54, user: "the ground under the buildings and the space cut out for
+ * them are big straight vertical faces"): the game now shapes the land round the site (GloryBlend.java), so the
+ * template keeps only what is built -
+ * - air above the roofs and over the open yard is left out (it would slice the hillside); air in rooms stays, and so
+ *   does everything below the ground layer;
+ * - the plain natural ground of the outer yard (grass, podzol, dirt, netherrack, end stone) thins out towards the
+ *   template's edge, a few blocks from the nearest building or path, so the site has no straight lawn edge; ground
+ *   inside walls or courtyards (not reachable from the edge without crossing a building) is kept;
+ * - chairs are turned to their tables (fixChairs);
+ * - o.remap(state) -> state swaps blocks (the Nether sites build only with Nether blocks).
+ * o.ground: the template layer on the world's ground (the structure's sink - 1).
+ */
+function finish(s, o = {}) {
+  const g = o.ground || 0;
+  if (o.remap) s.forEach((x, y, z, st, nbt) => { const r = o.remap(st, x, y, z); if (r !== st) s.set(x, y, z, r, nbt); });
+  // issue #54 (user: "keep the basalt in one pillar facing one way"): basalt grain follows its member - upright where
+  // basalt stands on basalt, lengthwise along a horizontal run, otherwise left as built
+  {
+    const bas = st => /^(polished_)?basalt$/.test(stBase(st || ''));
+    const fixes = [];
+    s.forEach((x, y, z, st) => {
+      if (!bas(st)) return;
+      const ax = bas(s.get(x, y + 1, z)) || bas(s.get(x, y - 1, z)) ? 'y'
+        : bas(s.get(x + 1, y, z)) || bas(s.get(x - 1, y, z)) ? 'x'
+        : bas(s.get(x, y, z + 1)) || bas(s.get(x, y, z - 1)) ? 'z' : null;
+      if (ax && stProp(st, 'axis') !== ax) fixes.push([x, y, z, stBase(st) + '[axis=' + ax + ']']);
+    });
+    for (const [x, y, z, st] of fixes) s.set(x, y, z, st);
+  }
+  fixChairs(s);
+  const W = s.w, D = s.d;
+  // columns with anything built on or above the ground layer (not natural ground)
+  const natural = st => /^(grass_block|podzol|dirt|coarse_dirt|rooted_dirt|netherrack|end_stone|snow_block|sand|red_sand|gravel|stone|cobblestone|mossy_cobblestone|moss_block|mud|blackstone|basalt|soul_soil)$/.test(stBase(st));
+  const built = new Uint8Array(W * D), top = new Int16Array(W * D).fill(-1);
+  for (const [k, c] of s.cells) {
+    const [x, y, z] = k.split(',').map(Number);
+    if (isAir(c.state) || y < g) continue;
+    if (y > top[x * D + z]) top[x * D + z] = y;
+    if (y > g || !natural(c.state)) built[x * D + z] = 1;
+  }
+  // 1. air above each column's highest block, above the ground layer, goes
+  for (const [k, c] of [...s.cells]) {
+    if (!isAir(c.state)) continue;
+    const [x, y, z] = k.split(',').map(Number);
+    if (y > g && y > top[x * D + z]) s.cells.delete(k);
+  }
+  // 2. the outer yard's natural ground thins out towards the edge
+  const outside = new Uint8Array(W * D), queue = [];
+  for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) if ((x === 0 || z === 0 || x === W - 1 || z === D - 1) && !built[x * D + z]) { outside[x * D + z] = 1; queue.push([x, z]); }
+  while (queue.length) {
+    const [x, z] = queue.pop();
+    for (const [dx, dz] of Object.values(DIR4)) {
+      const nx = x + dx, nz = z + dz;
+      if (nx < 0 || nz < 0 || nx >= W || nz >= D || outside[nx * D + nz] || built[nx * D + nz]) continue;
+      outside[nx * D + nz] = 1; queue.push([nx, nz]);
+    }
+  }
+  const dist = distanceField(W, D, (x, z) => built[x * D + z]);
+  const edgeRoom = (x, z) => Math.min(x, z, W - 1 - x, D - 1 - z);
+  for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
+    if (!outside[x * D + z]) continue;
+    const keep = 2.5 + hash2(x >> 2, z >> 2, 5) * 3 + hash2(x, z, 9) * 1.2 + edgeRoom(x, z) * 0.6;
+    if (dist[x][z] > keep) for (let y = g; y >= Math.max(0, g - 2); y--) { const st = s.get(x, y, z); if (st && (natural(st) || isAir(st))) s.set(x, y, z, null); }
+  }
+  // 3. issue #54 (user: "the ground round the big sites is still one flat plate"): the kept outer yard rises and falls a
+  //    little - gentle mounds up to two blocks, none within three blocks of a building or on a path, in the ground's
+  //    own block (grass over dirt, netherrack, end stone ...)
+  const smooth = (x, z) => {
+    const S = 7, gx = Math.floor(x / S), gz = Math.floor(z / S), fx = x / S - gx, fz = z / S - gz;
+    const e = t => t * t * (3 - 2 * t), a = e(fx), b = e(fz);
+    const v = (i, j) => hash2(gx + i, gz + j, 31);
+    return (v(0, 0) * (1 - a) + v(1, 0) * a) * (1 - b) + (v(0, 1) * (1 - a) + v(1, 1) * a) * b;
+  };
+  if (o.mounds !== false) for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) {
+    if (!outside[x * D + z] || dist[x][z] < 3.5) continue;
+    const st = s.get(x, g, z);
+    if (!st || !natural(st) || /^(gravel|coarse_dirt|sand|red_sand)$/.test(stBase(st))) continue;
+    if (!isAir(s.get(x, g + 1, z) || 'air')) continue;
+    const ramp = Math.min(1, (dist[x][z] - 3) / 4), edge = Math.min(1, edgeRoom(x, z) / 3);
+    const h = Math.round(Math.max(0, smooth(x, z) - 0.35) * 3.6 * ramp * edge);
+    if (h <= 0) continue;
+    const under = /^(grass_block|podzol|mycelium)$/.test(stBase(st)) ? 'dirt' : st;
+    s.set(x, g, z, under);
+    for (let k = 1; k < h; k++) s.set(x, g + k, z, under);
+    s.set(x, g + h, z, st);
+  }
+  return s;
+}
+
+module.exports.finish = finish;
+module.exports.fixChairs = fixChairs;
+
+/**
+ * Issue #54 (user: the walls are too plain - planters, balconies, big windows): window boxes. Under each run of
+ * outside windows (glass or panes with open air in front and the wall below them), a corbelled sill of upside-down
+ * `stair` blocks on the outside, and potted plants on it, every other cell. Only windows at least `minY` up, and at
+ * most one run in `every` gets a box, so the walls do not all look the same.
+ */
+function windowBoxes(s, o = {}) {
+  const stair = o.stair || 'stone_brick', minY = o.minY ?? 2, every = o.every ?? 2;
+  const plants = o.plants || ['potted_red_tulip', 'potted_azure_bluet', 'potted_fern', 'potted_oxeye_daisy', 'potted_white_tulip', 'potted_lily_of_the_valley'];
+  const glass = st => /glass/.test(stBase(st));
+  const empty = st => !st || st === 'air';
+  const solid = st => !empty(st) && !glass(st) && !/slab|stairs|fence|wall$|bars|door|torch|lantern|banner|pot|carpet|ladder|chain|candle|button|lever/.test(stBase(st));
+  const seen = new Set();
+  const runs = [];
+  s.forEach((x, y, z, st) => {
+    if (y < minY || !glass(st) || !solid(s.get(x, y - 1, z))) return;
+    for (const [d, [dx, dz]] of Object.entries(DIR4)) {
+      // the window's outside: open air in front, at the sill and below it (not a roof or a lean-to)
+      const ox = x + dx, oz = z + dz;
+      if (!empty(s.get(ox, y, oz)) || !empty(s.get(ox, y - 1, oz)) || !empty(s.get(ox + dx, y, oz + dz))) continue;
+      // the outside is under the open sky a couple of blocks out (eaves may cover the first); the inside is not
+      const sky = (sx, sz) => { for (let k = y; k < s.h; k++) if (!empty(s.get(sx, k, sz))) return false; return true; };
+      if (!sky(x + dx * 2, z + dz * 2) && !sky(x + dx * 3, z + dz * 3)) continue;
+      if (sky(x - dx * 2, z - dz * 2) || sky(x - dx * 3, z - dz * 3)) continue;
+      const key = `${x},${y},${z},${d}`;
+      if (seen.has(key)) continue;
+      // walk the run along the wall
+      const [ax, az] = dz === 0 ? [0, 1] : [1, 0];
+      let a = 0, b = 0;
+      const ok = (i) => { const wx = x + ax * i, wz = z + az * i; return glass(s.get(wx, y, wz)) && solid(s.get(wx, y - 1, wz)) && empty(s.get(wx + dx, y, wz + dz)) && empty(s.get(wx + dx, y - 1, wz + dz)); };
+      while (ok(a - 1)) a--;
+      while (ok(b + 1)) b++;
+      for (let i = a; i <= b; i++) seen.add(`${x + ax * i},${y},${z + az * i},${d}`);
+      runs.push({ x, y, z, d, dx, dz, ax, az, a, b });
+    }
+  });
+  let n = 0;
+  for (const r of runs) {
+    if (hash2(r.x * 3 + r.y, r.z * 7 + r.y) * every >= 1 && r.b - r.a < 4) continue;   // long runs always get one
+    for (let i = r.a; i <= r.b; i++) {
+      const wx = r.x + r.ax * i + r.dx, wz = r.z + r.az * i + r.dz;
+      s.set(wx, r.y - 1, wz, `${stair}_stairs[facing=${OPP4[r.d]},half=top,shape=straight]`);
+      if ((i - r.a) % 2 === 0 || r.b === r.a) s.set(wx, r.y, wz, plants[Math.floor(hash2(wx, wz + r.y) * plants.length)]);
+    }
+    n++;
+  }
+  return n;
+}
+module.exports.windowBoxes = windowBoxes;
+
+/**
+ * Issue #54 (user: "the hangar's two end faces are flat - raised and sunk work, some ornament"): relief on a flat wall
+ * face. The face is the plane `x = at` (axis 'x') or `z = at` (axis 'z'), facing `out` (+1 / -1), spanning u0..u1
+ * along it, from y = 1 up to top(u). Pilasters stand one block proud every `step`; the panels between them are sunk
+ * one block into the (at least 2 thick) wall; a string course of upturned stairs projects at `course`; a medallion
+ * sits under the top in the middle. Openings (air, doors, glass, bars) and the blocks round them are left alone.
+ */
+function relief(s, o) {
+  const { axis, at, out, u0, u1, top } = o;
+  const step = o.step || 4, course = o.course, pil = o.pilaster || 'deepslate_bricks', cap = o.cap || 'chiseled_deepslate';
+  const stair = o.stair || 'deepslate_brick', mid = o.mid ?? Math.round((u0 + u1) / 2);
+  const P = (u, d, y) => (axis === 'x' ? [at + out * d, y, u] : [u, y, at + out * d]);
+  const get = (u, d, y) => { const [x, yy, z] = P(u, d, y); return s.get(x, yy, z); };
+  const set = (u, d, y, v) => { const [x, yy, z] = P(u, d, y); s.set(x, yy, z, v); };
+  const opening = st => !st || /air|door|glass|bars|pane|lantern|torch|banner|button|lever|trapdoor/.test(st);
+  const nearOpening = (u, y) => { for (let du = -1; du <= 1; du++) for (let dy = -1; dy <= 1; dy++) if (opening(get(u + du, 0, y + dy)) && !(y + dy > top(u + du))) return true; return false; };
+  const facing = axis === 'x' ? (out > 0 ? 'east' : 'west') : (out > 0 ? 'south' : 'north');
+  const back = { east: 'west', west: 'east', north: 'south', south: 'north' }[facing];
+  for (let u = u0; u <= u1; u++) {
+    const t = top(u);
+    const isPil = (u - mid) % step === 0 || u === u0 || u === u1;
+    for (let y = 1; y <= t; y++) {
+      if (opening(get(u, 0, y))) continue;
+      if (isPil) {
+        if (nearOpening(u, y) && y < t - 1) continue;
+        if (!opening(get(u, 1, y)) ) continue;
+        set(u, 1, y, y === 1 ? 'polished_deepslate' : y === t ? `${stair}_stairs[facing=${back},half=top,shape=straight]` : y === t - 1 ? cap : pil);
+      } else if (y === course) {
+        if (opening(get(u, 1, y))) set(u, 1, y, `${stair}_stairs[facing=${back},half=top,shape=straight]`);
+      } else if (y >= 3 && y <= t - 2 && Math.abs(y - course) >= 2 && !nearOpening(u, y) && !opening(get(u, -1, y))) {
+        // a sunk panel: the outer course goes, the inner one shows a block deeper
+        set(u, 0, y, 'air');
+        set(u, -1, y, o.panel ? o.panel(u, y) : 'polished_tuff');
+      }
+    }
+  }
+  if (o.medallion !== false) {
+    const t = top(mid), y = Math.max(course + 2, t - 3);
+    set(mid, 0, y, o.medallion || 'waxed_chiseled_copper');
+    for (const [du, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (!opening(get(mid + du, 0, y + dy))) set(mid + du, 0, y + dy, 'waxed_cut_copper');
+    if (opening(get(mid, 1, y))) set(mid, 1, y, `lightning_rod[facing=${facing},powered=false,waterlogged=false]`);
+  }
+}
+module.exports.relief = relief;

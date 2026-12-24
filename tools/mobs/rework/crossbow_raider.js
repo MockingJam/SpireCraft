@@ -18,14 +18,14 @@ const { ragged } = require('./helpers');
 
 // --- Smooth materials
 const tunicGrey = pat(
-  S('#dcd9d2', '#c0bcb4', '#a09c93', '#7f7b73', '#605c55'),
+  S('#d2c6dc', '#b8aac6', '#9c8eac', '#7e7090', '#605674'),   // 2026-12-22: lavender (STS2)
   all(folds(3), shine(0.35, 0.3)),
 );
 const hatGrey = pat(
-  S('#9c9fa8', '#7d808a', '#60636e', '#464954', '#30323c'),
+  S('#a69eb8', '#8a829c', '#6e6680', '#544e64', '#3c384a'),
   all(folds(4), shine(0.45, 0.3)),
 );
-const crimsonScarf = pat(S('#e24c48', '#bd3436', '#922328', '#6a161c'), folds(3));
+const crimsonScarf = pat(S('#9a8098', '#7e6680', '#624e66', '#483a4c'), folds(3));
 const breeches = pat(S('#484854', '#363640', '#262630', '#191922'), folds(4));
 const tanBoot = pat(
   S('#d6c6b2', '#baa894', '#9c8a76', '#7d6c5a', '#5e5042'),
@@ -34,8 +34,8 @@ const tanBoot = pat(
 const darkCape = pat(S('#6c5648', '#524036', '#3b2d26', '#271d18'), folds(3));
 const leather = pat(S('#8c5d3a', '#6f472c', '#53331e', '#3a2214'), stitched);
 const woodStock = pat(S('#bc824e', '#9a6638', '#774c28', '#56341a'), shine(0.6, 0.3));
-const steelBow = pat(S('#dce4ee', '#b2bccb', '#8692a4', '#5c6676'), plate({ rows: 0, rivet: false, rim: true, shineAt: 0.3 }));
-const brass = pat(S('#ffe58c', '#e6be56', '#c09432', '#90681c'), shine(1.1, 0.3));
+const steelBow = pat(S('#b8bec8', '#9aa0ac', '#7c828e', '#5e6470'), plate({ rows: 0, rivet: false, rim: true, shineAt: 0.3 }));
+const brass = pat(S('#b0a080', '#928264', '#74664c', '#564a36'), shine(1.1, 0.3));
 const featherPlume = pat(S('#fffaf0', '#ebe0cc', '#d0c2aa', '#b0a088'), (f, x, y) => (f !== 'up' && f !== 'down' && (x + y) % 3 === 0 ? 0.45 : 0));
 const shadowFace = S('#302c38', '#221e28', '#15121a', '#0c0a10');
 const gloveM = pat(S('#b89474', '#9a785a', '#7c5e44', '#5e4532'), stitched);

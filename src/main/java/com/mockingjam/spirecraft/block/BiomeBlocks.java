@@ -18,7 +18,7 @@ public final class BiomeBlocks {
     }
 
     public static List<StoneSet> stones() {
-        return List.of(RUIN_STONE, RUIN_STONE_BRICKS, DOCK_BRICKS, HARBOUR_ROCK, POLISHED_HARBOUR_ROCK, INK_STAINED_STONE, HIVE_ROCK, DEEP_HIVE_ROCK, POLISHED_HIVE_ROCK, HIVE_ROCK_BRICKS, HIVE_SOIL_BRICKS);
+        return List.of(RUIN_STONE, RUIN_STONE_BRICKS, DOCK_BRICKS, HARBOUR_ROCK, POLISHED_HARBOUR_ROCK, INK_STAINED_STONE, HIVE_ROCK, DEEP_HIVE_ROCK, POLISHED_HIVE_ROCK, HIVE_ROCK_BRICKS, HIVE_SOIL_BRICKS, ANCIENT_END_STONE_BRICKS, ERODED_PURPUR_BRICKS);
     }
 
     /** Every phase 7 block that has an item, in creative-tab order (grouped by biome). */
@@ -52,6 +52,8 @@ public final class BiomeBlocks {
         out.addAll(HIVE_SOIL_BRICKS.all());
         out.addAll(List.of(WEBBED_HIVE_SOIL, SILK_HIVE, TWIG_NEST, THATCH, THATCH_STAIRS, THATCH_SLAB));
         out.addAll(List.of(HIVE_COMB, HIVE_CACHE, HIVE_SHROOM, HIVE_SHROOM_BLOCK, HIVE_MYCELIUM, QUICKSAND));
+        out.addAll(ANCIENT_END_STONE_BRICKS.all());   // Glory: the hourglass spire
+        out.addAll(ERODED_PURPUR_BRICKS.all());
         out.add(GLORY_GATE);   // Glory
         return out;
     }

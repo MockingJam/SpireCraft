@@ -59,6 +59,11 @@ public final class FoodEvents {
             var modifier = oldHealth.getModifier(id);
             if (modifier != null && !newHealth.hasModifier(id)) newHealth.addPermanentModifier(modifier);
         }
+        for (var relic : com.mockingjam.spirecraft.relic.AncientRelics.HEALTH_RELICS) {   // the Ancients' max-health gifts
+            ResourceLocation id = com.mockingjam.spirecraft.relic.AncientRelics.healthId(relic.get());
+            var modifier = oldHealth.getModifier(id);
+            if (modifier != null && !newHealth.hasModifier(id)) newHealth.addPermanentModifier(modifier);
+        }
     }
 
     private static void onLootLoad(LootTableLoadEvent event) {

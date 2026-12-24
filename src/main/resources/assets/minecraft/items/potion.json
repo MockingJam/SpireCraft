@@ -1,0 +1,208 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "minecraft:potion_contents",
+    "cases": [
+      {
+        "when": {
+          "potion": "spirecraft:strength"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/strength"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:long_strength"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/strength"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:strong_strength"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/strength"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:flex"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/flex"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:dexterity"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/dexterity"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:long_dexterity"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/dexterity"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:strong_dexterity"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/dexterity"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:fysh_oil"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/fysh_oil"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:weak"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/weak"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:long_weak"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/weak"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:vulnerable"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/vulnerable"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:long_vulnerable"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/vulnerable"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:poison"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/poison"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:strong_poison"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/poison"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:doom"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/doom"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:block"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/block"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:liquid_bronze"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/liquid_bronze"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:lucky_tonic"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/lucky_tonic"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:blood"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/blood"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:capacity"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/capacity"
+        }
+      },
+      {
+        "when": {
+          "potion": "spirecraft:ghost_in_a_jar"
+        },
+        "model": {
+          "type": "minecraft:model",
+          "model": "spirecraft:item/potion/ghost_in_a_jar"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/potion",
+      "tints": [
+        {
+          "type": "minecraft:potion",
+          "default": -13083194
+        }
+      ]
+    }
+  }
+}

@@ -185,20 +185,26 @@ public final class SelfTest {
                     "forgotten_ruins/crypt_lost", "forgotten_ruins/crypt_forgotten", "slime_jail/1", "beetle_grounds/1", "owl_court/1",
                     "axebot_foundry/1", "prison_lab/1", "aeon_spire/1",
                     // the Ancient Tree (issue #15)
-                    "ancient_tree/1")) {
+                    "ancient_tree/1",
+                    // the Ancients' homes (docs/design/ancients.md)
+                    "pael_greenhouse/1", "tezcatara_cottage/1", "nonupeipe_thermae/1", "tanx_arena/1", "vakuu_hall/1", "orobas_grotto/1",
+                    // the event NPCs' buildings
+                    "tea_house/1", "ranwid_hut/1", "relic_trader_tent/1", "wongo_stall/1", "scriptorium/1", "fortune_tent/1", "conveyor_kitchen/1", "doors_of_light_and_dark/1", "repy_cage/1", "tinker_workshop/1",
+                    "training_yard/1", "courthouse/1", "museum_of_torture/1", "bugslayer_camp/1", "burnt_tree/1", "warlord_shrine/1", "forgotten_grave/1", "wisp_mound/1", "wuppy_thicket/1", "leech_lair/1")) {
                 var tpl = manager.get(SpireCraft.id(t));
                 if (tpl.isEmpty() || tpl.get().getSize().getX() == 0) { bad++; SpireCraft.LOGGER.info("[SelfTest] template missing: {}", t); }
             }
-            check("structures: all 103 templates load", bad, 0);
+            check("structures: all 129 templates load", bad, 0);
             var reg = s.registryAccess().lookupOrThrow(Registries.STRUCTURE);
             for (String id : List.of("beekeeper", "beekeeper_hollow", "bowlbug_nest", "byrdonis_nest", "camp_desert", "camp_plains", "camp_savanna", "camp_snowy", "camp_taiga", "ceremonial_ruins", "dock_house", "dock_pier", "kaiser_crab_cave", "kin_village", "lighthouse", "man_sized_holes", "mycelium_shrine", "overgrowth_camp", "overgrowth_ruin_pile", "ruin_pile", "sailboat", "scrap_pile", "sea_ruins", "sunken_statue", "web_nest", "wellspring", "wood_carvings",
                     "ironclad_camp", "ironclad_ruin", "silent_gathering", "jungle_tribe", "regent_crater", "regent_starship", "necrobinder_giant",
                     "forbidden_library", "automaton_factory", "sand_pit", "brass_works", "em_laboratory",
-                    "queens_castle", "knights_keep", "statuary", "forgotten_ruins", "forgotten_crypt", "slime_jail", "beetle_grounds", "owl_court", "axebot_foundry", "prison_lab", "aeon_spire", "ancient_tree")) {
+                    "queens_castle", "knights_keep", "statuary", "forgotten_ruins", "forgotten_crypt", "slime_jail", "beetle_grounds", "owl_court", "axebot_foundry", "prison_lab", "aeon_spire", "ancient_tree",
+                    "pael_greenhouse", "tezcatara_cottage", "nonupeipe_thermae", "tanx_arena", "vakuu_hall", "orobas_grotto")) {
                 var holder = reg.get(ResourceKey.create(Registries.STRUCTURE, SpireCraft.id(id)));
                 report("structure " + id + " registered", holder.isPresent());
             }
-            for (String id : List.of("camp_plains", "ruin_pile", "lighthouse", "sea_ruins", "kin_village", "ceremonial_ruins", "wellspring", "sailboat", "dock_house", "sunken_statue", "byrdonis_nest", "overgrowth_camp", "beekeeper", "dock_pier", "web_nest", "kaiser_crab_cave", "scrap_pile", "mycelium_shrine", "beekeeper_hollow", "man_sized_holes", "ancient_tree")) {
+            for (String id : List.of("camp_plains", "ruin_pile", "lighthouse", "sea_ruins", "kin_village", "ceremonial_ruins", "wellspring", "sailboat", "dock_house", "sunken_statue", "byrdonis_nest", "overgrowth_camp", "beekeeper", "dock_pier", "web_nest", "kaiser_crab_cave", "scrap_pile", "mycelium_shrine", "beekeeper_hollow", "man_sized_holes", "ancient_tree", "tezcatara_cottage")) {
                 var holder = reg.get(ResourceKey.create(Registries.STRUCTURE, SpireCraft.id(id)));
                 if (holder.isEmpty()) continue;
                 var found = s.getChunkSource().getGenerator().findNearestMapStructure(s, net.minecraft.core.HolderSet.direct(holder.get()), b.blockPosition(), 200, false);
@@ -240,8 +246,144 @@ public final class SelfTest {
                 report("merchant: only once per visit", !merchant.purge(player, cursed) && com.mockingjam.spirecraft.mob.SpireMerchant.cursed(cursed));
                 merchant.discard();
             }
+            ancients(s, player);
             s.getServer().getPlayerList().remove(player);
         });
+    }
+
+    /** The Ancients (docs/design/ancients.md): the gift draw, the pickup effects, invulnerability, Darv's visits. */
+    private static void ancients(ServerLevel s, net.minecraft.world.entity.player.Player player) {
+        player.getInventory().clearContent();
+        var gifts = com.mockingjam.spirecraft.mob.AncientGifts.draw(player, com.mockingjam.spirecraft.mob.AncientKind.OROBAS, s.getRandom());
+        report("ancient: offers three of its own relics", gifts.size() == 3 && gifts.stream().allMatch(i -> com.mockingjam.spirecraft.mob.AncientKind.ofRelic(i) == com.mockingjam.spirecraft.mob.AncientKind.OROBAS));
+        player.getInventory().add(new ItemStack(com.mockingjam.spirecraft.registry.ModItems.SEA_GLASS.get()));
+        report("ancient: never offers a relic you own", com.mockingjam.spirecraft.mob.AncientGifts.draw(player, com.mockingjam.spirecraft.mob.AncientKind.OROBAS, s.getRandom()).stream()
+                .noneMatch(i -> i == com.mockingjam.spirecraft.registry.ModItems.SEA_GLASS.get()));
+        player.getInventory().clearContent();
+        com.mockingjam.spirecraft.relic.AncientRelics.onPickup(player, com.mockingjam.spirecraft.registry.ModItems.GOLDEN_PEARL.get());
+        check("golden pearl: 10 emeralds", player.getInventory().countItem(net.minecraft.world.item.Items.EMERALD), 10f);
+        float before = player.getMaxHealth();
+        com.mockingjam.spirecraft.relic.AncientRelics.onPickup(player, com.mockingjam.spirecraft.registry.ModItems.NUTRITIOUS_OYSTER.get());
+        check("nutritious oyster: +4 max health", player.getMaxHealth() - before, 4f);
+        player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        report("cursed pearl: curses an item", com.mockingjam.spirecraft.relic.AncientRelics.curse(player, s, 1) == 1
+                && java.util.stream.IntStream.range(0, player.getInventory().getContainerSize()).anyMatch(i -> com.mockingjam.spirecraft.mob.SpireMerchant.cursed(player.getInventory().getItem(i))));
+        var ancient = com.mockingjam.spirecraft.registry.ModEntities.TANX.get().spawn(s, player.blockPosition().east(3), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        report("ancient: spawns", ancient != null);
+        if (ancient != null) {
+            ancient.hurtServer(s, s.damageSources().playerAttack(player), 1000);
+            report("ancient: cannot be killed", ancient.isAlive() && ancient.getHealth() == ancient.getMaxHealth());
+            report("ancient: never despawns", !ancient.removeWhenFarAway(10000));
+            ancient.discard();
+        }
+        var darvGoods = com.mockingjam.spirecraft.mob.Darv.collection(s.getRandom());
+        report("darv: sells his collection and a relic", darvGoods.size() >= 6 && darvGoods.stream().anyMatch(o -> o.getResult().getItem() instanceof com.mockingjam.spirecraft.item.RelicItem));
+        var darv = com.mockingjam.spirecraft.mob.Darv.spawn(s);
+        report("darv: turns up near a player", darv != null);
+        if (darv != null) { report("darv: stays two days", darv.getDespawnDelay() == 48000); darv.discard(); }
+        for (var kind : com.mockingjam.spirecraft.mob.AncientKind.values())
+            report("ancient " + kind.id() + ": four relics", kind.pool.size() == 4);
+        // the event NPCs (mob/EventNpc)
+        for (var kind : com.mockingjam.spirecraft.mob.EventNpc.Kind.values())
+            if (kind.trades()) report("event npc " + kind.id() + ": has goods", !com.mockingjam.spirecraft.mob.EventNpc.goods(kind, s.getRandom(), kind == com.mockingjam.spirecraft.mob.EventNpc.Kind.FORTUNE_TELLER ? null : s, player.blockPosition()).isEmpty());
+        player.getAbilities().instabuild = false;
+        var npcs = com.mockingjam.spirecraft.registry.ModEntities.EVENT_NPCS;
+        var doorman = npcs.get(com.mockingjam.spirecraft.mob.EventNpc.Kind.DOORMAN).get().spawn(s, player.blockPosition().east(2), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        var scribe = npcs.get(com.mockingjam.spirecraft.mob.EventNpc.Kind.SCRIBE).get().spawn(s, player.blockPosition().west(2), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        var repy = npcs.get(com.mockingjam.spirecraft.mob.EventNpc.Kind.REPY).get().spawn(s, player.blockPosition().north(2), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        report("event npcs: spawn", doorman != null && scribe != null && repy != null);
+        if (doorman != null && scribe != null && repy != null) {
+            player.getInventory().clearContent();
+            player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.EMERALD, 20));
+            ItemStack worn = new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+            worn.setDamageValue(100);
+            report("doorman: the light door mends", doorman.doors(player, worn) && !worn.isDamaged());
+            check("doorman: for 6 emeralds", player.getInventory().countItem(net.minecraft.world.item.Items.EMERALD), 14f);
+            report("scribe: writes an item into your fate", scribe.retain(player, worn) && com.mockingjam.spirecraft.mob.EventNpc.retained(worn));
+            report("scribe: only once per item", !scribe.retain(player, worn));
+            int relics = 0;
+            repy.free(player);
+            repy.free(player);
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) if (player.getInventory().getItem(i).getItem() instanceof com.mockingjam.spirecraft.item.RelicItem) relics++;
+            check("repy: freeing him gives one relic, once", relics, 1f);
+            report("event npcs: cannot be killed", !doorman.hurtServer(s, s.damageSources().playerAttack(player), 1000) && doorman.isAlive());
+        }
+        if (doorman != null) doorman.discard();
+        if (scribe != null) scribe.discard();
+        if (repy != null) repy.discard();
+        eventNpcs2(s, player);
+    }
+
+    /** The second batch of event NPCs: a choice each (mob/EventNpc.choose). */
+    private static void eventNpcs2(ServerLevel s, net.minecraft.world.entity.player.Player player) {
+        var npcs = com.mockingjam.spirecraft.registry.ModEntities.EVENT_NPCS;
+        java.util.function.Function<com.mockingjam.spirecraft.mob.EventNpc.Kind, com.mockingjam.spirecraft.mob.EventNpc> spawn = k -> npcs.get(k).get().spawn(s, player.blockPosition().south(3), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        java.util.function.ToIntFunction<java.util.function.Predicate<ItemStack>> count = p -> { int n = 0; for (int i = 0; i < player.getInventory().getContainerSize(); i++) if (p.test(player.getInventory().getItem(i))) n += player.getInventory().getItem(i).getCount(); return n; };
+        java.util.function.Predicate<ItemStack> relic = st -> st.getItem() instanceof com.mockingjam.spirecraft.item.RelicItem;
+        java.util.function.Predicate<ItemStack> cursed = com.mockingjam.spirecraft.mob.SpireMerchant::cursed;
+        player.getInventory().clearContent();
+        player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+        var curator = spawn.apply(com.mockingjam.spirecraft.mob.EventNpc.Kind.CURATOR);
+        report("curator: the first click only explains", !curator.choose(player, false) && count.applyAsInt(relic) == 0);
+        report("curator: take an exhibit", curator.choose(player, false));
+        check("curator: one relic", count.applyAsInt(relic), 1f);
+        report("curator: and a curse comes with it", count.applyAsInt(cursed) == 1);
+        report("curator: once per player", !curator.choose(player, false));
+        curator.discard();
+        var bug = spawn.apply(com.mockingjam.spirecraft.mob.EventNpc.Kind.BUGSLAYER);
+        bug.choose(player, true);
+        report("bugslayer: teaches the Squash Technique", bug.choose(player, true) && count.applyAsInt(st -> st.is(net.minecraft.world.item.Items.ENCHANTED_BOOK)) == 1);
+        bug.discard();
+        var wisp = spawn.apply(com.mockingjam.spirecraft.mob.EventNpc.Kind.WISP);
+        int em = count.applyAsInt(st -> st.is(net.minecraft.world.item.Items.EMERALD));
+        wisp.choose(player, true);
+        report("wisp: searching finds emeralds", wisp.choose(player, true) && count.applyAsInt(st -> st.is(net.minecraft.world.item.Items.EMERALD)) >= em + 8);
+        report("wisp: floats", wisp.isNoGravity());
+        wisp.discard();
+        var leech = spawn.apply(com.mockingjam.spirecraft.mob.EventNpc.Kind.BRAIN_LEECH);
+        player.experienceLevel = 0;
+        leech.choose(player, false);
+        report("brain leech: wants 5 levels", !leech.choose(player, false));
+        player.giveExperienceLevels(6);
+        report("brain leech: 5 levels for a book", leech.choose(player, false) && player.experienceLevel == 1);
+        leech.discard();
+        // the Forgotten Soul makes the held item unbreakable
+        player.getInventory().setSelectedSlot(0);
+        var forgotten = spawn.apply(com.mockingjam.spirecraft.mob.EventNpc.Kind.FORGOTTEN);
+        forgotten.choose(player, true);
+        report("forgotten: the held item never wears out", forgotten.choose(player, true) && player.getMainHandItem().has(net.minecraft.core.component.DataComponents.UNBREAKABLE));
+        forgotten.discard();
+        // upgrades: a plain item gets enchanted; an enchanted one goes up a level
+        ItemStack plain = new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+        report("upgrade: a plain sword gets enchanted", com.mockingjam.spirecraft.mob.EventNpc.upgrade(s, plain, 2) && plain.isEnchanted());
+        ItemStack sharp = new ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+        var sharpness = s.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+        sharp.enchant(sharpness, 2);
+        com.mockingjam.spirecraft.mob.EventNpc.upgrade(s, sharp, 1);
+        check("upgrade: sharpness 2 -> 3", net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(sharpness, sharp), 3f);
+        // the judge: a verdict always brings a curse
+        var judge = spawn.apply(com.mockingjam.spirecraft.mob.EventNpc.Kind.JUDGE);
+        int curses = count.applyAsInt(cursed);
+        judge.choose(player, true);
+        report("judge: a verdict", judge.choose(player, true));
+        report("judge: and a curse either way", count.applyAsInt(cursed) == curses + 1 || count.applyAsInt(st -> st.isDamageableItem() && !cursed.test(st)) == 0);
+        judge.discard();
+        // the dummy: pick setting 1 (20 damage), start, hit it, the training ends
+        var dummy = spawn.apply(com.mockingjam.spirecraft.mob.EventNpc.Kind.DUMMY);
+        dummy.choose(player, false);   // explains
+        dummy.choose(player, false);   // setting 2
+        dummy.choose(player, false);   // setting 3
+        dummy.choose(player, false);   // back to setting 1
+        dummy.choose(player, true);    // start
+        for (int i = 0; i < 4; i++) dummy.hurtServer(s, s.damageSources().playerAttack(player), 6);
+        check("dummy: counts the damage", dummy.dealt(), 24f);
+        report("dummy: cannot be killed", dummy.isAlive());
+        int potions = count.applyAsInt(st -> st.is(net.minecraft.world.item.Items.POTION));
+        report("dummy: passing setting 1", dummy.finishTraining(s));
+        check("dummy: gives a potion", count.applyAsInt(st -> st.is(net.minecraft.world.item.Items.POTION)), potions + 1f);
+        dummy.discard();
+        player.getInventory().clearContent();
     }
 
     /** Biomes v2 (docs/design/biomes_v2.md): blocks, the ink fluid, polluted water, quicksand, the tall gnarlwood. */

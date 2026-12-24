@@ -29,8 +29,8 @@ const wormRidge = pat(S('#92acc8', '#708ca8', '#526c88', '#384e68', '#24364a'), 
 const bellyTan = pat(S('#f0dec0', '#dbc49c', '#bfa67c', '#9e845c'), stripes('#886e48', { period: 4, width: 1, axis: 'x', amount: 0.65 }));
 
 // Terracotta-orange fleshy trumpet maw & deep crimson-black abyssal throat (clean organic radial folds, NO spot blobs!)
-const mawOuter = pat(S('#ffcf96', '#f6a260', '#e0763c', '#bc5224', '#8e3616', '#60200c'), all(shine(0.85, 0.3), spots('#c85a28', { cell: 6, r: 1.8, seed: 19, amount: 0.3 })));
-const mawInner = pat(S('#f08248', '#cc5628', '#9c3418', '#6e1c0e', '#420c08'), (f, x, y) => (f === 'north' ? (x % 2 === 0 ? -0.35 : 0.45) : 0));
+const mawOuter = pat(S('#ffe4b0', '#ffcc8c', '#ffb46c', '#fa9c54', '#ec8442', '#d06c32'), all(shine(0.85, 0.3), spots('#c85a28', { cell: 6, r: 1.8, seed: 19, amount: 0.3 })));
+const mawInner = pat(S('#ffa060', '#f07c3c', '#d05a26', '#a03c18', '#6a220c'), (f, x, y) => (f === 'north' ? (x % 2 === 0 ? -0.35 : 0.45) : 0));
 const throatVoid = S('#380a0a', '#200406', '#100204');
 
 // Sharp curved 3D ivory fangs & spiny deep-sapphire feelers
@@ -71,15 +71,16 @@ function wormSegment(name, parent, pivot, rot, zStart, len, w, h) {
 // 8 sculpted terracotta-orange fleshy trumpet lip-petals arranged radially around the cavernous circular maw
 const mawCenterY = 9;
 const mawZ = -29;
-const mawPetals = Array.from({ length: 8 }, (_, k) => {
-  const deg = k * 45;
+// 2026-12-22 round 3: STS2's maw is a big, continuous orange trumpet bell - 16 wider petals, no gaps
+const mawPetals = Array.from({ length: 16 }, (_, k) => {
+  const deg = k * 22.5;
   const rad = deg * Math.PI / 180;
-  const px = Math.cos(rad) * 8.5;
-  const py = mawCenterY + Math.sin(rad) * 8.5;
+  const px = Math.cos(rad) * 12;
+  const py = mawCenterY + Math.sin(rad) * 12;
   // Tilt petal outward away from the throat axis (-Z)
-  const rxDeg = Math.round(-Math.sin(rad) * 38);
-  const ryDeg = Math.round(Math.cos(rad) * 38);
-  return rotBox('petal_' + k, 'head', [px, py, mawZ - 2.5], [7, 7, 3], [rxDeg, ryDeg, deg], mawOuter, {
+  const rxDeg = Math.round(-Math.sin(rad) * 50);
+  const ryDeg = Math.round(Math.cos(rad) * 50);
+  return rotBox('petal_' + k, 'head', [px, py, mawZ - 4], [8, 14, 2], [rxDeg, ryDeg, deg + 90], mawOuter, {
     faceMat: { north: mawInner },
   });
 });
@@ -117,15 +118,13 @@ const feelers = feelerAngles.flatMap((deg, i) => {
     {
       name: 'tent_' + i, parent: 'head', pivot: [bx, by, mawZ - 1.5], rot: [outRx, outRy, 0],
       cubes: [
-        B([bx - 1, by - 1, mawZ - 10.5], [2, 2, 9], feelerBlue),
-        B([bx - 1.5, by - 1.5, mawZ - 7], [3, 3, 2], feelerBlue),      // spiked sensory knuckle ring
+        B([bx - 0.5, by - 0.5, mawZ - 10.5], [1, 1, 9], feelerBlue),   // 2026-12-22: thin wavy feelers like STS2, no knuckles
       ],
     },
     {
       name: 'tent_' + i + '_tip', parent: 'tent_' + i, pivot: [bx, by, mawZ - 10.5], rot: [Math.round(outRx * 0.55), Math.round(outRy * 0.55), 0],
       cubes: [
         B([bx - 0.5, by - 0.5, mawZ - 19.5], [1, 1, 9], feelerBlue),
-        B([bx - 1, by - 1, mawZ - 15.5], [2, 2, 1], feelerBlue),
       ],
     },
   ];
@@ -175,4 +174,4 @@ const bones = [
   ...feelers,
 ];
 
-module.exports = { insatiable: { render: 'cutout', bones } };
+module.exports = { insatiable: { render: 'cutout', tone: { sat: 0.92, knee: 0.75 }, bones } };   // 2026-12-22: keep the orange maw bright

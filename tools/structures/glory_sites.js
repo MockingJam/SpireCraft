@@ -368,43 +368,48 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     s.set(12, 2, 18, 'potted_dead_bush').set(13, 2, 18, 'candle[candles=4,lit=true,waterlogged=false]').set(14, 2, 18, 'flower_pot');
     s.set(8, 1, 16, 'potted_cactus').set(18, 1, 16, 'potted_fern');
 
-    // ---- ZONE 2 (NE): Scaffolded WIP Statue Zone ----
+    // ---- ZONE 2 (NE): the statue being carved ----
+    // Issue #54 (user, 2026-12-20: "the statue under construction can be ringed with scaffolding, held by log posts, not
+    // all planks; place things less regularly"): scaffolding towers rise from the ground at uneven spots round the
+    // statue and carry scaffolding walkways at three uneven heights; spruce log posts stand beside the towers, braced
+    // with fences, and a log jib on the tallest post hoists a block on a chain.
     s.disc(35, 0, 13, 8.0, (x, y, z, d) => (H(x, 7, z) < 0.45 ? 'gravel' : H(x, 8, z) < 0.5 ? 'cobblestone' : 'tuff'));
     sculptRavenStatue(s, 35, 12, 'south', 'wip');
-    // Multi-tier climbable scaffolding platform around WIP statue (y = 4, 8, 12) + solid ladder column!
-    const SX0 = 30, SX1 = 40, SZ0 = 7, SZ1 = 17;
-    // Vertical spruce log/fence posts at corners & mid-spans, plus real scaffolding columns for flavor
-    for (const [px, pz] of [[SX0, SZ0], [SX1, SZ0], [SX0, SZ1], [SX1, SZ1], [35, SZ0], [SX0, 12], [SX1, 12]]) {
-      for (let y = 1; y <= 14; y++) s.set(px, y, pz, (px === SX0 || px === SX1) && (pz === SZ0 || pz === SZ1) ? 'spruce_log[axis=y]' : 'spruce_fence');
-    }
-    for (const [scx, scz] of [[SX0 + 1, SZ1], [SX1 - 1, SZ1], [SX0 + 1, SZ0], [SX1 - 1, SZ0]]) {
-      for (let y = 1; y <= 12; y++) s.set(scx, y, scz, 'scaffolding[bottom=false,distance=0,waterlogged=false]');
-    }
-    // Solid climb tower on front-west corner (32, y, SZ1) with ladder on south face (32, y, SZ1+1) all the way to y=13!
-    for (let y = 1; y <= 12; y++) {
-      s.set(32, y, SZ1, 'stripped_spruce_log[axis=y]');
-      s.set(32, y, SZ1 + 1, 'ladder[facing=south,waterlogged=false]');
-    }
-    // Deck platforms at y = 4, 8, 12 with safety fence rails and tool barrels / stone blocks
-    for (const py of [4, 8, 12]) {
-      for (let x = SX0; x <= SX1; x++) {
-        if (x !== 32) { s.set(x, py, SZ1, 'spruce_planks'); s.set(x, py, SZ0, 'spruce_planks'); }
-        if (py === 12 && x > SX0 && x < SX1 && x !== 32) s.set(x, py + 1, SZ0, 'spruce_fence');
+    {
+      const SC = d => `scaffolding[bottom=false,distance=${d},waterlogged=false]`;
+      const ring = [];   // walkway cells: an uneven ring round the statue
+      for (let x = 29; x <= 41; x++) for (let z = 6; z <= 18; z++) {
+        const ox = (x - 35) / 6.2, oz = (z - 12) / (5.6 + 0.6 * (x > 35));
+        const e = Math.max(Math.abs(ox), Math.abs(oz)) + 0.12 * Math.min(Math.abs(ox), Math.abs(oz));
+        if (e >= 0.93 && e < 1.13) ring.push([x, z]);
       }
-      for (let z = SZ0; z <= SZ1; z++) { s.set(SX0, py, z, 'spruce_planks'); s.set(SX1, py, z, 'spruce_planks'); }
-      // step-off landing right next to ladder top at each level
-      s.set(33, py, SZ1, 'spruce_planks');
-      s.set(31, py, SZ1, 'spruce_planks');
-      // crane/pulley beam + hanging lantern on top deck
-      s.set(SX1, py + 1, SZ1, 'lantern[hanging=false,waterlogged=false]');
+      const towers = [[30, 7], [40, 6], [41, 12], [39, 18], [33, 18], [29, 13], [35, 6]];
+      const levels = [[4, 0, 1], [8, 0, 0.8], [11, 0.5, 0.55]];   // [y, start angle, share of the ring]
+      for (const [tx, tz] of towers) for (let y = 1; y <= 11; y++) s.set(tx, y, tz, SC(0));
+      for (const [ly, a0, share] of levels) {
+        for (const [x, z] of ring) {
+          const a = ((Math.atan2(z - 12, x - 35) / (2 * Math.PI) + 1 - a0) % 1);
+          if (a > share) continue;
+          if ((s.get(x, ly, z) || 'air') !== 'air') continue;
+          let d = 7;
+          for (const [tx, tz] of towers) d = Math.min(d, Math.abs(tx - x) + Math.abs(tz - z));
+          s.set(x, ly, z, SC(Math.min(d, 6)));
+        }
+      }
+      // log posts beside the towers, fence braces to the walkways
+      for (const [px, pz, ph] of [[29, 6, 12], [41, 5, 10], [42, 13, 13], [40, 19, 9], [32, 19, 12], [28, 12, 8]]) {
+        for (let y = 1; y <= ph; y++) s.set(px, y, pz, 'spruce_log[axis=y]');
+        s.set(px, ph + 1, pz, 'spruce_fence');
+      }
+      // the jib: a beam from the tallest post over the statue's shoulder, a block hanging on a chain
+      for (let x = 37; x <= 42; x++) s.set(x, 14, 13, 'spruce_log[axis=x]');
+      s.set(42, 14, 13, 'spruce_log[axis=y]');
+      s.set(38, 13, 13, 'iron_chain[axis=y]').set(38, 12, 13, 'iron_chain[axis=y]').set(38, 11, 13, 'tuff_bricks');
+      // tools and stone left on the walkways
+      s.set(33, 5, 18, 'tuff').set(40, 9, 9, 'barrel[facing=up,open=false]').set(30, 5, 9, 'stonecutter[facing=east]');
+      s.barrel(37, 1, 19, 'up', 'statuary');
+      s.set(38, 1, 19, 'tuff_bricks').set(38, 2, 19, slab('tuff_brick_slab', 'bottom')).set(39, 1, 20, 'cobblestone');
     }
-    s.set(39, 5, 17, 'barrel[facing=up,open=false]').set(39, 9, 17, 'tuff').set(31, 9, 7, 'stonecutter[facing=south]');
-    // Overhanging wooden hoist jib at y = 14 lifting a stone block on a chain
-    for (let x = 35; x <= 40; x++) s.set(x, 14, 12, 'spruce_log[axis=x]');
-    s.set(39, 13, 12, 'iron_chain[axis=y]').set(39, 12, 12, 'tuff_bricks');
-    // Supply barrel at base of scaffolding
-    s.barrel(38, 1, 18, 'up', 'statuary');
-    s.set(39, 1, 18, 'tuff_bricks').set(40, 1, 18, 'cobblestone').set(39, 2, 18, slab('tuff_brick_slab', 'bottom'));
 
     // ---- ZONE 3 (SW): Collapsed Ruins Zone ----
     s.disc(12, 0, 35, 8.0, (x, y, z, d) => (H(x, 9, z) < 0.35 ? 'gravel' : H(x, 10, z) < 0.5 ? 'cracked_stone_bricks' : 'coarse_dirt'));
@@ -436,69 +441,73 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     s.set(9, 2, 29, 'candle[candles=3,lit=false,waterlogged=false]').set(10, 2, 29, 'potted_dead_bush').set(11, 2, 29, 'candle[candles=2,lit=true,waterlogged=false]');
     for (const [rx, rz] of [[7, 37], [13, 37], [16, 31], [18, 36], [11, 31]]) s.set(rx, 1, rz, H(rx, 1, rz) < 0.5 ? slab('tuff_brick_slab', 'bottom') : 'cobblestone');
 
-    // ---- ZONE 4 (SE): Standalone Sculptor Workshop (rect 6x8 interior, height 5, sealed pitched roof) ----
-    // Exterior X = 31..40 (10 wide -> 8 interior X=32..39? Wait: 6x8 interior -> X = 31..40 (interior 32..39 = 8), Z = 32..39 (interior 33..38 = 6)!)
-    const WX0 = 31, WX1 = 40, WZ0 = 32, WZ1 = 39, WH = 5;
-    for (let x = WX0; x <= WX1; x++) for (let z = WZ0; z <= WZ1; z++) {
-      const edge = x === WX0 || x === WX1 || z === WZ0 || z === WZ1;
-      const corner = (x === WX0 || x === WX1) && (z === WZ0 || z === WZ1);
-      s.set(x, 0, z, edge ? 'deepslate_bricks' : (H(x, 0, z) < 0.5 ? 'polished_tuff' : 'stone_bricks'));
-      for (let y = 1; y <= WH; y++) {
-        if (!edge) { s.set(x, y, z, 'air'); continue; }
-        if (corner) s.set(x, y, z, y === 1 || y === WH ? 'chiseled_deepslate' : 'deepslate_bricks');
-        else if (y === 1) s.set(x, y, z, 'cobbled_deepslate');
-        else if (y === WH) s.set(x, y, z, 'tuff_bricks');
-        else {
-          const isWin = ((z === WZ0 || z === WZ1) && (x === 33 || x === 38) && (y === 2 || y === 3))
-                     || ((x === WX0 || x === WX1) && (z === 35 || z === 36) && (y === 2 || y === 3));
-          s.set(x, y, z, isWin ? 'iron_bars' : agedTuff(x, y, z));
+    // ---- ZONE 4 (SE): the sculptors' camp ----
+    // Issue #54 (user, 2026-12-20: "the statue site needs no house - make it a camp: tents and a campfire, chisels and
+    // tools, stacks of stone and materials, barrels; place it all less regularly"): two canvas tents set at an angle to
+    // each other, a ring of log seats round a campfire, an open-air carving bench (stonecutter, grindstone, anvil, the
+    // chisel rack of tools in frames on a log post), and heaped stone - blocks, slabs, rough cobble - by the barrels.
+    {
+      const tentAt = (x0, z0, len, axis, wool, loot) => {
+        // an A-frame of wool, open at both ends, a ridge pole on two posts
+        for (let k = 0; k < len; k++) for (let w = -2; w <= 2; w++) {
+          const [x, z] = axis === 'z' ? [x0 + w, z0 + k] : [x0 + k, z0 + w];
+          const h = 3 - Math.abs(w);
+          s.set(x, 0, z, Math.abs(w) < 2 ? 'dirt_path' : s.get(x, 0, z));
+          for (let y = 1; y <= 3; y++) s.set(x, y, z, y === h ? wool : 'air');
         }
-      }
-    }
-    // Articulated exterior corner buttresses & recessed window sills
-    for (const [bx, bz] of [[WX0 - 1, WZ0], [WX0 - 1, WZ1], [WX1 + 1, WZ0], [WX1 + 1, WZ1]]) {
-      s.set(bx, 1, bz, 'deepslate_bricks').set(bx, 2, bz, 'tuff_brick_wall').set(bx, 3, bz, 'tuff_brick_wall').set(bx, 4, bz, st('deepslate_brick_stairs', bx < WX0 ? 'east' : 'west', 'top'));
-    }
-    // Sealed pitched roof (ridge along X, overhang 1, zero roof gaps!)
-    pitchedRoof(s, WX0, WZ0, WX1, WZ1, WH + 1, {
-      axis: 'x', stair: 'deepslate_tile_stairs', block: 'deepslate_tiles', slabBlock: 'deepslate_tile_slab',
-      gableMat: (x, y, z) => agedTuff(x, y, z), overhang: 1,
-    });
-    // Interior timber tie beams across ceiling at y = WH so hanging lanterns attach solidly
-    for (const bx of [33, 36, 38]) for (let z = WZ0 + 1; z <= WZ1 - 1; z++) s.set(bx, WH, z, 'spruce_log[axis=z]');
-    hangLantern(s, 33, WH - 1, 35, false);
-    hangLantern(s, 38, WH - 1, 36, false);
-    // North doorway facing the central crossroads path (x = 35..36, z = WZ0) with spruce door + covered porch lintel
-    s.set(35, 1, WZ0, 'air').set(35, 2, WZ0, 'air').set(36, 1, WZ0, 'air').set(36, 2, WZ0, 'air');
-    placeDoor(s, 35, 1, WZ0, 'south', 'spruce_door', 'left', false);
-    placeDoor(s, 36, 1, WZ0, 'south', 'spruce_door', 'right', false);
-    s.set(35, 3, WZ0 - 1, st('deepslate_brick_stairs', 'south', 'top')).set(36, 3, WZ0 - 1, st('deepslate_brick_stairs', 'south', 'top'));
-    s.set(34, 4, WZ0 - 1, st('deepslate_brick_stairs', 'south', 'top'));
-    s.set(34, 3, WZ0 - 1, 'lantern[hanging=true,waterlogged=false]');
-    // Workshop interior furnishings: stonecutter, grindstone, crafting bench, anvil, tool barrels, stacked material piles, framed blueprint!
-    s.set(32, 1, 33, 'stonecutter[facing=east]').set(32, 1, 34, 'grindstone[face=floor,facing=east]').set(32, 1, 37, 'crafting_table').set(32, 1, 38, 'anvil[facing=east]');
-    // Drafting table + framed blueprint on south wall (z = WZ1 -> frame at z = WZ1 - 1 facing north)
-    s.set(35, 1, 38, 'cartography_table').set(36, 1, 38, 'spruce_slab[type=top]').set(36, 2, 38, 'candle[candles=3,lit=true,waterlogged=false]');
-    itemFrame(s, 35, 2, 38, 'north', 'filled_map');
-    itemFrame(s, 34, 2, 38, 'north', 'iron_pickaxe');
-    // Stacked cobble / tuff / stone-brick slab material piles inside east end
-    s.set(39, 1, 33, 'cobblestone').set(39, 2, 33, slab('stone_brick_slab', 'bottom'));
-    s.set(38, 1, 33, 'tuff').set(39, 1, 34, 'stone_bricks').set(39, 2, 34, 'tuff_bricks').set(39, 3, 34, slab('tuff_brick_slab', 'bottom'));
-    // Tool barrels & main loot chest
-    s.set(39, 1, 37, 'barrel[facing=west,open=false]').set(39, 2, 37, 'barrel[facing=up,open=false]').set(39, 1, 38, 'barrel[facing=north,open=false]');
-    s.chest(38, 1, 38, 'north', 'statuary');
-    // Outdoor stone material pile just east of workshop
-    for (let x = 42; x <= 44; x++) for (let z = 34; z <= 37; z++) {
-      s.set(x, 0, z, 'gravel');
-      if (H(x, 11, z) < 0.7) s.set(x, 1, z, H(x, 12, z) < 0.5 ? 'cobblestone' : 'tuff');
-      if (x === 43 && z >= 35 && z <= 36) s.set(x, 2, z, slab('stone_brick_slab', 'bottom'));
+        for (const k of [0, len - 1]) {
+          const [x, z] = axis === 'z' ? [x0, z0 + k] : [x0 + k, z0];
+          s.set(x, 1, z, 'spruce_fence').set(x, 2, z, 'spruce_fence');
+        }
+        const [ix, iz] = axis === 'z' ? [x0 - 1, z0 + 1] : [x0 + 1, z0 - 1];
+        s.set(ix, 1, iz, 'brown_carpet');
+        const [bx, bz] = axis === 'z' ? [x0 + 1, z0 + len - 2] : [x0 + len - 2, z0 + 1];
+        if (loot) s.chest(bx, 1, bz, axis === 'z' ? 'west' : 'north', loot); else s.set(bx, 1, bz, 'barrel[facing=up,open=false]');
+        const [ex, ez] = axis === 'z' ? [x0 + 1, z0 + 1] : [x0 + 1, z0 + 1];
+        s.set(ex, 1, ez, 'red_bed[facing=' + (axis === 'z' ? 'south' : 'east') + ',occupied=false,part=foot]');
+        const [hx, hz] = axis === 'z' ? [ex, ez + 1] : [ex + 1, ez];
+        s.set(hx, 1, hz, 'red_bed[facing=' + (axis === 'z' ? 'south' : 'east') + ',occupied=false,part=head]');
+      };
+      // trodden ground under the camp
+      s.disc(37, 0, 37, 8.5, (x, y, z, d) => (d > 7.5 && H(x, 13, z) < 0.5 ? null : H(x, 14, z) < 0.35 ? 'coarse_dirt' : H(x, 15, z) < 0.4 ? 'gravel' : 'packed_mud'));
+      tentAt(32, 33, 6, 'z', 'white_wool', 'statuary');
+      tentAt(38, 41, 5, 'x', 'brown_wool', null);
+      // the campfire and log seats round it
+      s.set(38, 0, 36, 'cobblestone').set(38, 1, 36, 'campfire[lit=true,facing=north,signal_fire=false,waterlogged=false]');
+      s.set(36, 1, 35, 'stripped_spruce_log[axis=z]').set(36, 1, 36, 'stripped_spruce_log[axis=z]');
+      s.set(39, 1, 34, 'stripped_spruce_log[axis=x]').set(40, 1, 34, 'stripped_spruce_log[axis=x]');
+      s.set(40, 1, 37, 'spruce_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]');
+      s.set(39, 1, 38, 'iron_chain[axis=y]');
+      // the carving bench, open air under a canvas awning on two log posts
+      for (const [px, pz] of [[42, 30], [45, 32]]) { for (let y = 1; y <= 3; y++) s.set(px, y, pz, 'spruce_log[axis=y]'); }
+      for (let x = 42; x <= 45; x++) for (let z = 30; z <= 32; z++) s.set(x, 4, z, (x + z) % 2 ? 'white_carpet' : 'light_gray_carpet');
+      for (let x = 42; x <= 45; x++) for (let z = 30; z <= 32; z++) if (!/log/.test(s.get(x, 4, z))) s.set(x, 4, z, 'spruce_slab[type=bottom]');
+      for (let x = 42; x <= 45; x++) for (let z = 30; z <= 32; z++) if (/slab/.test(s.get(x, 4, z))) s.set(x, 4, z, (x + z) % 2 ? 'spruce_slab[type=bottom]' : 'stripped_spruce_wood[axis=y]');
+      s.set(43, 1, 30, 'stonecutter[facing=south]').set(44, 1, 30, 'grindstone[face=floor,facing=south]').set(44, 1, 32, 'anvil[facing=east]');
+      s.set(43, 1, 32, 'crafting_table').set(42, 1, 31, 'spruce_slab[type=top]').set(42, 2, 31, 'candle[candles=2,lit=true,waterlogged=false]');
+      // the tool rack: chisels and picks hung in frames on a post
+      s.set(46, 1, 35, 'spruce_log[axis=y]').set(46, 2, 35, 'spruce_log[axis=y]').set(46, 3, 35, 'spruce_fence');
+      itemFrame(s, 45, 1, 35, 'west', 'iron_pickaxe');
+      itemFrame(s, 45, 2, 35, 'west', 'iron_shovel');
+      itemFrame(s, 46, 2, 34, 'north', 'brush');
+      // a roughed-out block on a work stand
+      s.set(41, 1, 31, 'polished_tuff').set(41, 2, 31, 'chiseled_tuff');
+      // heaped stone: blocks, slabs and rubble by the barrels (an uneven pile, tallest in the middle)
+      for (const [x, z, h, b] of [[43, 37, 3, 'tuff'], [44, 37, 2, 'tuff_bricks'], [43, 38, 2, 'cobblestone'], [42, 37, 1, 'cobblestone'], [44, 38, 1, 'polished_tuff'],
+        [45, 38, 1, 'stone_bricks'], [43, 36, 1, 'tuff'], [44, 36, 2, 'stone_bricks']]) for (let y = 1; y <= h; y++) s.set(x, y, z, b);
+      s.set(44, 3, 37, slab('tuff_brick_slab', 'bottom')).set(42, 2, 37, slab('stone_brick_slab', 'bottom')).set(45, 1, 37, slab('tuff_slab', 'bottom'));
+      for (const [x, z, h] of [[33, 30, 2], [34, 30, 1], [33, 29, 1], [41, 28, 2], [40, 28, 1]]) for (let y = 1; y <= h; y++) s.set(x, y, z, 'barrel[facing=up,open=false]');
+      s.set(34, 1, 29, 'spruce_log[axis=x]').set(35, 1, 29, 'spruce_log[axis=x]').set(34, 2, 29, 'spruce_log[axis=x]');
+      s.set(36, 1, 30, 'composter[level=0]').set(42, 1, 40, 'water_cauldron[level=2]');
+      hangLantern(s, 44, 3, 31, false);
+      s.set(31, 1, 37, 'spruce_fence').set(31, 2, 37, 'lantern[hanging=false,waterlogged=false]');
     }
 
     // Preserve Devoted Sculptor x3
     mob(s, 13, 1, 20, 'devoted_sculptor');
     mob(s, 35, 1, 19, 'devoted_sculptor');
-    mob(s, 35, 1, 35, 'devoted_sculptor');
-    return s.save('statuary/' + seed);
+    mob(s, 37, 1, 34, 'devoted_sculptor');
+    return K.finish(s, { ground: 0 }).save('statuary/' + seed);
   }
 
   // ======================================================================================== 2. forgotten_ruins & 3. forgotten_crypt
@@ -593,7 +602,7 @@ module.exports = function sites({ Struct, rng, loot, special }) {
       }
     }
     // Broken stone benches between pillars (at diagonal wall arcs)
-    for (const [bx, bz, fDir] of [[c - 5, c - 6, 'south'], [c + 5, c - 6, 'south'], [c - 5, c + 6, 'north']]) {
+    for (const [bx, bz, fDir] of [[c - 5, c - 6, 'north'], [c + 5, c - 6, 'north'], [c - 5, c + 6, 'south']]) {   // backs to the wall
       s.set(bx, y0 + 1, bz, st('stone_brick_stairs', fDir));
       s.set(bx + 1, y0 + 1, bz, ruined && H(bx, 1, bz) < 0.5 ? slab('stone_brick_slab', 'bottom') : st('stone_brick_stairs', fDir));
     }
@@ -619,66 +628,58 @@ module.exports = function sites({ Struct, rng, loot, special }) {
       const [px, pz] = perp;
       const setL = (along, side, yy, blk) => s.set(c + ux * along + px * side, yy, c + uz * along + pz * side, blk);
 
-      // Short arched corridor: along = R_IN..R_IN+5 (9..14), width 3 interior (side = -1..1), walls at side = -2, 2, height 5 (y0+1..y0+5)
-      for (let t = R_IN - 1; t <= R_IN + 5; t++) {
-        for (let side = -2; side <= 2; side++) {
-          const isW = Math.abs(side) === 2;
-          setL(t, side, y0, isW ? 'deepslate_bricks' : (side === 0 ? 'polished_tuff' : agedStone(c + ux * t, y0, c + uz * t, 0.3, 0.1)));
-          for (let y = y0 + 1; y <= y0 + 5; y++) {
-            if (isW) {
-              const rib = t === R_IN + 1 || t === R_IN + 4;
-              setL(t, side, y, rib ? 'deepslate_bricks' : wallBlk(c + ux * t + px * side, y, c + uz * t + pz * side));
-            } else {
-              // vaulted arch top at y0 + 5 on outer lanes (side = +-1)
-              if (y === y0 + 5 && Math.abs(side) === 1) {
-                const archDir = side < 0 ? (px ? 'west' : 'north') : (px ? 'east' : 'south');
-                setL(t, side, y, st('deepslate_brick_stairs', archDir, 'top'));
-              } else setL(t, side, y, 'air');
-            }
-          }
-          // solid corridor roof sealing at y0 + 6
-          setL(t, side, y0 + 6, Math.abs(side) === 2 ? slab('deepslate_tile_slab', 'bottom') : 'deepslate_bricks');
-        }
+      // Issue #54 (user, 2026-12-20): no corridor between the hall and the wing rooms - each room stands against the
+      // drum and opens straight into it; the rooms get flat roofs and a temple front: free-standing columns one step
+      // out from the walls on the three outer sides, a stone architrave over them, and eaves running one block past
+      // the columns.
+      const t0 = R_IN + 1, t1 = R_IN + 11;  // 10..20 -> interior 11..19 = 9 deep; the inner wall meets the drum
+      const s0 = -5, s1 = 5;                // -5..5 -> interior -4..4 = 9 wide
+      const RT = y0 + 7;                    // roof slab level
+      // doorway through the drum and the room's inner wall
+      for (let t = R_IN - 1; t <= t0; t++) for (let side = -1; side <= 1; side++) {
+        setL(t, side, y0, side === 0 ? 'polished_tuff' : 'polished_deepslate');
+        for (let y = y0 + 1; y <= y0 + 4; y++) setL(t, side, y, 'air');
+        setL(t, side, y0 + 5, Math.abs(side) === 1 ? st('deepslate_brick_stairs', side < 0 ? (px ? 'west' : 'north') : (px ? 'east' : 'south'), 'top') : 'chiseled_deepslate');
       }
-      // Corridor lantern
-      hangLantern(s, c + ux * (R_IN + 3), y0 + 5, c + uz * (R_IN + 3), true);
-
-      // Compact rectangular collection chamber: 7 deep along axis (t = 15..21 interior, walls at 14 & 22) x 9 wide across axis (side = -4..4 interior, walls at -5 & 5), height 6 (y0+1..y0+6)!
-      const t0 = R_IN + 5, t1 = R_IN + 13; // 14..22 -> interior 15..21 = 7 blocks deep
-      const s0 = -5, s1 = 5;               // -5..5 -> interior -4..4 = 9 blocks wide
       for (let t = t0; t <= t1; t++) for (let side = s0; side <= s1; side++) {
         const isW = t === t0 || t === t1 || side === s0 || side === s1;
         const corner = (t === t0 || t === t1) && (side === s0 || side === s1);
         const gx = c + ux * t + px * side, gz = c + uz * t + pz * side;
+        if (t === t0 && Math.abs(side) <= 1) continue;   // the doorway
         setL(t, side, y0, isW ? 'deepslate_bricks' : ((t + side) % 2 === 0 ? 'polished_deepslate' : 'polished_tuff'));
         for (let y = y0 + 1; y <= y0 + 6; y++) {
           if (!isW) { setL(t, side, y, 'air'); continue; }
-          if (t === t0 && Math.abs(side) <= 1 && y <= y0 + 4) { setL(t, side, y, 'air'); continue; } // corridor opening
           if (corner) setL(t, side, y, y === y0 + 1 || y === y0 + 6 ? 'chiseled_deepslate' : 'deepslate_bricks');
           else {
-            const slit = ruined && y >= y0 + 3 && y <= y0 + 4 && ((t === t1 && Math.abs(side) === 2) || (Math.abs(side) === 5 && t === t0 + 4));
-            setL(t, side, y, slit ? 'iron_bars' : wallBlk(gx, y, gz));
+            // tall narrow windows between the columns on the outer walls
+            const win = y >= y0 + 3 && y <= y0 + 5 && ((t === t1 && Math.abs(side) % 2 === 1 && Math.abs(side) < 5) || (Math.abs(side) === 5 && t > t0 + 1 && (t - t0) % 2 === 1 && t < t1));
+            // issue #54: underground the crypt has no windows at all (no iron bars in its walls)
+            setL(t, side, y, win && ruined ? 'air' : wallBlk(gx, y, gz));
           }
         }
-        // Sealed pitched/stepped vaulted roof over each collection chamber (zero gaps!)
-        setL(t, side, y0 + 7, isW ? 'deepslate_bricks' : 'deepslate_tiles');
       }
-      // Sealed pitched stone roof over each collection chamber (ridge along chamber's radial axis, zero gaps!)
-      const gx0 = Math.min(c + ux * t0 + px * s0, c + ux * t1 + px * s1);
-      const gx1 = Math.max(c + ux * t0 + px * s0, c + ux * t1 + px * s1);
-      const gz0 = Math.min(c + uz * t0 + pz * s0, c + uz * t1 + pz * s1);
-      const gz1 = Math.max(c + uz * t0 + pz * s0, c + uz * t1 + pz * s1);
-      pitchedRoof(s, gx0, gz0, gx1, gz1, y0 + 7, {
-        axis: ux !== 0 ? 'x' : 'z',
-        stair: 'deepslate_tile_stairs',
-        block: 'deepslate_tiles',
-        slabBlock: 'deepslate_tile_slab',
-        gableMat: wallBlk,
-        overhang: 0,
-      });
-      // Interior wall pilasters & ceiling beam across chamber midpoint
-      for (let side = -4; side <= 4; side++) setL(t0 + 4, side, y0 + 6, 'deepslate_bricks');
-      hangLantern(s, c + ux * (t0 + 4), y0 + 5, c + uz * (t0 + 4), true);
+      // the colonnade: columns at every other step on the ring one block out (t1 + 1, side +-6), on a stylobate
+      const ring = (t, side) => (t === t1 + 1 && Math.abs(side) <= 6) || (Math.abs(side) === 6 && t >= t0 && t <= t1 + 1);
+      for (let t = t0; t <= t1 + 2; t++) for (let side = -7; side <= 7; side++) {
+        const onRing = ring(t, side), eave = (t === t1 + 2 && Math.abs(side) <= 7) || (Math.abs(side) === 7 && t >= t0 && t <= t1 + 2);
+        if (!onRing && !eave && (t > t1 || Math.abs(side) > 5)) continue;
+        if (onRing) {
+          setL(t, side, y0, 'polished_tuff');   // stylobate
+          const col = (t === t1 + 1 ? Math.abs(side) % 2 === 0 : (t - t0) % 2 === 0);
+          for (let y = y0 + 1; y <= y0 + 6; y++) setL(t, side, y, !col ? 'air' : y === y0 + 1 ? 'chiseled_tuff' : y === y0 + 6 ? 'chiseled_tuff_bricks' : 'polished_tuff');
+          setL(t, side, RT, 'polished_deepslate');   // architrave
+        } else if (eave) {
+          setL(t, side, y0, agedStone(c + ux * t + px * side, y0, c + uz * t + pz * side, 0.3, 0.2));
+          setL(t, side, RT, slab('deepslate_brick_slab', 'top'));   // eave past the columns
+        } else {
+          setL(t, side, RT, t === t0 || Math.abs(side) === 5 || t === t1 ? 'deepslate_bricks' : 'deepslate_tiles');   // flat roof
+        }
+      }
+      // a low cornice and parapet line along the roof edge over the architrave
+      for (let t = t0; t <= t1 + 1; t++) for (let side = -6; side <= 6; side++) if (ring(t, side)) setL(t, side, RT + 1, slab('deepslate_tile_slab', 'bottom'));
+      // Interior ceiling beam across the room's middle
+      for (let side = -4; side <= 4; side++) setL(t0 + 5, side, y0 + 6, 'deepslate_bricks');
+      hangLantern(s, c + ux * (t0 + 5), y0 + 5, c + uz * (t0 + 5), true);
 
       const yawIn = { south: 0, west: 90, north: 180, east: 270 }[faceIn];
       const worldPos = (t, side) => [c + ux * t + px * side, c + uz * t + pz * side];
@@ -699,8 +700,8 @@ module.exports = function sites({ Struct, rng, loot, special }) {
         for (const side of [-4, 4]) {
           const fWall = side < 0 ? (px ? 'east' : 'south') : (px ? 'west' : 'north');
           for (let t = t0 + 2; t <= t1 - 2; t++) {
-            setL(t, side, y0 + 1, t % 2 === 0 ? 'spruce_fence' : 'iron_bars');
-            setL(t, side, y0 + 2, 'iron_bars');
+            setL(t, side, y0 + 1, 'spruce_fence');
+            setL(t, side, y0 + 2, t % 2 === 0 ? 'spruce_fence' : 'air');
             if (t === t0 + 3 || t === t0 + 5) {
               const [fx, fz] = worldPos(t, side);
               itemFrame(s, fx, y0 + 3, fz, fWall, t === t0 + 3 ? 'trident' : 'iron_sword');
@@ -823,11 +824,83 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     }
   }
 
+
+  /**
+   * Issue #54 (user: "the surface ruin's roof is not broken enough - let the roofs and walls of the rooms round it
+   * fall in too"): the surface sanctuary caves in. Pits are knocked through the wing roofs, the corridor gables and the
+   * dome (a few blocks to three across, ragged at the edge); wall tops crumble in uneven runs, deeper towards the
+   * corners; what falls lies as rubble on the floor below (cobble, slabs, gravel, moss), and moss and lichen creep over
+   * the broken tops. Containers, the floor and the hall's statue are left alone.
+   */
+  function collapse(s, rr, c, y0) {
+    const keep = st => /chest|barrel|spawner|decorated_pot|lectern|armor|skull|head|candle/.test(st);
+    const removed = [];
+    const take = (x, y, z) => { const st = s.get(x, y, z); if (!st || st === 'air' || keep(st) || y <= y0 + 1) return; s.set(x, y, z, 'air'); removed.push([x, y, z]); };
+    // pits: centred on roof cells of the wings, the corridor gables and the dome
+    const roofCells = [];
+    s.forEach((x, y, z, st) => {
+      if (st === 'air' || y < y0 + 6) return;
+      const above = s.get(x, y + 1, z);
+      if (above && above !== 'air') return;
+      const d = Math.hypot(x - c, z - c);
+      roofCells.push([x, y, z, d]);
+    });
+    const wingCells = roofCells.filter(p => p[3] > 11.5), domeCells = roofCells.filter(p => p[3] <= 11.5);
+    const pits = [];
+    for (let i = 0; i < 16; i++) pits.push(rr.pick(wingCells));
+    for (let i = 0; i < 4; i++) pits.push(rr.pick(domeCells));
+    for (const [px, py, pz] of pits) {
+      const rad = 1.3 + rr() * 1.8;
+      for (let x = Math.floor(px - rad - 1); x <= px + rad + 1; x++) for (let z = Math.floor(pz - rad - 1); z <= pz + rad + 1; z++)
+        for (let y = py - 3; y <= py + 2; y++) {
+          const e = Math.hypot(x - px, (y - py) * 1.4, z - pz) + (H(x, y, z) - 0.5) * 1.3;
+          if (e <= rad) take(x, y, z);
+        }
+    }
+    // crumbling wall tops: columns of the wing walls lose their top 1-3 blocks in uneven runs
+    s.forEach((x, y, z, st) => {
+      if (st === 'air' || y < y0 + 4) return;
+      const d = Math.hypot(x - c, z - c);
+      if (d < 11.5) return;
+      const above = s.get(x, y + 1, z);
+      if (above && above !== 'air') return;
+      const run = H(x >> 1, 7, z >> 1);
+      if (run < 0.45) return;
+      const cut = run > 0.85 ? 3 : run > 0.65 ? 2 : 1;
+      for (let k = 0; k < cut; k++) take(x, y - k, z);
+    });
+    // rubble where it fell, moss on what is left standing
+    const rubble = ['mossy_cobblestone', 'cobbled_deepslate', 'stone_brick_slab[type=bottom]', 'tuff', 'gravel', 'moss_carpet', 'cracked_stone_bricks', 'deepslate_tile_slab[type=bottom]'];
+    for (const [x, , z] of removed) {
+      if (rr() > 0.22) continue;
+      let y = y0 + 12;
+      while (y > y0 && (s.get(x, y - 1, z) === 'air' || !s.get(x, y - 1, z))) y--;
+      const under = s.get(x, y - 1, z);
+      if (y > y0 && under && !/slab|carpet|stairs|wall|fence|bars|lantern|chain|candle|pot|chest|barrel/.test(under) && (s.get(x, y, z) === 'air' || !s.get(x, y, z))) s.set(x, y, z, rr.pick(rubble));
+    }
+    s.forEach((x, y, z, st) => {
+      if (y < y0 + 3 || !/stone_bricks|deepslate_bricks|tuff_bricks|polished_tuff|cobbled_deepslate/.test(st) || /slab|stairs|wall/.test(st)) return;
+      const above = s.get(x, y + 1, z);
+      if ((above === 'air' || !above) && H(x, y, z) < 0.35) s.set(x, y + 1, z, 'moss_carpet');
+      else if (H(x, y + 3, z) < 0.12) s.set(x, y, z, 'mossy_stone_bricks');
+    });
+    // what hung from the fallen roof falls with it: lanterns and chains with nothing above, ladders and wall torches
+    // whose wall is gone
+    const empty = st => !st || st === 'air';
+    const BACK = { north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0] };
+    for (let pass = 0; pass < 6; pass++) s.forEach((x, y, z, st) => {
+      if (/lantern\[hanging=true|iron_chain\[axis=y/.test(st) && empty(s.get(x, y + 1, z))) s.set(x, y, z, 'air');
+      const f = (st.match(/facing=(\w+)/) || [])[1];
+      if (/^(ladder|wall_torch|soul_wall_torch)/.test(st) && f && empty(s.get(x + BACK[f][0], y, z + BACK[f][1]))) s.set(x, y, z, 'air');
+    });
+  }
+
   function forgottenSurface(seed, who) {
     const r = rng(seed), W = 49, D = 49, Hh = 22, s = new Struct(W, Hh, D);
     ground(s, W, D, Hh, (x, z) => (H(x, 0, z) < 0.72 ? 'grass_block[snowy=false]' : H(x, 1, z) < 0.5 ? 'coarse_dirt' : 'mossy_cobblestone'));
     buildForgottenSanctuary(s, 24, 0, true, who, r);
-    return s.save('forgotten_ruins/surface_' + who.replace('the_', ''));
+    collapse(s, r, 24, 0);
+    return K.finish(s, { ground: 0 }).save('forgotten_ruins/surface_' + who.replace('the_', ''));
   }
   function forgottenCrypt(seed, who) {
     const r = rng(seed), W = 49, D = 49, Hh = 22, s = new Struct(W, Hh, D);
@@ -836,6 +909,7 @@ module.exports = function sites({ Struct, rng, loot, special }) {
       s.set(x, y, z, H(x, y, z) < 0.18 ? 'deepslate' : H(x, y, z) < 0.34 ? 'tuff' : 'stone');
     }
     buildForgottenSanctuary(s, 24, 1, false, who, r);
+    K.fixChairs(s);
     return s.save('forgotten_ruins/crypt_' + who.replace('the_', ''));
   }
 
@@ -1105,7 +1179,8 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     s.set(8, 11, 5, 'barrel[facing=up,open=false]');
     s.set(7, 11, 7, 'lantern[hanging=false,waterlogged=false]');
     s.set(6, 6, 6, 'lantern[hanging=false,waterlogged=false]');
-    return s.save('slime_jail/' + seed);
+    K.windowBoxes(s, { stair: 'mud_brick', plants: ['potted_fern', 'potted_brown_mushroom', 'potted_red_mushroom', 'potted_dead_bush'] });
+    return K.finish(s, { ground: 0 }).save('slime_jail/' + seed);
   }
 
   // ======================================================================================== 5. beetle_grounds (甲虫训练场)
@@ -1122,85 +1197,64 @@ module.exports = function sites({ Struct, rng, loot, special }) {
 
     const mudWall = (x, y, z) => (y === 1 ? 'cut_sandstone' : H(x, y, z) < 0.22 ? 'packed_mud' : 'mud_bricks');
 
-    // ---- 1. Single-Story Partitioned Mud-Brick Cottage (NW): X=4..16 (13 wide), Z=4..11 (8 deep), height 4 ----
-    // Partition at X=10 splits interior cleanly into:
-    //   Trainer Quarters (West): X=5..9 (5 wide) x Z=5..10 (6 deep) -> exact 5x6
-    //   Feed Store (East):       X=11..15 (5 wide) x Z=5..10 (5x5 floor + north shelf bay)
-    const HX0 = 4, HX1 = 16, HZ0 = 4, HZ1 = 11, HH = 4;
-    for (let x = HX0; x <= HX1; x++) for (let z = HZ0; z <= HZ1; z++) {
-      const outer = x === HX0 || x === HX1 || z === HZ0 || z === HZ1;
-      const part = x === 10 && z > HZ0 && z < HZ1;
-      const corner = (x === HX0 || x === HX1) && (z === HZ0 || z === HZ1);
-      s.set(x, 0, z, outer || part ? 'mud_bricks' : (x < 10 ? 'spruce_planks' : 'packed_mud'));
-      for (let y = 1; y <= HH; y++) {
-        if (outer) {
-          const isWin = y === 2 && ((z === HZ0 && (x === 7 || x === 13)) || (z === HZ1 && (x === 6 || x === 14)) || (x === HX1 && z === 7));
-          s.set(x, y, z, corner ? 'stripped_spruce_log[axis=y]' : isWin ? 'glass_pane' : mudWall(x, y, z));
-        } else if (part) {
-          s.set(x, y, z, z === 8 && y <= 2 ? 'air' : (y === HH ? 'spruce_log[axis=z]' : 'mud_bricks'));
-        } else s.set(x, y, z, 'air');
+    // ---- 1. Issue #54 (user, 2026-12-20: "the training ground's house can be a thatched hut, like the Kin huts, its
+    // shape and contents changed, not a stone house"): a long oval hut (x 4..16, z 4..12) of mud walls on spruce posts
+    // under a low golden thatch dome with eaves; a hearth in the middle, the trainer's corner on the west (bed, chest,
+    // a hide rug), the feed store heaped on the east (hay, sacks, melons, barrels); a door and a thatched lean-to porch
+    // on the courtyard side.
+    const HX0 = 4, HX1 = 16, HZ0 = 4, HZ1 = 11, HH = 3;
+    {
+      const cx = 10, cz = 8, rx = 6.4, rz = 3.6;
+      const inEll = (x, z, ax, az) => ((x - cx) / ax) ** 2 + ((z - cz) / az) ** 2 <= 1;
+      for (let x = cx - 9; x <= cx + 9; x++) for (let z = cz - 6; z <= cz + 6; z++) {
+        if (!inEll(x, z, rx + 0.5, rz + 0.5)) continue;
+        s.set(x, 0, z, inEll(x, z, rx - 0.5, rz - 0.5) ? (H(x, 0, z) < 0.3 ? 'coarse_dirt' : 'packed_mud') : 'mud_bricks');
+        for (let y = 1; y <= HH; y++) {
+          if (inEll(x, z, rx - 0.5, rz - 0.5)) { s.set(x, y, z, 'air'); continue; }
+          const a = Math.atan2((z - cz) / rz, (x - cx) / rx), post = Math.abs(Math.sin(a * 4)) < 0.2;
+          const win = y === 2 && !post && Math.abs(Math.cos(a)) > 0.3 && Math.abs(Math.cos(a)) < 0.7;
+          s.set(x, y, z, post ? 'stripped_spruce_log[axis=y]' : win ? 'spruce_trapdoor[facing=north,half=top,open=true,powered=false,waterlogged=false]' : y === HH ? 'packed_mud' : H(x, y, z) < 0.3 ? 'packed_mud' : 'mud_bricks');
+        }
       }
-      s.set(x, HH + 1, z, outer ? 'spruce_log[axis=x]' : 'spruce_planks');
+      // the dome, eaves a block beyond the walls
+      const ex = rx + 1.5, ez = rz + 1.5;
+      for (let x = cx - 9; x <= cx + 9; x++) for (let z = cz - 6; z <= cz + 6; z++) {
+        const d2 = ((x - cx) / ex) ** 2 + ((z - cz) / ez) ** 2;
+        if (d2 > 1) continue;
+        const halves = 1 + Math.round(5 * (1 - d2));
+        let y = HH + 1;
+        for (let k = 0; k + 2 <= halves; k += 2) s.set(x, y++, z, 'spirecraft:thatch');
+        if (halves % 2) s.set(x, y, z, 'spirecraft:thatch_slab[type=bottom]');
+      }
+      s.forEach((x, y, z, st) => { if (st === 'stripped_spruce_log[axis=y]' && y === HH && (s.get(x, HH + 1, z) || '').includes('thatch')) s.set(x, HH + 1, z, st); });
+      s.set(cx, HH + 4, cz, 'spruce_fence').set(cx, HH + 5, cz, 'lightning_rod[facing=up,powered=false,waterlogged=false]');
+      // the door (south, to the courtyard) and a porch roof on two posts
+      for (let z = cz + 3; z <= cz + 4; z++) for (let y = 1; y <= 2; y++) s.set(cx, y, z, 'air');
+      s.set(cx, 0, cz + 3, 'packed_mud').set(cx, 0, cz + 4, 'dirt_path');
+      for (const px of [cx - 2, cx + 2]) { s.set(px, 0, cz + 6, 'cut_sandstone'); for (let y = 1; y <= 2; y++) s.set(px, y, cz + 6, 'spruce_fence'); }
+      for (let x = cx - 2; x <= cx + 2; x++) for (let z = cz + 5; z <= cz + 6; z++) s.set(x, 3, z, z === cz + 6 ? 'spirecraft:thatch_slab[type=bottom]' : 'spirecraft:thatch_slab[type=top]');
+      for (let z = cz + 5; z <= cz + 7; z++) s.set(cx, 0, z, 'dirt_path');
+      hangLantern(s, cx + 1, 2, cz + 5, false);
+      // the hearth
+      s.set(cx, 0, cz, 'cobblestone').set(cx, 1, cz, 'campfire[lit=true,facing=north,signal_fire=false,waterlogged=false]');
+      for (const [ox, oz] of [[-1, 0], [1, 0], [0, -1]]) s.set(cx + ox, 1, cz + oz, 'cobblestone_slab[type=bottom]');
+      // the trainer's corner (west)
+      s.set(5, 1, 7, 'red_bed[facing=west,occupied=false,part=head]').set(6, 1, 7, 'red_bed[facing=west,occupied=false,part=foot]');
+      s.chest(5, 1, 9, 'east', 'beetle_grounds');
+      s.set(5, 1, 8, 'barrel[facing=up,open=false]').set(5, 2, 8, 'potted_cactus');
+      s.set(7, 1, 6, 'spruce_slab[type=top]').set(7, 2, 6, 'candle[candles=2,lit=true,waterlogged=false]').set(8, 1, 6, st('spruce_stairs', 'east'));
+      for (let x = 6; x <= 8; x++) s.set(x, 1, 9, 'brown_carpet');
+      hangLantern(s, 7, HH, 8, false);
+      mob(s, 7, 1, 8, 'frog_trainer');
+      // the feed store (east), heaped up
+      for (const [x, z, h, b] of [[14, 6, 2, 'hay_block[axis=y]'], [15, 7, 3, 'hay_block[axis=y]'], [14, 7, 2, 'hay_block[axis=y]'], [15, 8, 2, 'hay_block[axis=x]'], [16, 8, 1, 'hay_block[axis=y]'],
+        [13, 6, 1, 'brown_wool'], [15, 9, 1, 'brown_wool'], [14, 9, 2, 'barrel[facing=up,open=false]'], [13, 10, 1, 'barrel[facing=up,open=false]'], [12, 10, 1, 'composter[level=5]'], [14, 8, 1, 'melon']]) {
+        if (!inEll(x, z, rx - 0.5, rz - 0.5)) continue;
+        for (let y = 1; y <= h; y++) s.set(x, y, z, b);
+      }
+      s.barrel(13, 1, 9, 'north', 'beetle_grounds');
+      hangLantern(s, 12, HH, 8, false);
     }
-    // Overhanging pitched gabled roof (ridge along X, spruce stairs + sandstone/mud-brick gables, zero gaps!)
-    pitchedRoof(s, HX0, HZ0, HX1, HZ1, HH + 1, {
-      axis: 'x', stair: 'spruce_stairs', block: 'spruce_planks', slabBlock: 'spruce_slab',
-      gableMat: (x, y, z) => (y === HH + 1 ? 'cut_sandstone' : 'mud_bricks'), overhang: 1,
-    });
-    // Front porch awning (Z = 12..13 along cottage front) on spruce fence posts with sandstone plinths & warm lanterns
-    for (let x = HX0; x <= HX1; x++) {
-      s.set(x, 0, HZ1 + 1, 'packed_mud');
-      s.set(x, 0, HZ1 + 2, H(x, 2, HZ1 + 2) < 0.6 ? 'dirt_path' : 'packed_mud');
-      s.set(x, 4, HZ1 + 1, 'acacia_slab[type=top]');
-      s.set(x, 4, HZ1 + 2, 'acacia_slab[type=bottom]');
-    }
-    for (const px of [HX0, 10, HX1]) {
-      s.set(px, 1, HZ1 + 2, 'cut_sandstone');
-      s.set(px, 2, HZ1 + 2, 'spruce_fence');
-      s.set(px, 3, HZ1 + 2, 'spruce_fence');
-    }
-    hangLantern(s, 8, 3, HZ1 + 2, false);
-    hangLantern(s, 13, 3, HZ1 + 2, false);
-    // Doors: Quarters front door (x=8, z=HZ1), Feed Store front door (x=12, z=HZ1), interior partition door (x=10, z=8)
-    placeDoor(s, 8, 1, HZ1, 'north', 'spruce_door', 'left', false);
-    placeDoor(s, 12, 1, HZ1, 'north', 'spruce_door', 'left', false);
-    placeDoor(s, 10, 1, 8, 'east', 'spruce_door', 'left', false);
-
-    // ---- Trainer Quarters (5x6: X=5..9, Z=5..10): bed, desk, fireplace w/ sealed chimney, rug, loot chest ----
-    s.set(9, 1, 5, 'red_bed[facing=north,part=head,occupied=false]').set(9, 1, 6, 'red_bed[facing=north,part=foot,occupied=false]');
-    placeDesk(s, 7, 1, 5, 'south', 'spruce', 'candle');
-    s.set(7, 1, 6, st('spruce_stairs', 'north'));
-    // Fireplace on West wall (X=4..5, Z=7..8) with lit campfire, iron bars grate & sealed mud-brick chimney piercing roof!
-    for (let z = 6; z <= 9; z++) s.set(HX0, 1, z, 'mud_bricks');
-    s.set(HX0, 1, 7, 'campfire[lit=true,facing=east]').set(HX0, 2, 7, 'iron_bars');
-    s.set(HX0 + 1, 1, 7, 'iron_bars');
-    s.set(HX0, 1, 6, 'cut_sandstone').set(HX0, 1, 8, 'cut_sandstone');
-    for (let y = 2; y <= 9; y++) {
-      s.set(HX0 - 1, y, 7, y === 9 ? 'mud_brick_wall' : 'mud_bricks');
-      if (y >= 3 && y <= 8) s.set(HX0, y, 7, 'mud_bricks');
-    }
-    s.set(HX0 - 1, 1, 7, 'cut_sandstone');
-    s.set(HX0 - 1, 10, 7, 'campfire[lit=true,facing=east]');   // smoking chimney top
-    s.set(HX0 - 1, 0, 7, 'mud_bricks');
-    // Rug, armor stand & loot chest
-    for (let x = 6; x <= 8; x++) for (let z = 8; z <= 9; z++) s.set(x, 1, z, (x + z) % 2 ? 'brown_carpet' : 'green_carpet');
-    s.chest(5, 1, 10, 'north', 'beetle_grounds');
-    s.set(5, 1, 5, 'barrel[facing=up,open=false]');
-    hangLantern(s, 7, HH, 8, false);
-    mob(s, 7, 1, 8, 'frog_trainer');
-
-    // ---- Feed Store (5x5 floor: X=11..15, Z=5..10): hay bales, melons, barrels, composter, brown-wool sacks ----
-    for (let x = 11; x <= 15; x++) {
-      s.set(x, 1, 5, x % 2 ? 'hay_block[axis=y]' : 'brown_wool');
-      s.set(x, 2, 5, x % 2 ? 'brown_wool' : 'hay_block[axis=y]');
-      if (x <= 13) s.set(x, 3, 5, 'hay_block[axis=x]');
-    }
-    s.set(15, 1, 6, 'melon').set(15, 1, 7, 'melon').set(15, 2, 6, 'melon');
-    s.set(15, 1, 9, 'composter[level=5]').set(15, 1, 10, 'composter[level=3]');
-    s.set(11, 1, 6, 'barrel[facing=east,open=false]').set(11, 2, 6, 'barrel[facing=up,open=false]');
-    s.barrel(14, 1, 10, 'north', 'beetle_grounds');
-    s.set(11, 1, 10, 'brown_wool').set(11, 2, 10, slab('spruce_slab', 'bottom'));
-    hangLantern(s, 13, HH, 8, false);
 
     // ---- 2. 6 Lined-Up Beetle Stalls (NE): X=20..50 (6 x 4 wide + 7 dividers = 31), Z=4..10 (depth 5 interior), height 4 ----
     const SX0 = 20, SX1 = 50, SZ0 = 4, SZ1 = 10, SH = 4;
@@ -1294,10 +1348,10 @@ module.exports = function sites({ Struct, rng, loot, special }) {
       for (let z = hz0 + 1; z < hz1; z++) s.set(hx, 1, z, slab('acacia_slab', 'bottom'));
       s.set(hx, 1, hz1, 'spruce_fence');
     }
-    // Armor-stand training dummies + target post in infield
+    // Training targets (hay-backed) + target post in infield
     for (const [dx, dz, yaw] of [[20, 31, 90], [34, 31, 270], [27, 35, 180]]) {
       s.set(dx, 0, dz, 'smooth_sandstone');
-      armorStand(s, dx, 1, dz, yaw, { head: 'carved_pumpkin', chest: 'leather_chestplate', mainhand: 'wooden_sword' });
+      s.set(dx, 1, dz, 'hay_block[axis=y]').set(dx, 2, dz, 'target[power=0]');   // issue #54: targets, not armour-stand dummies
     }
     s.set(27, 1, 27, 'spruce_fence').set(27, 2, 27, 'target[power=0]');
     s.set(23, 1, 29, 'hay_block[axis=y]').set(23, 2, 29, 'hay_block[axis=y]').set(31, 1, 33, 'hay_block[axis=y]');
@@ -1313,7 +1367,7 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     s.set(30, 1, 25, 'cut_sandstone').set(30, 2, 25, 'spruce_fence').set(30, 3, 25, 'lantern[hanging=false,waterlogged=false]');
     // Preserve 2nd Frog Trainer out on the training field
     mob(s, 27, 1, 31, 'frog_trainer');
-    return s.save('beetle_grounds/' + seed);
+    return K.finish(s, { ground: 0 }).save('beetle_grounds/' + seed);
   }
 
   // ======================================================================================== 6. owl_court (枭之法庭)
@@ -1328,7 +1382,7 @@ module.exports = function sites({ Struct, rng, loot, special }) {
    *   and walled garden courtyard with fountain, benches, trimmed hedges & stone lamp posts
    */
   function owlCourt(seed) {
-    const r = rng(seed), W = 57, D = 67, Hh = 30, s = new Struct(W, Hh, D);
+    const r = rng(seed), W = 57, D = 67, Hh = 40, s = new Struct(W, Hh, D);
     ground(s, W, D, Hh, (x, z) => (H(x, 0, z) < 0.78 ? 'grass_block[snowy=false]' : 'podzol'));
 
     const cx = 28, cz = 24;
@@ -1348,8 +1402,9 @@ module.exports = function sites({ Struct, rng, loot, special }) {
       for (let y = 1; y <= ROOF - 1; y++) {
         if (outerLayer) {
           const along = (x === X0 || x === X1) ? (z - Z0) : (x - X0);
-          const pilaster = along % 4 === 0 || isCorner;
-          const winBay = along % 4 === 2 && along > 2 && along < 36;
+          const bay = ((along - 19) % 4 + 4) % 4;   // issue #54: bays counted from the middle of the face, so both ends match
+          const pilaster = bay === 0 || isCorner;
+          const winBay = bay === 2 && along > 4 && along < 34;
           const f1Win = winBay && y >= 2 && y <= 4;
           const f2Win = winBay && y >= 8 && y <= 10;
           if (y === 1) s.set(x, y, z, 'polished_deepslate');
@@ -1369,7 +1424,7 @@ module.exports = function sites({ Struct, rng, loot, special }) {
           }
         } else if (innerLayer) {
           const along = (x === X0 + 1 || x === X1 - 1) ? (z - Z0) : (x - X0);
-          const winBay = along % 4 === 2 && along > 2 && along < 36;
+          const winBay = ((along - 19) % 4 + 4) % 4 === 2 && along > 4 && along < 34;
           const isWin = winBay && ((y >= 2 && y <= 4) || (y >= 8 && y <= 10));
           s.set(x, y, z, y === F2 ? 'deepslate_bricks' : isWin ? (y === 2 || y === 8 ? 'iron_bars' : 'glass_pane') : courtStone(x, y, z));
         } else {
@@ -1380,7 +1435,8 @@ module.exports = function sites({ Struct, rng, loot, special }) {
       s.set(x, ROOF, z, outerLayer ? 'deepslate_bricks' : 'deepslate_tiles');
       if (outerLayer) {
         const along = (x === X0 || x === X1) ? (z - Z0) : (x - X0);
-        s.set(x, ROOF + 1, z, along % 4 === 0 ? 'chiseled_deepslate' : along % 2 === 0 ? 'stone_brick_wall' : 'stone_brick_slab[type=bottom]');
+        const bay = ((along - 19) % 4 + 4) % 4;
+        s.set(x, ROOF + 1, z, bay === 0 ? 'chiseled_deepslate' : bay === 2 ? 'stone_brick_wall' : 'stone_brick_slab[type=bottom]');
       }
     }
 
@@ -1439,12 +1495,13 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     // 2 concentric stepped rings of dark-oak benches (r = 5.4..8.4), leaving 4 cardinal aisles (width 3) & North judge zone clear!
     for (let x = cx - R_IN; x <= cx + R_IN; x++) for (let z = cz - R_IN; z <= cz + R_IN; z++) {
       const d = Math.hypot(x - cx, z - cz);
-      if (d < 5.3 || d > R_IN - 0.5) continue;
+      if (d < 5.3 || d > R_IN - 0.1) continue;
+      if (d > R_IN - 0.5) { if (!(z < cz - 3 && Math.abs(x - cx) <= 4) && !(Math.abs(x - cx) <= 1 || Math.abs(z - cz) <= 1)) s.set(x, 1, z, 'deepslate_bricks').set(x, 2, z, 'polished_deepslate'); continue; }   // the benches' back ledge
       if (z < cz - 3 && Math.abs(x - cx) <= 4) continue;   // clear space for towering Judge's Bench (North)
       const aisle = Math.abs(x - cx) <= 1 || Math.abs(z - cz) <= 1;
       if (aisle) continue;
       const tier = d >= 7.2 ? 2 : 1;
-      const faceCenter = Math.abs(x - cx) > Math.abs(z - cz) ? (x > cx ? 'west' : 'east') : (z > cz ? 'north' : 'south');
+      const faceCenter = Math.abs(x - cx) > Math.abs(z - cz) ? (x > cx ? 'east' : 'west') : (z > cz ? 'south' : 'north');   // the back, away from the court
       if (tier === 2) {
         s.set(x, 1, z, 'deepslate_bricks');
         if (d > 7.7) s.set(x, 2, z, st('dark_oak_stairs', faceCenter));
@@ -1458,12 +1515,12 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     }
     // Lecterns & candles along judge's front desk (y = 4, Z = cz - 5)
     for (let x = cx - 3; x <= cx + 3; x++) {
-      if (x === cx - 2 || x === cx || x === cx + 2) s.set(x, 4, cz - 5, 'lectern[facing=south,has_book=false,powered=false]');
+      if (x === cx - 2 || x === cx || x === cx + 2) s.set(x, 4, cz - 5, 'lectern[facing=north,has_book=false,powered=false]');   // read from the judges' side
       else s.set(x, 4, cz - 5, 'dark_oak_slab[type=bottom]');
     }
     s.set(cx - 3, 5, cz - 5, 'candle[candles=3,lit=true,waterlogged=false]').set(cx + 3, 5, cz - 5, 'candle[candles=3,lit=true,waterlogged=false]');
     // Towering carved dark-oak judge throne & canopy behind bench (y = 4..9, Z = cz - 8)
-    s.set(cx, 4, cz - 7, st('dark_oak_stairs', 'south'));
+    s.set(cx, 4, cz - 7, st('dark_oak_stairs', 'north'));   // the judge's seat, back to the canopy
     for (let x = cx - 2; x <= cx + 2; x++) {
       for (let y = 4; y <= 8; y++) {
         if (Math.abs(x - cx) === 2) s.set(x, y, cz - 8, 'dark_oak_log[axis=y]');
@@ -1486,15 +1543,13 @@ module.exports = function sites({ Struct, rng, loot, special }) {
         s.set(x, 1, z, corner ? 'deepslate_bricks' : 'iron_bars');
         s.set(x, 2, z, corner ? 'deepslate_bricks' : 'iron_bars');
         s.set(x, 3, z, corner ? 'deepslate_bricks' : 'iron_bars');
-        s.set(x, 4, z, slab('deepslate_brick_slab', 'bottom'));
-      } else {
-        s.set(x, 4, z, 'iron_bars');
-      }
+        s.set(x, 4, z, corner ? 'lantern[hanging=false,waterlogged=false]' : slab('deepslate_brick_slab', 'bottom'));
+      }   // issue #54: open above (no barred lid)
     }
     // South iron door into defendant cage with solid pier & buttons on both sides
     s.set(cx + 1, 1, cz + 2, 'deepslate_bricks').set(cx + 1, 2, cz + 2, 'deepslate_bricks');
     ironDoorWithButtons(s, cx, 1, cz + 2, 'north', 'x', 1, false);
-    s.set(cx, 1, cz, st('dark_oak_stairs', 'north'));   // defendant seat inside cage
+    s.set(cx, 1, cz, st('dark_oak_stairs', 'south'));   // defendant seat inside cage, facing the judges
     // Grand chained chandelier hanging from sealed skylight
     placeChandelier(s, cx, DRUM_TOP + DOME_H - 1, cz, 8, false, 3);
     // Presiding Owl Magistrate #1 on Judge's Bench
@@ -1563,7 +1618,7 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     // Iron door into detention room with stone buttons on BOTH sides for full survival walkability!
     ironDoorWithButtons(s, 28, 1, 12, 'north', 'x', 1, false);
     // Detention bench, cauldron, hanging chains, loot barrel
-    for (let x = 26; x <= 29; x++) s.set(x, 1, 7, st('dark_oak_stairs', 'south'));
+    for (let x = 26; x <= 29; x++) s.set(x, 1, 7, st('dark_oak_stairs', 'north'));   // backs to the wall
     s.set(30, 1, 7, 'cauldron');
     s.set(26, 5, 10, 'iron_chain[axis=y]').set(26, 4, 10, 'iron_chain[axis=y]');
     s.barrel(30, 1, 11, 'up', 'owl_court');
@@ -1657,6 +1712,313 @@ module.exports = function sites({ Struct, rng, loot, special }) {
       s.set(bx, 1, 40, st('dark_oak_stairs', 'north'));
       s.set(bx + 1, 1, 40, st('dark_oak_stairs', 'north'));
     }
+    // ---- Issue #54 (user: "inside the court there is still a ring of rooms standing idle"): the upper floor round the
+    // dome becomes the court's offices instead of an empty ring - the judges' chambers along the north side (three
+    // rooms behind a wall, doors onto the dome's north arch and the ring), a law library on the west side and the
+    // registry on the east (rows of shelves / filing barrels standing out from the wall, a reading desk in each bay),
+    // and the jury room on the south side behind a wall, reached through the dome's south arch: one long table with
+    // its chairs. The walk round the dome stays open between them.
+    {
+      const Y = F2 + 1, TOP = ROOF - 1;
+      const clearBox = (x0, z0, x1, z1) => { for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) for (let y = Y; y <= TOP; y++) s.set(x, y, z, 'air'); };
+      const wall = (x0, z0, x1, z1) => { for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) for (let y = Y; y <= TOP; y++) s.set(x, y, z, y === TOP ? 'dark_oak_planks' : courtStone(x, y, z)); };
+      // the north chambers: z 7..11, wall at z = 12; cross walls at x = 20 and x = 36
+      clearBox(11, 7, 45, 12);
+      wall(11, 12, 45, 12); wall(20, 7, 20, 11); wall(36, 7, 36, 11);
+      placeDoor(s, 15, Y, 12, 'north', 'dark_oak_door', 'left', false);
+      placeDoor(s, 28, Y, 12, 'north', 'dark_oak_door', 'left', false);
+      placeDoor(s, 41, Y, 12, 'north', 'dark_oak_door', 'right', false);
+      //   west: a judge's lodging - bed, wardrobe, washstand, a robe on its stand
+      s.set(12, Y, 8, 'red_bed[facing=north,occupied=false,part=head]').set(12, Y, 9, 'red_bed[facing=north,occupied=false,part=foot]');
+      s.set(13, Y, 7, 'barrel[facing=up,open=false]').set(13, Y + 1, 7, 'potted_azure_bluet');
+      for (const x of [16, 17]) { s.set(x, Y, 7, 'barrel[facing=south,open=false]'); s.set(x, Y + 1, 7, 'barrel[facing=south,open=false]'); }
+      s.set(19, Y, 7, 'water_cauldron[level=3]');
+      armorStand(s, 18, Y, 10, 225, { head: 'leather_helmet', chest: 'leather_chestplate' });
+      s.set(12, Y, 11, 'red_carpet').set(13, Y, 11, 'red_carpet').set(13, Y, 10, 'red_carpet').set(12, Y, 10, 'red_carpet');
+      hangLantern(s, 15, TOP, 9, false);
+      //   middle: the chief justice's study (keeps its desk, chest and barrel) - book wall, visitors' chairs, rug
+      for (let x = 21; x <= 35; x++) if (x < 24 || x > 32) for (let y = Y; y <= Y + 2; y++) s.set(x, y, 7, (x + y) % 3 === 0 ? chiseledShelf('south', x + y) : 'bookshelf');
+      placeDesk(s, 28, Y, 8, 'south', 'dark_oak', 'candle');
+      s.set(28, Y, 7, st('dark_oak_stairs', 'north'));                    // the judge's seat behind the desk
+      s.chest(25, Y, 7, 'south', 'owl_court');
+      s.set(31, Y, 7, 'barrel[facing=up,open=false]');
+      s.set(27, Y, 10, st('dark_oak_stairs', 'south')).set(29, Y, 10, st('dark_oak_stairs', 'south'));
+      for (let x = 25; x <= 31; x++) for (let z = 9; z <= 11; z++) if (s.get(x, Y, z) === 'air') s.set(x, Y, z, 'blue_carpet');
+      s.set(22, Y, 10, 'lectern[facing=east,has_book=false,powered=false]').set(34, Y, 10, 'cartography_table');
+      itemFrame(s, 28, Y + 2, 11, 'north', 'filled_map');
+      hangLantern(s, 28, TOP, 9, false);
+      //   east: the clerks' records - filing barrels to the ceiling, a copying desk
+      for (let x = 37; x <= 45; x++) for (let y = Y; y <= Y + 2; y++) if (x !== 41) s.set(x, y, 7, 'barrel[facing=south,open=false]');
+      for (let z = 8; z <= 10; z++) for (let y = Y; y <= Y + 2; y++) s.set(45, y, z, 'barrel[facing=west,open=false]');
+      placeDesk(s, 40, Y, 10, 'east', 'dark_oak', 'pot');
+      s.set(39, Y, 10, st('dark_oak_stairs', 'west'));
+      s.barrel(37, Y, 11, 'east', 'owl_court');
+      hangLantern(s, 41, TOP, 9, false);
+      // the law library (west, x 11..15) and the registry (east, x 41..45): stacks standing out from the wall
+      clearBox(11, 14, 15, 33); clearBox(41, 14, 45, 33);
+      for (const z of [15, 18, 21, 27, 30]) for (let y = Y; y <= Y + 2; y++) {
+        for (let x = 11; x <= 13; x++) s.set(x, y, z, y === Y + 1 ? chiseledShelf(z < 24 ? 'south' : 'north', x + z) : 'bookshelf');
+        for (let x = 43; x <= 45; x++) s.set(x, y, z, y === Y + 2 ? 'barrel[facing=up,open=false]' : `barrel[facing=${x === 43 ? 'west' : 'up'},open=false]`);
+      }
+      for (const z of [16, 19, 28]) {
+        placeDesk(s, 12, Y, z + 1, 'north', 'dark_oak', z % 2 ? 'candle' : 'pot');
+        s.set(12, Y, z, st('dark_oak_stairs', 'south'));
+        s.set(44, Y, z + 1, slab('dark_oak_slab', 'top')).set(43, Y, z + 1, slab('dark_oak_slab', 'top')).set(44, Y + 1, z + 1, 'candle[candles=1,lit=true,waterlogged=false]');
+        s.set(44, Y, z, st('dark_oak_stairs', 'south'));
+      }
+      for (const z of [17, 29]) { hangLantern(s, 13, TOP, z, false); hangLantern(s, 43, TOP, z, false); }
+      // the jury room (south, z 37..41, x 15..41), wall at z = 36, door off the dome's south arch
+      clearBox(15, 37, 41, 41);
+      wall(15, 36, 41, 36);
+      placeDoor(s, 28, Y, 36, 'south', 'dark_oak_door', 'left', false);
+      for (let x = 20; x <= 36; x++) {
+        s.set(x, Y, 39, x === 20 || x === 36 || x % 4 === 0 ? 'dark_oak_planks' : slab('dark_oak_slab', 'top'));
+        if (x % 4 === 2) s.set(x, Y + 1, 39, 'candle[candles=2,lit=true,waterlogged=false]');
+        if (x > 20 && x < 36 && x !== 28) { s.set(x, Y, 38, st('dark_oak_stairs', 'north')); s.set(x, Y, 40, st('dark_oak_stairs', 'south')); }
+      }
+      s.set(19, Y, 39, st('dark_oak_stairs', 'west')).set(37, Y, 39, st('dark_oak_stairs', 'east'));   // the foreman's seats at the ends
+      for (let x = 16; x <= 40; x += 6) K.banner(s, x, Y + 3, 41, 'blue', 'north');
+      for (const x of [22, 28, 34]) hangLantern(s, x, TOP, 39, false);
+      s.set(16, Y, 37, 'barrel[facing=up,open=false]').set(40, Y, 37, 'barrel[facing=up,open=false]');
+    }
+
+    // ---- Issue #54 (user, 2026-12-20: "make the court's lower block one storey taller, so the pointed roof need not
+    // run on"): a third storey. Everything from the roof up - deck, parapet, finials, the drum's top and the dome - is
+    // lifted by one storey; the gap is filled with the façade's upper-storey courses (windows, pilasters, the string
+    // course), a solid band of drum, and a floor. The portico's pediment now stands against the taller wall.
+    const UP = 6, F3 = ROOF, ROOF3 = ROOF + UP;
+    {
+      const inBlock = (x, z) => x >= X0 && x <= X1 && z >= Z0 && z <= Z1;
+      const inDrumArea = (x, z) => Math.hypot(x - cx, z - cz) <= R_DRUM + 1.3;
+      const lift = [];
+      // the chandelier under the skylight goes up whole (its arms hang a little below the old roof line)
+      s.forEach((x, y, z, st, nbt) => { if ((y >= ROOF || (y >= ROOF - 3 && Math.hypot(x - cx, z - cz) <= 3.6)) && (inBlock(x, z) || inDrumArea(x, z))) lift.push([x, y, z, st, nbt]); });
+      lift.sort((p, q) => q[1] - p[1]);
+      for (const [x, y, z, st, nbt] of lift) { s.set(x, y + UP, z, st, nbt); s.set(x, y, z, 'air'); }
+      for (let x = cx - 4; x <= cx + 4; x++) for (let z = cz - 4; z <= cz + 4; z++) for (let y = ROOF - 3; y < ROOF; y++) if (/iron_chain/.test(s.get(x, ROOF3 - 3, z) || '')) s.set(x, y, z, 'iron_chain[axis=y]');
+      for (let x = X0; x <= X1; x++) for (let z = Z0; z <= Z1; z++) {
+        const shell = x <= X0 + 1 || x >= X1 - 1 || z <= Z0 + 1 || z >= Z1 - 1;
+        const d = Math.hypot(x - cx, z - cz);
+        for (let y = ROOF; y < ROOF3; y++) {
+          if (shell) { s.set(x, y, z, s.get(x, y - UP, z) || courtStone(x, y, z)); continue; }
+          if (d <= R_DRUM + 0.4 && d > R_IN - 0.1) { s.set(x, y, z, y === ROOF ? 'chiseled_deepslate' : courtStone(x, y, z)); continue; }
+          if (d <= R_IN - 0.1) {   // the courtroom simply grows taller; its chandelier chain grows with it
+            s.set(x, y, z, /iron_chain/.test(s.get(x, ROOF3, z) || '') ? 'iron_chain[axis=y]' : 'air');
+            continue;
+          }
+          s.set(x, y, z, y === ROOF ? 'dark_oak_planks' : 'air');
+        }
+      }
+      // F2 -> F3: two flights in the north corners of the ring, climbing north (z 19 -> 14) onto the third floor
+      for (const fx of [17, 38]) {
+        stairRun(s, fx, F2 + 1, 19, 'north', 6, 'dark_oak_stairs', 'stone_bricks', 2);
+        for (let x = fx; x <= fx + 1; x++) {
+          for (let k = 0; k < 6; k++) for (let y = F2 + 2 + k; y <= Math.min(F3 + 3, F2 + 4 + k); y++) s.set(x, y, 19 - k, 'air');
+          for (let y = F2 + 1; y <= F2 + 3; y++) s.set(x, y, 20, 'air');
+          for (let z = 15; z <= 18; z++) s.set(x, F3 + 1, z, z === 18 ? 'dark_oak_fence' : 'air');
+          s.set(x, F3, 13, 'dark_oak_planks');
+        }
+        const rx = fx === 17 ? fx + 2 : fx - 1;
+        for (let z = 15; z <= 18; z++) s.set(rx, F3 + 1, z, 'dark_oak_fence');
+      }
+      // the third floor: the magistrates' council chamber (north), the hall of verdicts (south), a scriptorium (west)
+      // and the owls' curio room (east), each behind its own wall, round a carpeted walk about the drum
+      const Y = F3 + 1, TOP = ROOF3 - 1;
+      const wall = (x0, z0, x1, z1) => { for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) for (let y = Y; y <= TOP; y++) s.set(x, y, z, y === TOP ? 'dark_oak_planks' : courtStone(x, y, z)); };
+      wall(11, 12, 45, 12); wall(15, 36, 41, 36); wall(16, 13, 16, 35); wall(40, 13, 40, 35);
+      for (let y = Y; y <= Y + 1; y++) for (let z = 13; z <= 19; z++) for (const x of [16, 40]) if (z <= 13) s.set(x, y, z, courtStone(x, y, z));
+      placeDoor(s, 28, Y, 12, 'north', 'dark_oak_door', 'left', false);
+      placeDoor(s, 28, Y, 36, 'south', 'dark_oak_door', 'left', false);
+      placeDoor(s, 16, Y, 24, 'west', 'dark_oak_door', 'left', false);
+      placeDoor(s, 40, Y, 24, 'east', 'dark_oak_door', 'left', false);
+      //   council chamber: a long table down the middle, chairs both sides, the presiding seat at the west end
+      for (let x = 15; x <= 41; x++) {
+        s.set(x, Y, 9, x === 15 || x === 41 || x % 5 === 0 ? 'dark_oak_planks' : slab('dark_oak_slab', 'top'));
+        if (x % 5 === 2) s.set(x, Y + 1, 9, 'candle[candles=3,lit=true,waterlogged=false]');
+        if (x > 15 && x < 41 && x % 5 !== 0) { s.set(x, Y, 8, st('dark_oak_stairs', 'north')); s.set(x, Y, 10, st('dark_oak_stairs', 'south')); }
+      }
+      s.set(14, Y, 9, st('dark_oak_stairs', 'west')).set(42, Y, 9, st('dark_oak_stairs', 'east'));
+      for (let x = 14; x <= 42; x += 7) K.banner(s, x, Y + 3, 7, 'blue', 'south');
+      for (const x of [18, 28, 38]) hangLantern(s, x, TOP, 9, false);
+      s.set(11, Y, 7, 'barrel[facing=up,open=false]').set(45, Y, 7, 'barrel[facing=up,open=false]').set(11, Y, 11, 'potted_fern').set(45, Y, 11, 'potted_fern');
+      //   hall of verdicts: shelves in bays along the south wall, a lectern before each bay
+      for (let x = 16; x <= 40; x++) for (let y = Y; y <= Y + 3; y++) if (x % 4 !== 0) s.set(x, y, 41, (x + y) % 3 === 0 ? chiseledShelf('north', x + y) : 'bookshelf');
+      for (let x = 18; x <= 38; x += 4) s.set(x, Y, 39, 'lectern[facing=south,has_book=false,powered=false]');
+      for (let x = 16; x <= 40; x += 4) s.set(x, Y, 41, 'barrel[facing=north,open=false]').set(x, Y + 1, 41, 'potted_azure_bluet');
+      s.chest(28, Y, 41, 'north', 'owl_court');
+      for (const x of [20, 28, 36]) hangLantern(s, x, TOP, 39, false);
+      //   scriptorium (west): copying desks under the windows, shelves between them
+      for (const z of [15, 19, 29, 33]) { placeDesk(s, 12, Y, z, 'east', 'dark_oak', z % 2 ? 'candle' : 'pot'); s.set(13, Y, z, st('dark_oak_stairs', 'west')); }
+      for (const z of [17, 21, 27, 31]) for (let y = Y; y <= Y + 2; y++) s.set(11, y, z, y === Y + 1 ? chiseledShelf('east', z) : 'bookshelf');
+      s.set(11, Y, 24, 'cartography_table').set(11, Y, 25, 'barrel[facing=east,open=false]');
+      for (const z of [17, 31]) hangLantern(s, 13, TOP, z, false);
+      //   curio room (east): display plinths with the court's curiosities, cases of decorated pots
+      for (const z of [15, 19, 29, 33]) {
+        s.set(44, Y, z, 'chiseled_stone_bricks').set(44, Y + 1, z, z % 2 ? 'decorated_pot[facing=west,cracked=false,waterlogged=false]' : 'light_gray_stained_glass');
+        s.set(45, Y, z, 'polished_deepslate');
+      }
+      for (const z of [17, 31]) { s.set(45, Y, z, 'bookshelf'); itemFrame(s, 44, Y + 1, z, 'west', z === 17 ? 'spyglass' : 'clock'); }
+      s.set(45, Y, 24, 'barrel[facing=west,open=false]').set(45, Y + 1, 24, 'lantern[hanging=false,waterlogged=false]');
+      s.barrel(45, Y, 25, 'west', 'owl_court');
+      for (const z of [17, 31]) hangLantern(s, 43, TOP, z, false);
+      //   the walk round the drum
+      for (let x = 17; x <= 39; x++) for (const z of [13, 35]) if (s.get(x, Y, z) === 'air') s.set(x, Y, z, 'blue_carpet');
+      for (let z = 20; z <= 35; z++) for (const x of [17, 39]) if (s.get(x, Y, z) === 'air') s.set(x, Y, z, 'blue_carpet');
+    }
+
+
+    // ---- Issue #54 (user, 2026-12-20: "make the round room of the court's upper two storeys bigger and give more of it
+    // to the audience - and many of the seats face the wrong way; the top storey can be all audience, the corners
+    // between circle and square filled with columns or bookshelves, and the dome above can grow with it").
+    //   Storey 2 (floor y 6): the rotunda grows from 9 to 11.6 round, three tiers of seats round the open well over
+    //   the court (aisles at the cardinals and diagonals), eight arches out to the rooms.
+    //   Storey 3 (floor y 12): one round gallery 16 across - five tiers of seats rising outward from the rail (their backs
+    //   are bookcases), a promenade behind, sixteen columns under the new drum, bookcases filling the corners with a
+    //   reading niche in each. The stairs up to it now run in the library and the registry.
+    //   The drum (16.8 round) and its copper dome rise from the roof over the whole gallery.
+    {
+      const Y2 = F2, Y3 = F3, RW = 11.2;
+      const outward = (dx, dz) => (Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 'east' : 'west') : (dz > 0 ? 'south' : 'north'));
+      const dOf = (x, z) => Math.hypot(x - cx, z - cz);
+      const aisle = (x, z) => Math.abs(x - cx) <= 1 || Math.abs(z - cz) <= 1 || Math.abs(Math.abs(x - cx) - Math.abs(z - cz)) <= 1;
+      const ring = (r1, fn) => { for (let x = cx - Math.ceil(r1) - 1; x <= cx + Math.ceil(r1) + 1; x++) for (let z = cz - Math.ceil(r1) - 1; z <= cz + Math.ceil(r1) + 1; z++) { const d = dOf(x, z); if (d <= r1) fn(x, z, d); } };
+      // the old flights to storey 3 (north corners of the ring) go
+      for (const fx of [17, 38]) for (let x = fx; x <= fx + 2; x++) for (let z = 13; z <= 20; z++) {
+        for (let y = Y2 + 1; y < Y3; y++) s.set(x, y, z, 'air');
+        s.set(x, Y3, z, 'dark_oak_planks');
+      }
+      // everything above storey 3's floor inside the shell, and the old drum and dome over it, is rebuilt
+      for (let x = X0 + 2; x <= X1 - 2; x++) for (let z = Z0 + 2; z <= Z1 - 2; z++) for (let y = Y3 + 1; y < ROOF3; y++) s.set(x, y, z, 'air');
+      for (let x = 0; x < W; x++) for (let z = 0; z < D; z++) if (dOf(x, z) <= 18.3) for (let y = ROOF3; y < Hh; y++) s.set(x, y, z, 'air');
+      for (let x = X0 + 1; x <= X1 - 1; x++) for (let z = Z0 + 1; z <= Z1 - 1; z++) if (dOf(x, z) <= 18.3) s.set(x, ROOF3, z, 'deepslate_tiles');
+
+      // -- storey 2
+      ring(RW + 1.05, (x, z, d) => {
+        for (let y = Y2 + 1; y < Y3; y++) s.set(x, y, z, 'air');
+        const oldDrumTop = d > R_IN - 0.1 && d <= R_DRUM + 0.4;
+        s.set(x, Y2, z, d < 6.6 ? 'air' : oldDrumTop ? 'chiseled_deepslate' : Math.round(d) % 3 === 0 ? 'stripped_dark_oak_log[axis=y]' : 'dark_oak_planks');
+        s.set(x, Y3, z, d < 6.6 ? 'air' : 'dark_oak_planks');
+        if (d > RW) {   // the drum wall, eight arches
+          const a = Math.atan2(z - cz, x - cx), card = Math.abs(x - cx) <= 1 || Math.abs(z - cz) <= 1;
+          const diag = Math.abs(Math.abs(x - cx) - Math.abs(z - cz)) <= 1;
+          for (let y = Y2 + 1; y < Y3; y++) {
+            const arch = (card || diag) && (y <= Y2 + 3 || (y === Y2 + 4 && (Math.abs(x - cx) === 0 || Math.abs(z - cz) === 0 || Math.abs(x - cx) === Math.abs(z - cz))));
+            s.set(x, y, z, arch ? 'air' : y === Y3 - 1 ? 'chiseled_stone_bricks' : Math.abs(Math.sin(a * 8)) < 0.12 ? 'polished_deepslate' : courtStone(x, y, z));
+          }
+          return;
+        }
+        if (d < 6.6) return;
+        if (d < 7.6) { s.set(x, Y2 + 1, z, aisle(x, z) && (Math.abs(x - cx) <= 0 || Math.abs(z - cz) <= 0) ? 'stone_brick_wall' : 'dark_oak_fence'); return; }
+        if (aisle(x, z)) return;
+        if (d >= 10.6) { for (let y = Y2 + 1; y <= Y2 + 3; y++) s.set(x, y, z, 'dark_oak_planks'); s.set(x, Y2 + 4, z, 'dark_oak_fence'); return; }   // the back row: level with the top seats, a rail on it
+        const tier = d < 8.6 ? 0 : d < 9.6 ? 1 : 2;
+        for (let k = 0; k < tier; k++) s.set(x, Y2 + 1 + k, z, 'dark_oak_planks');
+        s.set(x, Y2 + 1 + tier, z, st('dark_oak_stairs', outward(x - cx, z - cz)));
+      });
+      for (let i = 0; i < 8; i++) {   // lamps over the walk behind the seats
+        const a = (i + 0.5) * Math.PI / 4, x = Math.round(cx + Math.cos(a) * 11), z = Math.round(cz + Math.sin(a) * 11);
+        hangLantern(s, x, Y3 - 1, z, false);
+      }
+
+      // -- storey 3: floor, rail, five tiers, promenade, colonnade, corner bookcases
+      const RC = 15.6, RD = 16.8;
+      for (let x = X0 + 2; x <= X1 - 2; x++) for (let z = Z0 + 2; z <= Z1 - 2; z++) {
+        const d = dOf(x, z), dx = x - cx, dz = z - cz;
+        if (d < 6.6) { s.set(x, Y3, z, 'air'); continue; }
+        s.set(x, Y3, z, Math.abs(d - 14) < 0.6 ? 'stripped_dark_oak_log[axis=y]' : 'dark_oak_planks');
+        if (d < 7.6) { s.set(x, Y3 + 1, z, (dx === 0 || dz === 0 || Math.abs(dx) === Math.abs(dz)) ? 'stone_brick_wall' : 'dark_oak_fence'); continue; }
+        if (d < 12.6) {
+          if (aisle(x, z)) { s.set(x, Y3 + 1, z, 'blue_carpet'); continue; }
+          const tier = Math.min(4, Math.floor(d - 7.6));
+          if (tier === 4) {   // the back row: bookcases facing the promenade, a rail on top
+            for (let k = 0; k < 4; k++) s.set(x, Y3 + 1 + k, z, H(x, k, z) < 0.3 ? chiseledShelf(outward(dx, dz), x + z + k) : 'bookshelf');
+            s.set(x, Y3 + 5, z, 'dark_oak_fence');
+            continue;
+          }
+          for (let k = 0; k < tier; k++) s.set(x, Y3 + 1 + k, z, d >= 11.6 ? (H(x, k, z) < 0.3 ? chiseledShelf(outward(dx, dz), x + z + k) : 'bookshelf') : 'dark_oak_planks');
+          s.set(x, Y3 + 1 + tier, z, st('dark_oak_stairs', outward(dx, dz)));
+          continue;
+        }
+        if (d < RC) { if (Math.abs(d - 14) < 0.6 && !aisle(x, z)) s.set(x, Y3 + 1, z, 'blue_carpet'); continue; }
+        if (d < RD) continue;   // the colonnade line (columns below)
+        // the corners: bookcases to the ceiling; a reading niche runs in along each diagonal
+        const niche = Math.abs(Math.abs(dx) - Math.abs(dz)) <= 1 && d < 22.8;
+        for (let y = Y3 + 1; y < ROOF3; y++) {
+          if (niche) { s.set(x, y, z, y === ROOF3 - 1 ? 'dark_oak_planks' : 'air'); continue; }
+          s.set(x, y, z, y === ROOF3 - 1 ? 'dark_oak_planks' : (x + y * 3 + z) % 5 === 0 ? chiseledShelf(outward(-dx, -dz), x * 3 + y + z) : 'bookshelf');
+        }
+      }
+      for (let i = 0; i < 16; i++) {   // sixteen columns under the drum
+        const a = (i + 0.5) * Math.PI / 8, x = Math.round(cx + Math.cos(a) * 16.2), z = Math.round(cz + Math.sin(a) * 16.2);
+        for (let y = Y3 + 1; y < ROOF3; y++) s.set(x, y, z, y === Y3 + 1 || y === ROOF3 - 1 ? 'chiseled_stone_bricks' : 'polished_deepslate');
+        const lx = Math.round(cx + Math.cos(a) * 15), lz = Math.round(cz + Math.sin(a) * 15);
+        s.set(lx, ROOF3, lz, 'chiseled_stone_bricks');
+        hangLantern(s, lx, ROOF3 - 1, lz, false);
+      }
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {   // the niches' ends: a desk, a chest or barrels, a lamp
+        const ex = cx + sx * 15, ez = cz + sz * 15, f = outward(-sx, 0);   // f: towards the gallery
+        s.set(ex, Y3 + 1, ez, st('dark_oak_stairs', opp(f), 'top')).set(ex, Y3 + 2, ez, 'candle[candles=3,lit=true,waterlogged=false]');
+        s.set(ex - sx, Y3 + 1, ez, st('dark_oak_stairs', f));
+        if (sz < 0) s.chest(ex + sx, Y3 + 1, ez, f, 'owl_court'); else s.set(ex + sx, Y3 + 1, ez, 'barrel[facing=up,open=false]').set(ex + sx, Y3 + 2, ez, 'barrel[facing=up,open=false]');
+        s.set(ex, Y3 + 1, ez + sz, 'bookshelf');
+        hangLantern(s, ex, ROOF3 - 2, ez, false);
+      }
+      // stairs from storey 2: in the library (west) and the registry (east), climbing north onto the promenade
+      for (const x0 of [14, 41]) {
+        stairRun(s, x0, Y2 + 1, 33, 'north', 6, 'dark_oak_stairs', 'stone_bricks', 2);
+        for (let x = x0; x <= x0 + 1; x++) {
+          for (let k = 0; k < 6; k++) for (let y = Y2 + 2 + k; y <= Y2 + 4 + k; y++) s.set(x, y, 33 - k, 'air');
+          for (let z = 26; z <= 28; z++) for (let y = Y3 + 1; y <= Y3 + 3; y++) s.set(x, y, z, 'air');
+          s.set(x, Y3 + 1, 34, 'dark_oak_fence');
+          for (let y = Y2 + 1; y <= Y2 + 3; y++) s.set(x, y, 34, 'air');
+        }
+        for (let z = 29; z <= 33; z++) {
+          const rx = x0 === 14 ? 16 : 40, ox = x0 === 14 ? 13 : 43;
+          s.set(rx, Y3 + 1, z, 'dark_oak_fence');
+          if (s.get(ox, Y3 + 1, z) === 'air') s.set(ox, Y3 + 1, z, 'dark_oak_fence');
+        }
+      }
+
+      // -- the drum and dome over the gallery
+      for (let x = cx - 19; x <= cx + 19; x++) for (let z = cz - 19; z <= cz + 19; z++) {
+        const d = dOf(x, z), a = Math.atan2(z - cz, x - cx);
+        if (d <= RC) { const keep = s.get(x, ROOF3, z) === 'chiseled_stone_bricks'; for (let y = ROOF3; y <= ROOF3 + 3; y++) s.set(x, y, z, 'air'); if (d > 14.6 || keep) s.set(x, ROOF3, z, 'chiseled_stone_bricks'); continue; }
+        if (d <= RD) {
+          for (let y = ROOF3; y <= ROOF3 + 3; y++) {
+            const clere = (y === ROOF3 + 1 || y === ROOF3 + 2) && Math.abs(Math.sin(a * 8)) > 0.4;
+            s.set(x, y, z, y === ROOF3 ? 'chiseled_deepslate' : clere ? 'light_gray_stained_glass' : Math.abs(Math.sin(a * 8)) < 0.12 ? 'polished_deepslate' : courtStone(x, y, z));
+          }
+        } else if (d <= RD + 1.05) {
+          s.set(x, ROOF3 + 1, z, 'deepslate_brick_slab[type=bottom]');
+          s.set(x, ROOF3 + 3, z, st('deepslate_brick_stairs', outward(-(x - cx), -(z - cz)), 'top'));
+        }
+      }
+      const DY = ROOF3 + 4, DH = 11;
+      sealedDome(s, cx, DY, cz, RD, DH, (x, y, z, dr, k, a) => {
+        if (dr <= 2.8 && k >= DH - 1) return 'light_gray_stained_glass';
+        if (dr <= 3.6 && k >= DH - 2) return 'oxidized_copper';
+        const rib = Math.abs(Math.sin(a * 8)) < 0.14;
+        const light = !rib && k >= 3 && k <= 6 && Math.abs(Math.sin(a * 8)) > 0.8;
+        return rib ? 'oxidized_copper' : light ? 'light_gray_stained_glass' : 'waxed_oxidized_cut_copper';
+      });
+      // a lantern cupola on the crown
+      const CY = DY + DH;
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        const c = Math.abs(dx) === 1 && Math.abs(dz) === 1;
+        s.set(cx + dx, CY + 1, cz + dz, c ? 'oxidized_copper' : 'air');
+        s.set(cx + dx, CY + 2, cz + dz, c ? 'oxidized_copper' : 'air');
+        s.set(cx + dx, CY + 3, cz + dz, c ? 'waxed_oxidized_cut_copper_slab[type=bottom]' : 'waxed_oxidized_cut_copper');
+      }
+      s.set(cx, CY + 1, cz, 'lantern[hanging=false,waterlogged=false]');
+      s.set(cx, CY + 4, cz, 'lightning_rod[facing=up,powered=false,waterlogged=false]');
+      placeChandelier(s, cx, CY - 1, cz, 10, false, 3);
+      // the roof deck round the drum: copper ribs out to the corners, corner finials
+      for (let k = 18; k <= 26; k++) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const x = cx + sx * Math.round(k * 0.7071), z = cz + sz * Math.round(k * 0.7071);
+        if (x > X0 + 1 && x < X1 - 1 && z > Z0 + 1 && z < Z1 - 1 && dOf(x, z) > RD + 1.1) s.set(x, ROOF3, z, 'waxed_oxidized_cut_copper');
+      }
+    }
+
     // Preserve Owl Magistrate #2 (2nd floor balcony/gallery) & Living Shield x2 (1st floor vestibule)
     mob(s, 14, F2 + 1, 24, 'owl_magistrate');
     mob(s, 24, 1, 37, 'living_shield');
@@ -1708,7 +2070,9 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     for (let x = X0 - 1; x <= X1 + 1; x++) for (const z of [Z0 - 1, GY1 + 1]) s.set(x, 0, z, H(x, 4, z) < 0.6 ? 'gravel' : 'coarse_dirt');
     // Central carved fountain (solid polished_deepslate base at y=0!)
     s.disc(cx, 0, FCZ, 3.2, 'polished_deepslate');
-    s.disc(cx, 1, FCZ, 3.2, (x, y, z, d) => (d > 2.3 ? 'stone_brick_wall' : 'water'));
+    // issue #54: the basin's rim is solid stone (a wall rim waterlogged and ran over), with a coping of slabs
+    s.disc(cx, 1, FCZ, 3.2, (x, y, z, d) => (d > 2.3 ? 'chiseled_stone_bricks' : 'water'));
+    s.disc(cx, 2, FCZ, 3.2, (x, y, z, d) => (d > 2.3 ? 'stone_brick_slab[type=bottom]' : null));
     s.set(cx, 1, FCZ, 'deepslate_bricks').set(cx, 2, FCZ, 'stone_brick_wall').set(cx, 3, FCZ, 'chiseled_deepslate');
     // Trimmed hedges (persistent azalea leaves on stone curbs) + garden benches + 4 stone lamp posts
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
@@ -1727,7 +2091,64 @@ module.exports = function sites({ Struct, rng, loot, special }) {
     }
     // Preserve Owl Magistrate #3 in garden courtyard
     mob(s, cx + 6, 1, FCZ, 'owl_magistrate');
-    return s.save('owl_court/' + seed);
+    // ---- Issue #54 (user, 2026-12-20: "the court's outside could be more varied - eaves, columns, planters of leaves
+    // and trapdoors, lanterns; the garden's fence should run up to the building; the porch looks stuck on, give it eaves
+    // too; the bottom of the sides has no columns"): an engaged column before every ground-storey pilaster, a copper
+    // pent eave over each storey's windows (running into a skirt along the porch's sides), lanterns under the eaves,
+    // planters (azalea in spruce trapdoors) under the ground-floor windows, the garden walls carried up to the corners.
+    {
+      const trap = (f) => `spruce_trapdoor[facing=${f},half=bottom,open=true,powered=false,waterlogged=false]`;
+      const eave = (f) => st('waxed_oxidized_cut_copper_stairs', f);
+      const faces = [{ ox: -1, oz: 0, x: X0 }, { ox: 1, oz: 0, x: X1 }, { ox: 0, oz: -1, z: Z0 }, { ox: 0, oz: 1, z: Z1 }];
+      for (const fc of faces) {
+        const inward = fc.ox ? (fc.ox < 0 ? 'east' : 'west') : (fc.oz < 0 ? 'south' : 'north');
+        const outwardF = opp(inward);
+        const [ax, az] = fc.ox ? [0, 1] : [1, 0];
+        const lo = fc.ox ? 'north' : 'west', hi = fc.ox ? 'south' : 'east';
+        for (let along = 0; along <= 38; along++) {
+          const x = (fc.x !== undefined ? fc.x : X0 + along) + fc.ox, z = (fc.z !== undefined ? fc.z : Z0 + along) + fc.oz;
+          const south = fc.oz === 1;
+          if (south && (x >= PX0 - 1 && x <= PX1 + 1)) continue;          // the porch
+          if (south && (along === 0 || along === 38)) continue;            // the garden wall meets the corner here
+          const bay = ((along - 19) % 4 + 4) % 4;
+          for (const y of [F2, F3]) s.set(x, y, z, eave(inward));
+          if (bay === 0 || along === 0 || along === 38) {   // engaged column under a bracket
+            s.set(x, 1, z, 'polished_deepslate');
+            for (let y = 2; y <= 4; y++) s.set(x, y, z, along === 0 || along === 38 ? 'deepslate_bricks' : 'deepslate_brick_wall');
+            s.set(x, 5, z, 'chiseled_deepslate');
+            s.set(x, F3 - 1, z, st('deepslate_brick_stairs', inward, 'top'));
+          } else if (bay === 2 && along > 4 && along < 34) {
+            if (Math.abs(along - 19) === 2 || Math.abs(along - 19) === 10) { hangLantern(s, x, F2 - 1, z, false); hangLantern(s, x, F3 - 1, z, false); }
+            else {   // a planter under the window
+              s.set(x, 1, z, along % 3 === 0 ? 'flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]' : 'azalea_leaves[distance=1,persistent=true,waterlogged=false]');
+              s.set(x + fc.ox, 1, z + fc.oz, trap(outwardF));
+              s.set(x - ax, 1, z - az, trap(lo)).set(x + ax, 1, z + az, trap(hi));
+            }
+          }
+        }
+      }
+      for (const [x, z] of [[X0 - 1, Z0 - 1], [X1 + 1, Z0 - 1], [X0 - 1, Z1 + 1], [X1 + 1, Z1 + 1]]) for (const y of [F2, F3]) s.set(x, y, z, 'waxed_oxidized_cut_copper_slab[type=bottom]');
+      // the porch: a copper skirt along both open sides under its roof, lanterns, planters flanking the steps
+      for (const [x, f] of [[PX0 - 1, 'east'], [PX1 + 1, 'west']]) {
+        for (let z = Z1 + 1; z <= PZ1; z++) s.set(x, F2, z, eave(f));
+        s.set(x, F2, Z1 + 1, 'waxed_oxidized_cut_copper');
+        hangLantern(s, x, F2 - 1, Z1 + 3, false); hangLantern(s, x, F2 - 1, PZ1 - 1, false);
+      }
+      for (const x of [PX0 - 1, PX1 + 1]) {
+        s.set(x, 1, PZ1, 'flowering_azalea_leaves[distance=1,persistent=true,waterlogged=false]');
+        s.set(x, 1, PZ1 + 1, trap('south')).set(x - 1, 1, PZ1, trap('west')).set(x + 1, 1, PZ1, trap('east'));
+      }
+      // the garden walls run on up to the building's corners
+      for (const x of [X0, X1]) for (let z = Z1 + 1; z < GY0; z++) {
+        const pier = (z - GY0) % 4 === 0 || z === Z1 + 1;
+        s.set(x, 0, z, 'deepslate_bricks');
+        s.set(x, 1, z, pier ? 'deepslate_bricks' : courtStone(x, 1, z));
+        s.set(x, 2, z, pier ? 'chiseled_stone_bricks' : 'iron_bars');
+        s.set(x, 3, z, pier ? 'stone_brick_slab[type=bottom]' : 'air');
+      }
+    }
+    K.windowBoxes(s, { stair: 'stone_brick', minY: 2 });
+    return K.finish(s, { ground: 0 }).save('owl_court/' + seed);
   }
 
   const statues = [statuary(1)];
@@ -1735,16 +2156,16 @@ module.exports = function sites({ Struct, rng, loot, special }) {
   const ruinsDown = [forgottenCrypt(1, 'the_lost'), forgottenCrypt(2, 'the_forgotten')];
   const jail = [slimeJail(1)], grounds = [beetleGrounds(1)], court = [owlCourt(1)];
   special('statuary', 'spirecraft:cave_template', ['minecraft:badlands', 'minecraft:wooded_badlands', 'minecraft:eroded_badlands'],
-    44, 15, { templates: statues, mode: 'open_ground', sink: 1, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    44, 15, { templates: statues, mode: 'open_ground', sink: 1, terrain_adaptation: 'none', step: 'top_layer_modification' });
   special('forgotten_ruins', 'spirecraft:cave_template', ['minecraft:forest', 'minecraft:flower_forest', 'minecraft:birch_forest', 'minecraft:old_growth_birch_forest', 'minecraft:plains'],
-    40, 14, { templates: ruinsUp, mode: 'open_ground', sink: 1, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    40, 14, { templates: ruinsUp, mode: 'open_ground', sink: 1, terrain_adaptation: 'none', step: 'top_layer_modification' });
   special('forgotten_crypt', 'spirecraft:cave_template', ['#minecraft:is_overworld'],
     36, 12, { templates: ruinsDown, mode: 'buried', min_y: -50, max_y: -16, step: 'underground_structures' });
   special('slime_jail', 'spirecraft:cave_template', ['minecraft:swamp', 'minecraft:forest', 'minecraft:dark_forest', 'minecraft:birch_forest'],
-    40, 14, { templates: jail, mode: 'open_ground', sink: 1, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    40, 14, { templates: jail, mode: 'open_ground', sink: 1, terrain_adaptation: 'none', step: 'top_layer_modification' });
   special('beetle_grounds', 'spirecraft:cave_template', ['minecraft:savanna', 'minecraft:plains', 'minecraft:sunflower_plains', 'minecraft:meadow'],
-    40, 14, { templates: grounds, mode: 'open_ground', sink: 1, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    40, 14, { templates: grounds, mode: 'open_ground', sink: 1, terrain_adaptation: 'none', step: 'top_layer_modification' });
   special('owl_court', 'spirecraft:cave_template', ['minecraft:dark_forest', 'minecraft:forest', 'minecraft:old_growth_birch_forest', 'minecraft:birch_forest', 'minecraft:flower_forest'],
-    44, 16, { templates: court, mode: 'open_ground', sink: 1, footprint: 18, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    44, 16, { templates: court, mode: 'open_ground', sink: 1, footprint: 18, terrain_adaptation: 'none', step: 'top_layer_modification' });
   return { statues, ruinsUp, ruinsDown, jail, grounds, court };
 };
