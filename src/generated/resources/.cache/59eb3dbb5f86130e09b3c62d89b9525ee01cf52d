@@ -1,4 +1,8 @@
-// 1.21.10	2026-11-26T08:26:53.835486	Loot Tables
+// 1.21.10	2026-12-20T11:36:37.0237409	Loot Tables
+110c15baf1992eab2a8698c3b08b47eb02b236f1 data/spirecraft/loot_table/blocks/ancient_end_stone_bricks.json
+7b4660367a5ebbd5bc4400a5e2b083794c205e02 data/spirecraft/loot_table/blocks/ancient_end_stone_brick_slab.json
+522be3eb615df11a5402a069657b0803188d2d18 data/spirecraft/loot_table/blocks/ancient_end_stone_brick_stairs.json
+e84397b18c46ecc3eeadcbda535888f47fd1f8de data/spirecraft/loot_table/blocks/ancient_end_stone_brick_wall.json
 4dc6e19f95ab97021361797f0bf4e80e8804af7d data/spirecraft/loot_table/blocks/automaton_alloy_block.json
 a2e4c1c9c021e16f9e0afa47abfa414243f7a382 data/spirecraft/loot_table/blocks/automaton_alloy_lamp.json
 d0ac83228b04eaf54e47cf5c0d4710d57ce57f2a data/spirecraft/loot_table/blocks/barnacles.json
@@ -38,6 +42,10 @@ a56f40f62953cc4f41260babd845384e0367169b data/spirecraft/loot_table/blocks/dock_
 9d94187efc0ca41418fb5d11f122e4f41d23adf1 data/spirecraft/loot_table/blocks/dock_brick_slab.json
 51df60910960863f6dad55eec8fbdf9382279098 data/spirecraft/loot_table/blocks/dock_brick_stairs.json
 d6506626fbac78bf7951ed017d0de1d2a0f12f92 data/spirecraft/loot_table/blocks/dock_brick_wall.json
+fac43b30207e86ad741f085e415307f9cf203f8b data/spirecraft/loot_table/blocks/eroded_purpur_bricks.json
+54861f8d9c7d8e701095557687761fbe55833b5f data/spirecraft/loot_table/blocks/eroded_purpur_brick_slab.json
+5987d8bf1e2f0a101e155da376b8f0c3ea6215b8 data/spirecraft/loot_table/blocks/eroded_purpur_brick_stairs.json
+e850f125f9db52ca3e0977cd613ff4e24ac1bf79 data/spirecraft/loot_table/blocks/eroded_purpur_brick_wall.json
 c70bd69e1bae421fe75a99b00040c16f363eb642 data/spirecraft/loot_table/blocks/fogcap.json
 b306f4cbf0384fc321d922ae7156033e5fdd0f39 data/spirecraft/loot_table/blocks/fogcap_block.json
 22f2528e6c0753337202326c34a30244e3a7b4db data/spirecraft/loot_table/blocks/glowvine.json

@@ -10,9 +10,9 @@
 const { S, pat, glow, all, spots, stripes, shine, B, rotBox } = require('../kit2');
 
 const sacM = pat(
-  S('#fbf68e', '#e4de5e', '#c6be3c', '#a29c2a', '#7c761e', '#585414'),
+  S('#fff07a', '#f2d64c', '#dcb632', '#bc9224', '#906c18', '#644a10'),
   all(
-    spots('#4a4614', { cell: 6, r: 2.1, seed: 12, amount: 0.85 }),
+    spots('#d2dc5a', { cell: 6, r: 2.0, seed: 12, amount: 0.8 }),   // 2026-12-22: STS2 spots are light lime rings, not dark
     spots('#888a28', { cell: 5, r: 1.6, seed: 29, amount: 0.45 }),
     shine(0.75, 0.32)
   )
@@ -28,11 +28,11 @@ const frogM = pat(
 const bellyM = pat(S('#d6e098', '#b8c47a', '#96a45e', '#748248'), shine(0.5));
 const craterM = S('#382e12', '#241c0a', '#140e04');
 const wormM = pat(
-  S('#ffd690', '#f6ac5e', '#dc843c', '#b86228', '#8c441a'),
+  S('#f4dc98', '#e2c070', '#c8a050', '#a8803a', '#806028'),
   all(stripes('#884018', { period: 3, width: 1, axis: 'y', amount: 0.75 }), shine(0.75, 0.3))
 );
-const wormTip = S('#d47032', '#a84e20', '#7c3414');
-const eyeGlow = glow(S('#fff498', '#ffba30', '#e67e10'));
+const wormTip = S('#b88a40', '#94682c', '#6e4c1e');
+const eyeGlow = S('#5a6e3c', '#46582e', '#344222');   // 2026-12-22: no glowing frog eyes in STS2
 
 const frogEye = (x, y) => {
   if (y === 1 && (x === 1 || x === 2)) return '#180c02';
@@ -78,11 +78,12 @@ const worms = [
 
 const bones = [
   { name: 'body', pivot: [0, 13, 0], cubes: [
-    B([-9.5, 5.5, -8.5], [19, 9, 17], sacM),
-    B([-8.5, 14, -7.8], [17, 7, 16], sacM),
-    B([-6.5, 20.4, -6], [13, 4, 12], sacM),
+    // 2026-12-22 round 3 (STS2): one big ROUND sac, not a stepped stack
+    B([-10, 6, -8], [20, 14, 16], sacM),
+    B([-8, 4, -10], [16, 18, 20], sacM),
+    B([-9, 5, -9], [18, 16, 18], sacM),
+    B([-6.5, 22, -6.5], [13, 1, 13], sacM),
     B([-7.5, 3.8, -6.5], [15, 2, 13], sacDark),
-    B([-6.5, 5.2, -10.8], [13, 4, 3], frogM, { detail: { north: (x, y) => (y === 1 && x >= 1 && x <= 11 ? '#1c2410' : null) } }),
     B([-5.5, 3.6, -10.2], [11, 2, 3], bellyM),
     B([-10.2, 10.5, -4.5], [1, 3, 3], craterM),
     B([9.2, 11.2, -3.5], [1, 3, 3], craterM),

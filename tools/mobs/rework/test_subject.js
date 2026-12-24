@@ -17,7 +17,7 @@
 const { S, pat, glow, all, spots, stripes, shine, plate, stitched, B, rotBox } = require('../kit2');
 
 // ---- Palette
-const hideBase = S('#d4f294', '#b0d86c', '#88b44c', '#628c34', '#406220');
+const hideBase = S('#eef49a', '#d4e070', '#b4c24e', '#8c9a34', '#626e20');
 const hide = pat(hideBase, all(
   stripes('#3c5e1e', { period: 5, width: 2, axis: 'x', amount: 0.62, faces: ['up', 'east', 'west'] }),
   spots('#58842c', { cell: 6, r: 1.8, seed: 11, amount: 0.45 }),

@@ -26,8 +26,8 @@ const stoneWarm = pat(S('#f6ecd4', '#e4d6b6', '#ccb894', '#b09c78', '#8e7c5c'), 
 const shellShadow = S('#4a3c30', '#342a22', '#201814');
 
 // Plated burnt-orange / crimson-terracotta crustacean chitin + dark obsidian-mahogany joints
-const chitin = pat(S('#ffc488', '#f29246', '#d86826', '#b04816', '#84300e', '#5c1e08'), all(plate({ rows: 5, rivet: false, shineAt: 0.32 }), shine(0.75, 0.3)));
-const chitinDeep = pat(S('#e8843c', '#c85e20', '#9e3e12', '#74280a'), shine(0.6, 0.3));
+const chitin = pat(S('#ffd29a', '#ffb468', '#ffa04a', '#f4883a', '#de6e26', '#b8561a'), all(plate({ rows: 2, rivet: false, shineAt: 0.32 }), shine(0.75, 0.3)));
+const chitinDeep = pat(S('#ffa458', '#f28a3c', '#dc7028', '#b8561a'), shine(0.6, 0.3));
 const jointM = pat(S('#5c3828', '#40261a', '#281610', '#180c08'), shine(0.5, 0.3));
 const clawTooth = S('#fff4dc', '#ebd6b0', '#ccb288');
 
@@ -161,4 +161,4 @@ const bones = [
   ...crabLeg('leg_r2', 1, 6, 11, -26),
 ];
 
-module.exports = { lagavulin_matriarch: { render: 'cutout', bones } };
+module.exports = { lagavulin_matriarch: { render: 'cutout', tone: { sat: 0.9, knee: 0.78, keep: 0.55 }, bones } };   // 2026-12-22: bright orange crab, cream eggs (STS2)

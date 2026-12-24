@@ -254,6 +254,9 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(1.0F, 3.0F).sound(SoundType.PACKED_MUD));
     public static final StoneSet HIVE_SOIL_BRICKS = new StoneSet("hive_soil_bricks", () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT)
             .requiresCorrectToolForDrops().strength(1.5F, 3.0F).sound(SoundType.MUD_BRICKS));
+    // issue #54 (2026-12-20): the hourglass spire's building stones, vanilla End stones worn by its wither sand
+    public static final StoneSet ANCIENT_END_STONE_BRICKS = new StoneSet("ancient_end_stone_bricks", () -> stone(MapColor.SAND).strength(3.0F, 9.0F));
+    public static final StoneSet ERODED_PURPUR_BRICKS = new StoneSet("eroded_purpur_bricks", () -> stone(MapColor.COLOR_MAGENTA).strength(1.5F, 6.0F));
     // ---- Glory (docs/design/glory.md): the gates that drop across a boss room's ways in while the boss is awake
     public static final RegistryObject<Block> GLORY_GATE = register("glory_gate", com.mockingjam.spirecraft.block.GloryGateBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(-1.0F, 3600000.0F).noOcclusion().noLootTable().isViewBlocking((s, l, p) -> false));

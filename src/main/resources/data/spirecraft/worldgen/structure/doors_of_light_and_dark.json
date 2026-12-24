@@ -1,0 +1,12 @@
+{
+  "type": "spirecraft:cave_template",
+  "biomes": "#spirecraft:has_structure/doors_of_light_and_dark",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "templates": [
+    "spirecraft:doors_of_light_and_dark/1"
+  ],
+  "mode": "open_ground",
+  "sink": 1
+}

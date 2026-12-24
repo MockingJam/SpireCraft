@@ -8,17 +8,17 @@ const { S, pat, glow, all, shine, plate, mail, folds, stripes, B, rotBox } = req
 const { ragged } = require('./helpers');
 
 // ---- Palette: battered forged black-iron, brushed steel trim, chainmail, deep crimson heraldry, teal-patina flail iron
-const ironPlate  = pat(S('#b8beca', '#8e95a4', '#686f7c', '#484e58', '#2e323a'), plate({ rows: 4, rivet: true }));
-const ironFlat   = pat(S('#c0c6d2', '#949ba8', '#6e7582', '#4c525c', '#30343c'), plate({ rows: 0, rivet: true }));
-const darkPlate  = pat(S('#7c828e', '#585e68', '#3c4048', '#26282e', '#181a1e'), plate({ rows: 0, rivet: false }));
-const steelTrim  = pat(S('#e4eaf2', '#bcc4d0', '#929aa8', '#68707e', '#464c56'), shine(1.2, 0.3));
-const mailIron   = pat(S('#888e9a', '#646a74', '#464a52', '#2c3036'), mail);
-const crimson    = pat(S('#d6484c', '#ae3036', '#842026', '#5c141a', '#3c0c10'), folds(3));
+const ironPlate  = pat(S('#c4a8b6', '#a68a9a', '#866e7e', '#665262', '#463846'), plate({ rows: 4, rivet: true }));
+const ironFlat   = pat(S('#caaebc', '#ac90a0', '#8c7484', '#6a5666', '#4a3c48'), plate({ rows: 0, rivet: true }));
+const darkPlate  = pat(S('#7a6070', '#5e4856', '#46343e', '#30242c', '#1e161c'), plate({ rows: 0, rivet: false }));
+const steelTrim  = pat(S('#d2bcc6', '#b49eaa', '#94808c', '#74626e', '#544650'), shine(1.2, 0.3));
+const mailIron   = pat(S('#8a7482', '#6c5866', '#50404a', '#362a32'), mail);
+const crimson    = pat(S('#7a5c6a', '#604652', '#48343e', '#32242a', '#20161c'), folds(3));
 const woodHaft   = pat(S('#b8804a', '#906032', '#684220', '#462a14'), stripes('#462a14', { period: 3, width: 1, amount: 0.45 }));
 const chainSteel = pat(S('#e6ecf4', '#b4bcc8', '#828a98', '#565c68'), shine(1.1, 0.4));
-const flailTeal  = pat(S('#a0ecdc', '#6ec4b0', '#489c88', '#2e7466', '#1c5046'), all(shine(1.25, 0.3), plate({ rows: 0, rivet: true })));
-const spikeIron  = pat(S('#eef4fc', '#b4bcc8', '#78808e', '#464c56'), shine(1.3, 0.25));
-const visorGlow  = glow(S('#ffffc8', '#e4ff68', '#a8dc28', '#5c8a14'));
+const flailTeal  = pat(S('#9eb4bc', '#7e96a0', '#627a84', '#4a5e68', '#34444c'), all(shine(1.25, 0.3), plate({ rows: 0, rivet: true })));
+const spikeIron  = pat(S('#d4c0ca', '#b09aa6', '#8a7682', '#665660'), shine(1.3, 0.25));
+const visorGlow  = glow(S('#fff0a0', '#f2d250', '#d0a428', '#9a7414'));
 
 // Glowing menacing yellow-green eye slit inside recessed black visor shadow
 const visorDetail = (x, y, w) => {

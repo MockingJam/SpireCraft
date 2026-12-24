@@ -45,6 +45,7 @@ const barkMask = pat(
     shine(0.5, 0.35),
   ),
 );
+const emblem = pat(S('#c4ccc0', '#a6b0a4', '#88928a', '#6a746c'), shine(0.3, 0.3));
 const ropeCord = pat(S('#8c623a', '#6e4a28', '#52361c', '#3a2412'), (f, x, y) => ((x + y) % 2 === 0 ? 0.5 : -0.3));
 const tealBead = S('#8cf4e4', '#50ccb8', '#2c9c8c');
 const steelHook = pat(S('#f0f5fa', '#ccd6e2', '#a0aebf', '#728094'), shine(1.3, 0.3));
@@ -105,9 +106,8 @@ const weaponBones = [
       B([8, 3, -2], [1, 12, 1], haftWood),                                   // curved wooden/bone grip haft (flush under crossbar at y=15)
       B([7.5, 7, -2.5], [2, 3, 2], ropeCord),                                // tribal rope grip wrap
       B([8, 15, -5.5], [1, 2, 8], steelHook),                                // hooked boomerang crossbar
-      B([8, 17, -6], [1, 4, 2], steelHook),                                  // front hooked prong
-      B([8, 17, -2.5], [1, 5, 2], steelHook),                                // tall central spear prong
-      B([8, 17, 1], [1, 4, 2], steelHook),                                   // back curved prong
+      B([8, 17, -6], [1, 5, 2], steelHook),   // 2026-12-22: crescent blade (STS2), no middle prong                                  // front hooked prong
+      B([8, 17, 1], [1, 5, 2], steelHook),                                   // back curved prong
     ],
   },
   // swept curved boomerang outer hooks at front & back tips
@@ -143,42 +143,34 @@ const bones = [
     pivot: [0, 10, 0],
     cubes: [
       // rounded multi-tiered golden straw haystack body core
-      B([-6.5, 5.5, -6], [13, 5, 12], strawCore),                            // lower rounded taper
-      B([-7.5, 10, -7], [15, 7, 14], strawCore),                             // full shaggy middle mound
-      B([-6, 17, -5.5], [12, 4, 11], strawCore),                             // sloped upper shoulders
-      B([-4, 21, -3.5], [8, 2, 7], strawFrond),                              // rounded haystack crown
+      // 2026-12-22 round 3 (STS2): one ROUND shaggy straw ball, about as wide as it is tall, on short legs
+      B([-6.5, 4.5, -6], [13, 4, 12], strawCore),
+      B([-8, 8.5, -7], [16, 7, 14], strawCore),
+      B([-6.5, 15.5, -6], [13, 3, 12], strawCore),
+      B([-4.5, 18.5, -4], [9, 1, 8], strawFrond),
       // braided tribal rope harness & bone/teal talisman charm prominently OUTSIDE front straw apron (centered x=-7.5..7.5)
-      B([-7.5, 9.5, -8.3], [15, 2, 1], ropeCord, { inflate: 0.04 }),         // front braided sash rope
-      B([-1.5, 6.8, -8.8], [3, 3, 1], barkMask),                             // carved bone talisman pendant
-      B([-0.5, 7.8, -9.1], [1, 1, 1], tealBead),                             // glowing teal spirit bead
-      B([-3.8, 7.6, -8.6], [1, 2, 1], tealBead),                             // flanking ritual bead L
-      B([2.8, 7.6, -8.6], [1, 2, 1], tealBead),                              // flanking ritual bead R
     ],
   },
   // 360° layered angled overhanging straw frond skirts & mantle drapes (down face masked out so zero floating bottom bar!)
-  rotBox('thatch_f', 'body', [0, 9.5, -7.3], [14, 11, 1], [-8, 0, 0], strawFrond, { mask: shag(3, 5) }),
-  rotBox('thatch_b', 'body', [0, 9.5, 7.3], [14, 11, 1], [10, 0, 0], strawFrond, { mask: shag(3, 8) }),
-  rotBox('thatch_l', 'body', [-7.7, 10, 0], [1, 11, 13], [0, 0, 10], strawFrond, { mask: shag(3, 11) }),
-  rotBox('thatch_r', 'body', [7.7, 10, 0], [1, 11, 13], [0, 0, -10], strawFrond, { mask: shag(3, 14) }),
+  rotBox('thatch_f', 'body', [0, 10.5, -7.4], [15, 10, 1], [-8, 0, 0], strawFrond, { mask: shag(3, 5) }),
+  rotBox('thatch_b', 'body', [0, 10.5, 7.4], [15, 10, 1], [10, 0, 0], strawFrond, { mask: shag(3, 8) }),
+  rotBox('thatch_l', 'body', [-8.2, 10.5, 0], [1, 10, 13], [0, 0, 10], strawFrond, { mask: shag(3, 11) }),
+  rotBox('thatch_r', 'body', [8.2, 10.5, 0], [1, 10, 13], [0, 0, -10], strawFrond, { mask: shag(3, 14) }),
   // upper capelet straw fronds flaring down over shoulders & crown tufts
-  rotBox('shawl_b', 'body', [0, 17, 6.2], [13, 8, 1], [22, 0, 0], strawFrond, { mask: shag(2, 17) }),
-  rotBox('shawl_l', 'body', [-6.6, 17.5, 0], [1, 7, 11], [0, 0, 22], strawFrond, { mask: shag(2, 19) }),
-  rotBox('shawl_r', 'body', [6.6, 17.5, 0], [1, 7, 11], [0, 0, -22], strawFrond, { mask: shag(2, 21) }),
-  rotBox('crown_tuft_a', 'body', [-1.5, 23.2, -0.5], [3, 3, 2], [12, 0, -18], strawFrond, { mask: crownTuft(1, 3) }),
-  rotBox('crown_tuft_b', 'body', [1.5, 23.2, 0.5], [3, 3, 2], [-14, 0, 16], strawFrond, { mask: crownTuft(1, 7) }),
+  rotBox('shawl_b', 'body', [0, 15.5, 6.2], [13, 6, 1], [22, 0, 0], strawFrond, { mask: shag(2, 17) }),
+  rotBox('shawl_l', 'body', [-6.8, 15.5, 0], [1, 6, 11], [0, 0, 22], strawFrond, { mask: shag(2, 19) }),
+  rotBox('shawl_r', 'body', [6.8, 15.5, 0], [1, 6, 11], [0, 0, -22], strawFrond, { mask: shag(2, 21) }),
+  rotBox('crown_tuft_a', 'body', [-1.5, 20, -0.5], [3, 3, 2], [12, 0, -18], strawFrond, { mask: crownTuft(1, 3) }),
+  rotBox('crown_tuft_b', 'body', [1.5, 20, 0.5], [3, 3, 2], [-14, 0, 16], strawFrond, { mask: crownTuft(1, 7) }),
   {
     name: 'head',
     parent: 'body',
-    pivot: [0, 15, -6.5],
-    cubes: [
-      // carved pale birch-bark/bone tribal mask nestled cleanly into the front straw hood
-      B([-3.5, 12, -8.8], [7, 7, 2], barkMask, { detail: { north: maskDetail } }),
-      B([-2.5, 10.5, -8.5], [5, 2, 2], barkMask),                            // tapered mask chin
-      B([-4, 18.5, -9.2], [8, 1, 2], barkMask, { inflate: 0.02 }),           // carved mask brow rim
-    ],
+    pivot: [0, 11, -8],
+    // no face in STS2: a grey three-pronged emblem on the front of the straw ball
+    cubes: [B([-0.5, 8, -9.4], [1, 8, 1], emblem), B([-2.5, 7, -9.4], [5, 1, 1], emblem)],
   },
-  // overhanging golden straw brow-fronds sheltering the top of the tribal mask
-  rotBox('hood_brow', 'head', [0, 20.2, -7.8], [10, 3, 4], [20, 0, 0], strawFrond, { mask: shag(1, 23) }),
+  rotBox('emblem_l', 'head', [-2.6, 11, -9], [1, 8, 1], [0, 0, -22], emblem),
+  rotBox('emblem_r', 'head', [2.6, 11, -9], [1, 8, 1], [0, 0, 22], emblem),
   ...arms,
   ...weaponBones,
   ...legs,

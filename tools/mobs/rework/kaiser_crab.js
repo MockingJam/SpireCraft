@@ -15,9 +15,9 @@
 const { S, pat, glow, all, shine, plate, spots, B, rotBox } = require('../kit2');
 
 // Deep royal imperial-purple crustacean carapace with smooth mottled chitin sheen
-const shellPurple = pat(S('#9480c4', '#7560a8', '#5c498c', '#463670', '#332656', '#23193e'), all(plate({ rows: 6, rivet: false, shineAt: 0.3 }), spots('#3c2c64', { cell: 9, r: 2.6, seed: 13, amount: 0.35 })));
-const shellDark = pat(S('#604e8e', '#483872', '#352858', '#251a40', '#18102c'), shine(0.6, 0.3));
-const bellyM = S('#382b58', '#291e42', '#1b132e');
+const shellPurple = pat(S('#5e6a92', '#46527a', '#343e62', '#262e4c', '#1a2038', '#101426'), all(plate({ rows: 6, rivet: false, shineAt: 0.3 }), spots('#20283e', { cell: 9, r: 2.6, seed: 13, amount: 0.35 })));
+const shellDark = pat(S('#3e4868', '#2c3452', '#20263e', '#161a2c', '#0e101c'), shine(0.6, 0.3));
+const bellyM = S('#242a40', '#1a1e30', '#101420');
 const goldTrim = pat(S('#ffe88c', '#e8b642', '#c08a22', '#8e6012'), all(plate({ rows: 0, rivet: true, shineAt: 0.25 }), shine(1.0, 0.25)));
 const ivoryBarnacle = pat(S('#faf4e4', '#e0d6be', '#beb298', '#988c74'), shine(0.7, 0.3));
 
@@ -27,8 +27,8 @@ const crusherDark = pat(S('#8aa0bc', '#667a96', '#4a5c76', '#334256'), plate({ r
 const crusherFace = pat(S('#f4f8ff', '#dce6f4', '#b8c8dc', '#92a4bc'), shine(1.1, 0.3));
 
 // "The Rocket" (-X): knobbly royal-violet monster pincer claw
-const rocketViolet = pat(S('#d4b4fc', '#b490e4', '#946ec8', '#7652aa', '#5b3c8a', '#42286a'), all(spots('#664498', { cell: 7, r: 2.2, seed: 23, amount: 0.4 }), shine(0.85, 0.3)));
-const rocketDark = pat(S('#a27ed4', '#805cb2', '#624290', '#482e6e'), shine(0.65, 0.3));
+const rocketViolet = pat(S('#b4c4dc', '#94a6c2', '#7688a6', '#5a6c8a', '#44526e', '#303c54'), all(spots('#4a5a76', { cell: 7, r: 2.2, seed: 23, amount: 0.4 }), shine(0.85, 0.3)));
+const rocketDark = pat(S('#8494b0', '#667692', '#4c5a76', '#36425a'), shine(0.65, 0.3));
 
 // Emissive glowing chartreuse-green crab eyes & glowing mechanical/thruster cores
 const eyeGlow = glow(S('#f8ffe0', '#c8ff80', '#7ee448', '#48b024'));
