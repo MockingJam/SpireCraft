@@ -98,7 +98,7 @@ const haloRing = Array.from({ length: 8 }, (_, k) => {
   return [
     rotBox('halo_arc_' + k, 'halo', [cx, cy, arcZ], [3, 12, 2], [0, 0, -deg], mitreGold),
     rotBox('halo_ray_' + k, 'halo', [rxOut, ryOut, arcZ], [3, 2, 1], [0, 0, -deg], chainGold),
-    rotBox('halo_glyph_' + k, 'halo', [gx, gy, 5.6], [2, 2, 1], [0, 0, -(deg + 22)], goldGlow),
+    rotBox('halo_glyph_' + k, 'halo', [gx, gy, 6.1], [2, 2, 1], [0, 0, -(deg + 22)], goldGlow),
   ];
 }).flat();
 
@@ -107,10 +107,10 @@ const goldenRoots = Array.from({ length: 6 }, (_, i) => {
   const deg = i * 60 + 15;
   const rad = deg * Math.PI / 180;
   const x1 = Math.cos(rad) * 7.5, z1 = Math.sin(rad) * 7.5;
-  const x2 = Math.cos(rad) * 11.5, z2 = Math.sin(rad) * 11.5;
+  const x2 = Math.cos(rad) * 11, z2 = Math.sin(rad) * 11;
   return [
     rotBox('root_a_' + i, 'stone', [x1, 2.2, z1], [7, 2, 2], [0, -deg, -18], chainGold),
-    rotBox('root_b_' + i, 'stone', [x2, 0.8, z2], [5, 1, 1], [0, -deg + 14, -6], chainGold),
+    rotBox('root_b_' + i, 'stone', [x2, 1, z2], [5, 1, 1], [0, -deg + 14, -6], chainGold),
   ];
 }).flat();
 
@@ -198,8 +198,8 @@ const bones = [
   rotBox('mitre_l', 'head', [-4.2, 44.5, 0], [2, 16, 8], [0, 0, -14], mitreGold),
   rotBox('mitre_r', 'head', [4.2, 44.5, 0], [2, 16, 8], [0, 0, 14], mitreGold),
   rotBox('mitre_back', 'head', [0, 44, 3.8], [7, 15, 2], [-8, 0, 0], mitreGold),
-  rotBox('mitre_peak', 'head', [0, 52.8, 0.2], [4, 5, 4], [0, 45, 0], mitreGold),
-  rotBox('mitre_finial', 'head', [0, 56.2, 0.2], [2, 3, 2], [0, 45, 0], goldGlow),
+  rotBox('mitre_peak', 'head', [0, 51.8, 1], [4, 5, 4], [0, 45, 0], mitreGold),
+  rotBox('mitre_finial', 'head', [0, 55.2, 1], [2, 3, 2], [0, 45, 0], goldGlow),
 
   // ======================== SIX FLOWING RIBBON-ARMS (ALL 12 REQUIRED BONES!) ========================
   // Top pair: sweeping gracefully high upward; Mid pair: poised wide; Low pair: resting gracefully near knees!

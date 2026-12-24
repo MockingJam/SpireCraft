@@ -4,7 +4,8 @@
 // through wriggling ringed segments with subtle olive-amber creases to a pointed fleshy tail tip.
 //
 // Required animated bones (SpireMobModel.scripted): body (root), head, seg_1..seg_4 (wave in yRot), jaw.
-// Size target: STS2 [151, 169] -> ~0.76 tall x 0.85 long blocks (~10 px tall x 20 px long at ~1.1x scale).
+// Size target (sizes.js, re-measured 2026-12-23): 129 x 146 px -> 0.67 tall x 0.75 long blocks: a stubby grub, barely longer
+// than it is tall. The rings are short and coil sideways, so the body does not trail out behind it.
 const { S, pat, all, spots, shine, B } = require('../kit2');
 
 // Plump buttery-yellow grub skin: smooth warm-yellow-to-amber-olive ramp + clean segment creases & glossy shine
@@ -39,30 +40,30 @@ const bones = [
     name: 'body',
     pivot: [0, 4, -2],
     cubes: [
-      B([-4, 0, -5], [8, 7, 6], grub, { faceMat: { down: grubBelly } }),
+      B([-4, 0, -4], [8, 7, 5], grub, { faceMat: { down: grubBelly } }),
       // Rounded dorsal hump + lateral fleshy bulge so silhouette reads plump, not rectangular
-      B([-3, 7, -4.5], [6, 2, 5], bumpM),
-      B([-4.5, 1.5, -4], [9, 4, 4], grub),
+      B([-3, 7, -3.5], [6, 2, 4], bumpM),
+      B([-4.5, 1.5, -3], [9, 4, 3], grub),
     ],
   },
   // Bold 9x9 symmetric toothy circular maw facing forward & slightly upward (tracks player & lunges!)
   {
     name: 'head',
     parent: 'body',
-    pivot: [0, 4.5, -5],
+    pivot: [0, 4.5, -4],
     rot: [-6, 0, 0],
     cubes: [
-      B([-4.5, 0.5, -8], [9, 9, 3], lipM, { detail: { north: mawDetail } }),
-      B([-3.5, 8.8, -7.5], [7, 1, 3], grub),
+      B([-4.5, 0.5, -6], [9, 9, 3], lipM, { detail: { north: mawDetail } }),
+      B([-3.5, 8.8, -5.5], [7, 1, 2], grub),
     ],
   },
   // Subtle fleshy chin/lower lip jaw bone (moves slightly in idle gape)
   {
     name: 'jaw',
     parent: 'head',
-    pivot: [0, 1.8, -7],
+    pivot: [0, 1.8, -5],
     cubes: [
-      B([-3, 0.7, -8.3], [6, 1, 2], lipM),
+      B([-3, 0.7, -6.3], [6, 1, 2], lipM),
     ],
   },
   // Sinuous tapering ringed body segments trailing in a lively wriggling S-curve & gentle arch
@@ -70,39 +71,39 @@ const bones = [
     name: 'seg_1',
     parent: 'body',
     pivot: [0, 3.5, 0.5],
-    rot: [-4, 14, 0],
+    rot: [0, 20, 0],
     cubes: [
-      B([-3.5, 0, 0.5], [7, 7, 5], grub, { faceMat: { down: grubBelly } }),
-      B([-2.5, 7, 1], [5, 1, 4], bumpM),
+      B([-3.5, 0, 0.5], [7, 7, 3], grub, { faceMat: { down: grubBelly } }),
+      B([-2.5, 7, 1], [5, 1, 2], bumpM),
     ],
   },
   {
     name: 'seg_2',
     parent: 'seg_1',
-    pivot: [0, 3, 5],
-    rot: [6, -18, 0],
+    pivot: [0, 3, 3],
+    rot: [0, 26, 0],
     cubes: [
-      B([-3, 0, 5], [6, 6, 5], grub, { faceMat: { down: grubBelly } }),
-      B([-2, 6, 5.5], [4, 1, 4], bumpM),
+      B([-3, 0, 3], [6, 6, 3], grub, { faceMat: { down: grubBelly } }),
+      B([-2, 6, 3.5], [4, 1, 2], bumpM),
     ],
   },
   {
     name: 'seg_3',
     parent: 'seg_2',
-    pivot: [0, 2, 9.5],
-    rot: [4, -14, 0],
+    pivot: [0, 2, 5.5],
+    rot: [0, 34, 0],
     cubes: [
-      B([-2, 0, 9.5], [4, 4, 4], grub, { faceMat: { down: grubBelly } }),
+      B([-2, 0, 5.5], [4, 4, 3], grub, { faceMat: { down: grubBelly } }),
     ],
   },
   {
     name: 'seg_4',
     parent: 'seg_3',
-    pivot: [0, 1.5, 13],
-    rot: [4, 14, 0],
+    pivot: [0, 1.5, 8],
+    rot: [0, 36, 0],
     cubes: [
-      B([-1.5, 0, 13], [3, 3, 3], grub),
-      B([-1, 0.5, 15.5], [2, 2, 2], lipM),
+      B([-1.5, 0, 8], [3, 3, 2], grub),
+      B([-1, 0.5, 9.5], [2, 2, 2], lipM),
     ],
   },
 ];

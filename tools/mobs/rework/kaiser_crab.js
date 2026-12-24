@@ -148,7 +148,7 @@ const bones = [
   rotBox('crusher_wrist', 'claw_crusher', [29, 7.5, -31.5], [9, 9, 6], [0, -6, 0], crusherSteel),
   // Colossal armored mechanical crusher capsule (beveled layered plating + glowing cyan core seams + pale steel face)
   { name: 'crusher_capsule', parent: 'claw_crusher', pivot: [30, 8, -44], rot: [0, -6, 0], cubes: [
-    B([23, 2, -53], [14, 13, 18], crusherSteel),                       // colossal central steel capsule
+    B([23, 2, -53], [14, 13, 20], crusherSteel),                       // colossal central steel capsule
     B([24.5, 15.1, -51], [11, 2, 14], crusherDark),                    // beveled upper carapace deck
     B([24.5, 0.2, -51], [11, 2, 14], crusherDark),                     // beveled lower skid plate
     B([22, 4, -50], [1, 9, 13], goldTrim),                             // inner gilded armor ribs

@@ -132,7 +132,7 @@ const bones = [
   ] },
   { name: 'tent_4', parent: 'body', pivot: [0, 18, 0], cubes: [
     // Inner belly curtain hanging beneath the stone ribcage
-    B([-8, 1, -1], [16, 17, 0], waterDeep, { mask: fallMask(37) }),
+    B([-8, 1, -1], [16, 19, 0], waterDeep, { mask: fallMask(37) }),
   ] },
 ];
 

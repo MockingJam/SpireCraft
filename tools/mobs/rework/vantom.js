@@ -78,9 +78,9 @@ const bones = [
     B([-14, 9, -4], [4, 7, 4], inkDeep),
     B([-15.2, 18.5, -3], [1, 2, 2], blisterGlow),
   ] },
-  rotBox('claw_l0', 'arm_l', [-13.5, 7, -5.5], [1, 5, 2], [32, 0, -10], bladeEdge),
-  rotBox('claw_l1', 'arm_l', [-12, 6.5, -5.8], [1, 6, 2], [28, 0, 0], bladeEdge),
-  rotBox('claw_l2', 'arm_l', [-10.5, 7, -5.2], [1, 5, 2], [30, 0, 12], bladeEdge),
+  rotBox('claw_l0', 'arm_l', [-13.5, 7.5, -4.4], [1, 5, 2], [-32, 0, -10], bladeEdge),
+  rotBox('claw_l1', 'arm_l', [-12, 7, -4.6], [1, 6, 2], [-28, 0, 0], bladeEdge),
+  rotBox('claw_l2', 'arm_l', [-10.5, 7.5, -4.2], [1, 5, 2], [-30, 0, 12], bladeEdge),
 
   // Iconic towering RIGHT ink whip-tentacle rising behind the shoulder, arching over the head into a SEAMLESS chained curved sickle!
   // Every segment's pivot sits strictly at the tip of the previous segment in unrotated coordinates (along +Y), so it ALWAYS stays seamlessly joined!

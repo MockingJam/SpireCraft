@@ -86,7 +86,7 @@ const legs = [['leg_l', -1], ['leg_r', 1]].flatMap(([n, s]) => {
         // Three-toed clawed avian foot grounded flat at y = 0
         B([lx - 2, 0, -2.5], [4, 2, 5], birdSkin),
         B([lx - 2, 0, -4.5], [1, 1, 2], stoneChisel),
-        B([lx - 0.5, 0, -5], [1, 1, 2], stoneChisel),
+        B([lx - 0.5, 0, -5], [1, 1, 3], stoneChisel),
         B([lx + 1, 0, -4.5], [1, 1, 2], stoneChisel),
       ],
     },

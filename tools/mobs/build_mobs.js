@@ -10,6 +10,7 @@ const { writePng } = require('../png');
 // MOB_SPEC=<file> (a module exporting { name: spec }) and MOB_TEX=<dir/>: preview one draft spec without touching the
 // real textures or MobLayers.java (tools/mobs/preview_one.js; used by the Codex modelling loop).
 const specs = process.env.MOB_SPEC ? require(require('path').resolve(process.env.MOB_SPEC)) : require('./specs');
+require('./tidy').separate(specs);   // no two overlapping faces in one plane (Z-fighting)
 
 const ROOT = REPO_ROOT + '';
 const TEX = process.env.MOB_TEX || ROOT + 'src/main/resources/assets/spirecraft/textures/entity/';

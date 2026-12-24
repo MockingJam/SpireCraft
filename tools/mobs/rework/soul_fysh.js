@@ -109,7 +109,7 @@ const bones = [
 
   // Sculpted denser abyssal head block (overlaps shell slightly at z=-10.8 without coplanar wall!)
   { name: 'head', parent: 'body', pivot: [0, 16, -11.5], cubes: [
-    B([-5.5, 7.5, -17], [11, 18, 6], headSkin),
+    B([-5.5, 7.5, -17], [11, 18, 7], headSkin),
     B([-3.5, 11, -18.2], [7, 7, 2], mouthDark),
     // Protruding glowing golden-ringed side eyes (z -16.6..-11.6, strictly forward of head back z=-11!)
     B([-6.2, 17, -16.6], [1, 5, 5], eyeGlowM, { detail: { east: eyeDetail(true) } }),

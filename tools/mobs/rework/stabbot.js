@@ -65,7 +65,7 @@ const legs = [['leg_l', -1], ['leg_r', 1]].flatMap(([n, s]) => {
         // Brass hip axle
         B([lx - 1, 5.5, -1], [2, 2, 2], brassTrim),
         // Upper strut & knee collar
-        B([lx - 1, 1.5, -1], [2, 4, 2], darkIron),
+        B([lx - 1, 0.5, -1], [2, 5, 2], darkIron),
         B([lx - 1.5, 3, -1.5], [3, 1, 3], brassTrim),
         // Wide grounded steel stabilizer foot + front/back toe claws (y = 0..1.5)
         B([lx - 1.5, 0, -2.5], [3, 1, 5], darkIron),

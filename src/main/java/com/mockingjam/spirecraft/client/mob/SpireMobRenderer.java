@@ -23,12 +23,15 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 public class SpireMobRenderer<T extends Mob> extends MobRenderer<T, SpireMobRenderState, SpireMobModel> {
     private final ResourceLocation texture;
     private final float scale;
+    /** How high a floating monster is drawn off the ground, in blocks (0 for the ones that stand). */
+    private final float lift;
 
     private SpireMobRenderer(EntityRendererProvider.Context ctx, Spec spec) {
         super(ctx, new SpireMobModel(ctx.bakeLayer(spec.layer), spec.kind, spec.translucent ? RenderType::entityTranslucent : RenderType::entityCutoutNoCull,
                 spec.kind == SpireMobModel.Kind.SCRIPTED ? com.mockingjam.spirecraft.mob.ScriptedDefs.get(spec.name) : null), spec.shadow);
         this.texture = SpireCraft.id("textures/entity/" + spec.name + ".png");
         this.scale = com.mockingjam.spirecraft.mob.MobSizes.scale(spec.name, spec.scale);   // sizes against the player (tools/mobs/sizes.js)
+        this.lift = com.mockingjam.spirecraft.mob.MobSizes.lift(spec.name);
         this.shadowRadius = Math.min(3.0F, com.mockingjam.spirecraft.mob.MobSizes.width(spec.name, spec.shadow / 0.6F) * 0.6F);
         if (spec.glow) {
             RenderType glow = RenderType.eyes(SpireCraft.id("textures/entity/" + spec.name + "_glow.png"));
@@ -67,7 +70,9 @@ public class SpireMobRenderer<T extends Mob> extends MobRenderer<T, SpireMobRend
 
     @Override
     protected void scale(SpireMobRenderState state, PoseStack pose) {
-        float s = state.small ? scale * 0.5F : scale;
+        boolean settled = (state.scriptedState & (com.mockingjam.spirecraft.mob.ScriptedMonster.ASLEEP | com.mockingjam.spirecraft.mob.ScriptedMonster.DOWN)) != 0;
+        if (lift > 0 && !settled) pose.translate(0, -lift, 0);   // y points down here; asleep or knocked down it rests on the ground
+        float s = state.small ? scale * SpireSlime.SMALL_SCALE : scale;
         if (s != 1) pose.scale(s, s, s);
     }
 

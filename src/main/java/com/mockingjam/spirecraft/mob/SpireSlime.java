@@ -29,6 +29,8 @@ public class SpireSlime extends SpireMonster {
     public static final int TACKLE = 1;
     public static final float BIG_DAMAGE = 3.0F, SMALL_DAMAGE = 1.5F;
     public static final float BIG_HEALTH = 16.0F, SMALL_HEALTH = 6.0F;
+    /** A small slime against a medium one, as in STS2 (tools/mobs/sizes.js); the renderer draws it at the same size. */
+    public static final float SMALL_SCALE = 0.6F;
 
     private final boolean leaf;
 
@@ -71,7 +73,7 @@ public class SpireSlime extends SpireMonster {
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-        return super.getDefaultDimensions(pose).scale(isSmall() ? 0.5F : 1.0F);
+        return super.getDefaultDimensions(pose).scale(isSmall() ? SMALL_SCALE : 1.0F);
     }
 
     @Override
