@@ -37,6 +37,8 @@ public class ModItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
         tag(ModMaterials.ORICHALCUM_ARMOR).add(ModItems.ORICHALCUM_HELMET.get(), ModItems.ORICHALCUM_CHESTPLATE.get(),
                 ModItems.ORICHALCUM_LEGGINGS.get(), ModItems.ORICHALCUM_BOOTS.get());
 
+        tag(ModMaterials.STRIKES).add(ModItems.REGENT_STRIKE.get(), ModItems.CLEAVER.get()).addTag(ItemTags.SWORDS);
+
         // Phase 6 weapons v2: melee weapons take sword enchantments; everything with durability takes Unbreaking/Mending
         for (var tag : List.of(ItemTags.SWORD_ENCHANTABLE, ItemTags.SHARP_WEAPON_ENCHANTABLE, ItemTags.WEAPON_ENCHANTABLE, ItemTags.FIRE_ASPECT_ENCHANTABLE)) {
             tag(tag).add(ModItems.SOVEREIGN_BLADE.get(), ModItems.CRESCENT_SPEAR.get(), ModItems.HEIRLOOM_HAMMER.get(), ModItems.REGENT_STRIKE.get(), ModItems.PHOTON_CUT.get(), ModItems.SCYTHE.get(), ModItems.SCOURGE.get(), ModItems.POISONED_DAGGER.get(), ModItems.INK_DAGGER.get(), ModItems.SNAKEBITE.get(), ModItems.CLEAVER.get(), ModItems.MORNING_STAR.get(), ModItems.INFERNAL_BLADE.get(), ModItems.BLOODLETTING_DAGGER.get(), ModItems.BLUDGEON.get());

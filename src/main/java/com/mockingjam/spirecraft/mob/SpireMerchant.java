@@ -1,10 +1,14 @@
 package com.mockingjam.spirecraft.mob;
 
 import com.mockingjam.spirecraft.alchemy.ModPotions;
+import com.mockingjam.spirecraft.item.RelicItem;
+import com.mockingjam.spirecraft.item.RelicPouchItem;
 import com.mockingjam.spirecraft.registry.ModItems;
+import com.mockingjam.spirecraft.relic.RelicEvents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.WanderingTrader;
@@ -20,14 +24,17 @@ import net.minecraftforge.registries.RegistryObject;
 
 /**
  * The Merchant (STS2 The Merchant, docs/design/structures.md §3): comes and goes like the wandering trader
- * (MerchantSpawner), and sells a random spread of the Spire's goods for emeralds - potions, one or two relics and some
- * materials. Every offer has a few uses and is never restocked: new goods come with the next visit.
+ * (MerchantSpawner), and sells a random spread of the Spire's goods for emeralds - potions, a few relics and some
+ * materials. Every offer has a few uses and is never restocked: new goods come with the next visit. Now and then a
+ * customer badge comes free with a relic (docs/design/relics.md).
  * <p>
  * He sits on his rug (no wandering, the rug keeps its heading) and only turns his head. Once per visit he also takes a
  * curse off an item (STS2's card removal: one per Merchant): sneak + right-click him holding a cursed item, 10 emeralds.
+ * A relic pouch with Royal Poison in it counts as cursed.
  */
 public class SpireMerchant extends WanderingTrader {
     public static final int PURGE_PRICE = 10;
+    public static final float BADGE_CHANCE = 0.1F;
     private boolean purged;
 
     public SpireMerchant(EntityType<? extends WanderingTrader> type, Level level) {
@@ -80,11 +87,11 @@ public class SpireMerchant extends WanderingTrader {
     }
 
     public static boolean cursed(ItemStack stack) {
-        return net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet().stream()
+        return RelicPouchItem.holds(stack, ModItems.ROYAL_POISON.get()) || net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet().stream()
                 .anyMatch(h -> h.is(net.minecraft.tags.EnchantmentTags.CURSE));
     }
 
-    /** Takes one curse off the item, for {@link #PURGE_PRICE} emeralds, once per visit. Returns whether it did. */
+    /** Takes one curse off the item (or Royal Poison out of the pouch), for {@link #PURGE_PRICE} emeralds, once per visit. Returns whether it did. */
     public boolean purge(net.minecraft.world.entity.player.Player player, ItemStack stack) {
         var msg = (java.util.function.Function<String, net.minecraft.network.chat.Component>) k -> net.minecraft.network.chat.Component.translatable(k, PURGE_PRICE);
         if (purged) { player.displayClientMessage(msg.apply("spirecraft.merchant.purge_used"), true); return false; }
@@ -96,14 +103,27 @@ public class SpireMerchant extends WanderingTrader {
         }
         var curse = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet().stream()
                 .filter(h -> h.is(net.minecraft.tags.EnchantmentTags.CURSE)).findFirst();
-        if (curse.isEmpty()) return false;
+        var lifted = curse.isPresent() ? curse.get().value().description() : new ItemStack(ModItems.ROYAL_POISON.get()).getHoverName();
+        if (curse.isPresent()) net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(stack, m -> m.removeIf(h -> h.equals(curse.get())));
+        else {
+            // an open pouch would write its old contents back
+            if (player.containerMenu instanceof com.mockingjam.spirecraft.item.RelicPouchMenu) player.closeContainer();
+            if (!RelicPouchItem.remove(stack, ModItems.ROYAL_POISON.get())) return false;
+        }
         if (!free) net.minecraft.world.ContainerHelper.clearOrCountMatchingItems(inv, i -> i.is(Items.EMERALD), PURGE_PRICE, false);
-        net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(stack, m -> m.removeIf(h -> h.equals(curse.get())));
         purged = true;
         playSound(net.minecraft.sounds.SoundEvents.GRINDSTONE_USE, 1.0F, 1.0F);
         playSound(net.minecraft.sounds.SoundEvents.WANDERING_TRADER_YES, 1.0F, 1.0F);
-        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("spirecraft.merchant.purged", curse.get().value().description()), true);
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("spirecraft.merchant.purged", lifted), true);
         return true;
+    }
+
+    /** A relic sold: one time in ten the Wongo badge comes with it. */
+    @Override
+    public void notifyTrade(MerchantOffer offer) {
+        super.notifyTrade(offer);
+        if (getTradingPlayer() != null && offer.getResult().getItem() instanceof RelicItem && getRandom().nextFloat() < BADGE_CHANCE)
+            getTradingPlayer().getInventory().placeItemBackInInventory(new ItemStack(ModItems.WONGO_BADGE.get()));
     }
 
     @Override
@@ -121,13 +141,16 @@ public class SpireMerchant extends WanderingTrader {
     private static final List<RegistryObject<net.minecraft.world.item.alchemy.Potion>> POTIONS = List.of(ModPotions.STRENGTH, ModPotions.DEXTERITY,
             ModPotions.BLOCK, ModPotions.LIQUID_BRONZE, ModPotions.LUCKY_TONIC, ModPotions.BLOOD, ModPotions.FLEX, ModPotions.WEAK,
             ModPotions.VULNERABLE, ModPotions.POISON, ModPotions.FYSH_OIL, ModPotions.LONG_STRENGTH, ModPotions.LONG_DEXTERITY);
-    private static final List<RegistryObject<Item>> COMMON_RELICS = List.of(ModItems.ANCHOR, ModItems.VAJRA, ModItems.ODDLY_SMOOTH_STONE,
-            ModItems.BAG_OF_MARBLES, ModItems.RED_MASK, ModItems.BRONZE_SCALES, ModItems.BLOOD_VIAL, ModItems.RED_SKULL);
-    private static final List<RegistryObject<Item>> UNCOMMON_RELICS = List.of(ModItems.PEN_NIB, ModItems.MERCURY_HOURGLASS);
+    private static final List<RegistryObject<Item>> COMMON_RELICS = Stream.concat(RelicEvents.COMMON.stream(), Stream.of(ModItems.RED_SKULL)).toList();
     private static final List<RegistryObject<Item>> RARE_RELICS = List.of(ModItems.TUNGSTEN_ROD, ModItems.SHURIKEN, ModItems.LIZARD_TAIL);
+    private static final List<RegistryObject<Item>> SHOP_RELICS = List.of(ModItems.BELT_BUCKLE, ModItems.MYSTIC_LIGHTER);
 
     private static MerchantOffer sell(int emeralds, ItemStack result, int uses) {
         return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), Optional.empty(), result, uses, 1, 0.05F);
+    }
+
+    private static MerchantOffer sellRelic(int emeralds, List<RegistryObject<Item>> from, RandomSource r) {
+        return sell(emeralds, new ItemStack(from.get(r.nextInt(from.size())).get()), 1);
     }
 
     private static <T> List<T> pick(List<T> from, int n, RandomSource r) {
@@ -141,10 +164,12 @@ public class SpireMerchant extends WanderingTrader {
         MerchantOffers offers = new MerchantOffers();
         for (var potion : pick(POTIONS, 3 + r.nextInt(3), r))
             offers.add(sell(4 + r.nextInt(5), PotionContents.createItemStack(Items.POTION, ModPotions.holder(potion)), 2));
-        // relics: one common for sure, sometimes an uncommon, rarely a rare
-        offers.add(sell(12 + r.nextInt(7), new ItemStack(COMMON_RELICS.get(r.nextInt(COMMON_RELICS.size())).get()), 1));
-        if (r.nextInt(2) == 0) offers.add(sell(20 + r.nextInt(9), new ItemStack(UNCOMMON_RELICS.get(r.nextInt(UNCOMMON_RELICS.size())).get()), 1));
-        if (r.nextInt(5) == 0) offers.add(sell(30 + r.nextInt(11), new ItemStack(RARE_RELICS.get(r.nextInt(RARE_RELICS.size())).get()), 1));
+        // relics: one common for sure, sometimes an uncommon or a shop relic, rarely a rare; at times a Wongo ticket
+        offers.add(sellRelic(12 + r.nextInt(7), COMMON_RELICS, r));
+        if (r.nextInt(2) == 0) offers.add(sellRelic(20 + r.nextInt(9), RelicEvents.UNCOMMON, r));
+        if (r.nextInt(5) == 0) offers.add(sellRelic(30 + r.nextInt(11), RARE_RELICS, r));
+        if (r.nextInt(2) == 0) offers.add(sellRelic(20 + r.nextInt(9), SHOP_RELICS, r));
+        if (r.nextInt(4) == 0) offers.add(sellRelic(15 + r.nextInt(5), List.of(ModItems.WONGOS_MYSTERY_TICKET), r));
         // materials
         List<MerchantOffer> mats = List.of(
                 sell(3, new ItemStack(ModItems.BRIMSTONE.get(), 2), 4),

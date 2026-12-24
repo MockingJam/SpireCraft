@@ -75,8 +75,7 @@ public final class GloryEffectEvents {
                 if (inst.getEffect().value().getCategory() != MobEffectCategory.BENEFICIAL || inst.isInfiniteDuration() || inst.getDuration() <= 20) continue;
                 rewriting = true;
                 try {
-                    p.removeEffect(inst.getEffect());
-                    p.addEffect(new MobEffectInstance(inst.getEffect(), inst.getDuration() - 20, inst.getAmplifier(), inst.isAmbient(), inst.isVisible(), inst.showIcon()));
+                    ModEffects.replace(p, new MobEffectInstance(inst.getEffect(), inst.getDuration() - 20, inst.getAmplifier(), inst.isAmbient(), inst.isVisible(), inst.showIcon()));
                 } finally {
                     rewriting = false;
                 }

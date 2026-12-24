@@ -45,7 +45,7 @@
 | 结构 | 50 | 各群系的营地、遗迹、村落、码头、灯塔、巢穴等；五位角色的建筑 9 处；荣耀（Glory）建筑 13 处，分布在主世界、下界和末地 |
 | 状态效果 | 28 | 力量、敏捷、缓冲、人工制品、荆棘、虚弱、易伤、脆弱、中毒、灾厄、无实体，以及三种充能球、荣耀的诅咒类效果等 |
 | 药水 | 21 个注册 | 约 14 种基础药水及其延长版、强化版，走原版酿造台；喷溅、滞留、药箭都能用 |
-| 遗物 | 14 件 + 遗物袋 | STS2 共 315 件，其余的分拣见 [relics_triage.md](docs/design/relics_triage.md) |
+| 遗物 | 78 件（含先古之民的 32 件）+ 遗物袋 | STS2 共 315 件，其余的分拣见 [relics_triage.md](docs/design/relics_triage.md) |
 | 武器 | 28 件 | 铁甲战士 6、静默猎手 6、储君 5、亡灵契约师 5、故障机器人 6，多数带右键技能 |
 | 材料与装备 | 4 种矿石 | 黑钨矿（主世界）、奥利哈钢矿（深层）、硫磺矿（下界）、熔岩石；钨合金和奥利哈钢两套盔甲，一套奥利哈钢工具；星系尘埃、橙色团块、核心晶体等 |
 | 食物 | 5 种 | 草莓、梨、芒果（第一次吃会永久提高生命上限）、带骨肉、紫水晶茄子 |
@@ -147,6 +147,7 @@ CI 不会运行游戏，也不检查 `src/generated` 是否和 datagen 一致。
 | `node tools/mobs/build_mobs.js` | 根据 `tools/mobs/specs*.js` 生成生物模型 `client/model/MobLayers.java` 和实体贴图，**不要手改这些生成结果** |
 | `node tools/structures/build.js` | 生成结构 NBT 模板和战利品表，写入 `src/main/resources` |
 | `node tools/gen_commands_doc.js` | 根据模组数据重新生成 [docs/COMMANDS.md](docs/COMMANDS.md) |
+| `node tools/draw_pixel_art_node.js <原版资源解压目录> <名称,…>` | 不开 Blockbench 渲染 `tools/pixel_art_defs.js` 里的贴图；`--sheet` 出预览图，`--check` 只和仓库里的贴图比对 |
 | `pwsh tools/selftest.ps1` | 用 `runServer` 在临时目录里运行 `dev/SelfTest`（环境变量 `SPIRECRAFT_SELFTEST=1`） |
 | `pwsh tools/shots.ps1 <脚本>` | 用 `runClient` 按脚本自动截图（`dev/ClientShots`，环境变量 `SPIRECRAFT_SHOTS`），输出到 `run/screenshots/` |
 

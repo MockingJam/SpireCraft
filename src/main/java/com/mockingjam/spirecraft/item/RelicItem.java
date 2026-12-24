@@ -18,7 +18,7 @@ public class RelicItem extends Item {
     /** STS2 relic rarities. */
     public enum Tier {
         STARTER(ChatFormatting.GRAY), COMMON(ChatFormatting.WHITE), UNCOMMON(ChatFormatting.AQUA), RARE(ChatFormatting.GOLD),
-        SHOP(ChatFormatting.GREEN), EVENT(ChatFormatting.LIGHT_PURPLE), ANCIENT(ChatFormatting.DARK_PURPLE);
+        SHOP(ChatFormatting.GREEN), EVENT(ChatFormatting.LIGHT_PURPLE), ANCIENT(ChatFormatting.DARK_PURPLE), SPECIAL(ChatFormatting.YELLOW);
 
         public final ChatFormatting color;
 

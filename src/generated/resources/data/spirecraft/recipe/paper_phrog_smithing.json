@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "minecraft:lily_pad",
+  "base": "minecraft:paper",
+  "result": {
+    "components": {
+      "!minecraft:banner_patterns": {},
+      "!minecraft:base_color": {},
+      "!minecraft:bundle_contents": {},
+      "!minecraft:custom_name": {},
+      "!minecraft:damage": {},
+      "!minecraft:dyed_color": {},
+      "!minecraft:fireworks": {},
+      "!minecraft:instrument": {},
+      "!minecraft:trim": {},
+      "minecraft:enchantments": {},
+      "minecraft:repair_cost": 0
+    },
+    "id": "spirecraft:paper_phrog"
+  },
+  "template": "spirecraft:relic_fragment"
+}

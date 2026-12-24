@@ -147,6 +147,7 @@ public final class SelfTest {
         contentChecks();
         consumableChecks();
         relicChecks();
+        RelicTest.plan();
         weaponChecks();
         rangedChecks();
         biomeChecks();
@@ -514,7 +515,8 @@ public final class SelfTest {
             while (h < 30 && (s.getBlockState(g.above(h)).is(ModBlocks.GNARLWOOD.log.get()) || s.getBlockState(g.above(h).east()).is(ModBlocks.GNARLWOOD.log.get())
                     || s.getBlockState(g.above(h).east(2)).is(ModBlocks.GNARLWOOD.log.get()) || s.getBlockState(g.above(h).west()).is(ModBlocks.GNARLWOOD.log.get())
                     || s.getBlockState(g.above(h).north()).is(ModBlocks.GNARLWOOD.log.get()) || s.getBlockState(g.above(h).south()).is(ModBlocks.GNARLWOOD.log.get())
-                    || s.getBlockState(g.above(h).south().east()).is(ModBlocks.GNARLWOOD.log.get()))) h++;
+                    || s.getBlockState(g.above(h).south().east()).is(ModBlocks.GNARLWOOD.log.get())
+                    || s.getBlockState(g.above(h).south(2)).is(ModBlocks.GNARLWOOD.log.get()))) h++; // where two kinks to the south take the trunk
             report("tall gnarlwood is 8-13 high (got " + h + ")", h >= 8 && h <= 13);
             // quicksand: something standing in it barely moves
             BlockPos q = b.blockPosition().north(12);
@@ -1209,7 +1211,7 @@ public final class SelfTest {
     }
 
     // ---------------------------------------------------------------- phase 5: relics
-    private static ItemStack pouchWith(Item... relics) {
+    static ItemStack pouchWith(Item... relics) {
         ItemStack pouch = new ItemStack(ModItems.RELIC_POUCH.get());
         for (Item relic : relics) RelicPouchItem.insert(pouch, new ItemStack(relic));
         return pouch;
@@ -1352,18 +1354,18 @@ public final class SelfTest {
 
         // Relics in vanilla chests
         step(0, s -> {
-            check("dungeon: common relic rate ~12% (x100)", 100f * lootRateAny(s, BuiltInLootTables.SIMPLE_DUNGEON,
-                    ModItems.ANCHOR.get(), ModItems.VAJRA.get(), ModItems.ODDLY_SMOOTH_STONE.get(), ModItems.BAG_OF_MARBLES.get(),
-                    ModItems.RED_MASK.get(), ModItems.BRONZE_SCALES.get(), ModItems.BLOOD_VIAL.get()), 12f, 6f);
-            check("fortress: ironclad relic rate ~15% (x100)", 100f * lootRateAny(s, BuiltInLootTables.NETHER_BRIDGE,
-                    ModItems.BURNING_BLOOD.get(), ModItems.RED_SKULL.get()), 15f, 6f);
-            check("ancient city: rare relic rate ~8% (x100)", 100f * lootRateAny(s, BuiltInLootTables.ANCIENT_CITY,
-                    ModItems.SHURIKEN.get(), ModItems.LIZARD_TAIL.get()), 8f, 5f);
+            check("dungeon: common relic rate ~12% (x100)", 100f * lootRateAny(s, BuiltInLootTables.SIMPLE_DUNGEON, items(RelicEvents.COMMON)), 12f, 6f);
+            check("fortress: ironclad relic rate ~15% (x100)", 100f * lootRateAny(s, BuiltInLootTables.NETHER_BRIDGE, items(RelicEvents.IRONCLAD)), 15f, 6f);
+            check("ancient city: rare relic rate ~8% (x100)", 100f * lootRateAny(s, BuiltInLootTables.ANCIENT_CITY, items(RelicEvents.RARE)), 8f, 5f);
         });
     }
 
+    static Item[] items(List<RegistryObject<Item>> relics) {
+        return relics.stream().map(RegistryObject::get).toArray(Item[]::new);
+    }
+
     /** Fraction of 400 rolls of a chest table that contain any of the items. */
-    private static float lootRateAny(ServerLevel level, ResourceKey<LootTable> table, Item... items) {
+    static float lootRateAny(ServerLevel level, ResourceKey<LootTable> table, Item... items) {
         var loot = level.getServer().reloadableRegistries().getLootTable(table);
         var params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
         int hits = 0;
@@ -1632,7 +1634,7 @@ public final class SelfTest {
         return hits / 400f;
     }
 
-    private static void check(String name, float actual, float expected, float tolerance) {
+    static void check(String name, float actual, float expected, float tolerance) {
         report(name + " (expected " + expected + "±" + tolerance + ", got " + actual + ")", Math.abs(actual - expected) <= tolerance);
     }
 
@@ -1667,7 +1669,7 @@ public final class SelfTest {
     }
 
     /** Same approach as vanilla GameTestHelper#makeMockServerPlayerInLevel, but survival. */
-    private static ServerPlayer mockPlayer(ServerLevel level) {
+    static ServerPlayer mockPlayer(ServerLevel level) {
         var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "selftest"), false);
         ServerPlayer p = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -1693,11 +1695,11 @@ public final class SelfTest {
         step(5, s -> check(name, b.getAbsorptionAmount(), expected));
     }
 
-    private static void step(int waitTicks, Consumer<ServerLevel> action) {
+    static void step(int waitTicks, Consumer<ServerLevel> action) {
         STEPS.add(new Step(waitTicks, action));
     }
 
-    private static void reset(ServerLevel level) {
+    static void reset(ServerLevel level) {
         if (a != null) a.discard();
         if (b != null) b.discard();
         // Both golems stay inside the force-loaded chunk.
@@ -1729,11 +1731,11 @@ public final class SelfTest {
         return Math.abs(x - y) < 0.01f;
     }
 
-    private static void check(String name, float actual, float expected) {
+    static void check(String name, float actual, float expected) {
         report(name + " (expected " + expected + ", got " + actual + ")", near(actual, expected));
     }
 
-    private static void report(String name, boolean ok) {
+    static void report(String name, boolean ok) {
         SpireCraft.LOGGER.info("[SelfTest] {} {}", ok ? "PASS" : "FAIL", name);
         if (!ok) FAILURES.add(name);
     }

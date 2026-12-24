@@ -349,8 +349,8 @@ public class ScriptedMonster extends SpireMonster {
         if (have > 0) {
             var inst = p.getEffect(ModEffects.holder(real));
             int dur = inst == null ? 600 : inst.getDuration();
-            p.removeEffect(ModEffects.holder(real));
-            if (have > 1) p.addEffect(new MobEffectInstance(ModEffects.holder(real), dur, have - 2));
+            if (have > 1) ModEffects.replace(p, new MobEffectInstance(ModEffects.holder(real), dur, have - 2));
+            else p.removeEffect(ModEffects.holder(real));
             v[kind * 2]++;
         } else {
             ModEffects.addStacks(p, debt, 1, 20 * 60 * 10, 5);

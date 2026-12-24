@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "minecraft:gold_nugget",
+  "base": "minecraft:red_terracotta",
+  "result": {
+    "components": {
+      "!minecraft:banner_patterns": {},
+      "!minecraft:base_color": {},
+      "!minecraft:bundle_contents": {},
+      "!minecraft:custom_name": {},
+      "!minecraft:damage": {},
+      "!minecraft:dyed_color": {},
+      "!minecraft:fireworks": {},
+      "!minecraft:instrument": {},
+      "!minecraft:trim": {},
+      "minecraft:enchantments": {},
+      "minecraft:repair_cost": 0
+    },
+    "id": "spirecraft:akabeko"
+  },
+  "template": "spirecraft:relic_fragment"
+}

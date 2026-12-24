@@ -78,4 +78,17 @@ public class RelicPouchItem extends Item {
         }
         return false;
     }
+
+    /** Takes a relic out of the pouch, for good. Returns false if the stack is no pouch or does not hold it. */
+    public static boolean remove(ItemStack pouch, Item relic) {
+        if (!holds(pouch, relic)) return false;
+        NonNullList<ItemStack> items = load(pouch);
+        items.replaceAll(stack -> stack.is(relic) ? ItemStack.EMPTY : stack);
+        save(pouch, items);
+        return true;
+    }
+
+    public static boolean holds(ItemStack pouch, Item relic) {
+        return pouch.getItem() instanceof RelicPouchItem && load(pouch).stream().anyMatch(stack -> stack.is(relic));
+    }
 }

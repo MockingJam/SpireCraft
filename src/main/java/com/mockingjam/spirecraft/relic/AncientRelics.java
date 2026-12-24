@@ -38,8 +38,9 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * The 32 Ancient relics (docs/design/ancients.md §3): the "on pickup" ones fire when taken from an Ancient's gift
- * screen; the rest hook into the combat tracking of {@link RelicEvents}. Server thread only.
+ * The Ancient relics (docs/design/ancients.md §3): the "on pickup" ones fire when taken from an Ancient's gift screen; the
+ * rest hook into the combat tracking of {@link RelicEvents}, which also holds the Diamond Diadem, the Sai and the Throwing
+ * Axe. Server thread only.
  */
 public final class AncientRelics {
     private AncientRelics() {}
@@ -47,14 +48,12 @@ public final class AncientRelics {
     public static final int GOLDEN_PEARL_EMERALDS = 10, CURSED_PEARL_EMERALDS = 22, SIGNET_RING_EMERALDS = 40;
     public static final double OYSTER_HEALTH = 4, LOOMING_FRUIT_HEALTH = 6, SERE_TALON_HEALTH = -4;
     public static final int BUFF = RelicEvents.BUFF_DURATION;   // 30 s
-    public static final int DIADEM_ABSORPTION = 8, SAI_ABSORPTION = 2, SAI_MAX = 4;
     public static final float SHRYMP_CHANCE = 0.25F, SHRYMP_DAMAGE = 2.0F, TEARS_BONUS = 1.5F, COOKIE_HEAL = 2.0F;
 
     /** Per-player combat state for these relics. */
     static final class State {
-        long start, lastAttack;
+        long lastAttack;
         boolean firstAttackDone;
-        int turnsDone;
     }
 
     private static final Map<Player, State> STATE = new WeakHashMap<>();
@@ -155,19 +154,18 @@ public final class AncientRelics {
     }
 
     // ---------------------------------------------------------------- combat (called from RelicEvents)
-    static void combatStart(Player player, ServerLevel level, Set<Item> relics) {
+    /** Strength, Dexterity and Thorns go to the relics' own account, each relic held to its maximum (docs/design/relics.md). */
+    static void combatStart(Player player, ServerLevel level, Set<Item> relics, RelicStacks stacks, long now) {
         State st = state(player);
-        st.start = level.getGameTime();
-        st.lastAttack = st.start;
+        st.lastAttack = now;
         st.firstAttackDone = false;
-        st.turnsDone = 0;
         if (relics.contains(PHILOSOPHERS_STONE.get())) {
-            ModEffects.addStacks(player, ModEffects.STRENGTH, 2, BUFF, 99);
+            stacks.give(player, PHILOSOPHERS_STONE, ModEffects.STRENGTH, 2, 2);
             for (LivingEntity foe : foes(player, level, 8)) ModEffects.addStacks(foe, ModEffects.STRENGTH, 1, BUFF, 99);
         }
         if (relics.contains(SOZU.get())) {
-            ModEffects.addStacks(player, ModEffects.STRENGTH, 1, BUFF, 99);
-            ModEffects.addStacks(player, ModEffects.DEXTERITY, 1, BUFF, 99);
+            stacks.give(player, SOZU, ModEffects.STRENGTH, 1, 1);
+            stacks.give(player, SOZU, ModEffects.DEXTERITY, 1, 1);
         }
         if (relics.contains(PRISMATIC_GEM.get())) {
             var pool = List.of(MobEffects.SPEED, MobEffects.HASTE, MobEffects.JUMP_BOOST, MobEffects.REGENERATION, MobEffects.RESISTANCE);
@@ -177,53 +175,37 @@ public final class AncientRelics {
             for (LivingEntity foe : foes(player, level, 12)) foe.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0), player);
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, BUFF, 0));
         }
-        if (relics.contains(VERY_HOT_COCOA.get())) ModEffects.addStacks(player, ModEffects.STRENGTH, 2, Turns.ticks(2), 99);
-        if (relics.contains(DIAMOND_DIADEM.get())) {
-            player.setAbsorptionAmount(Math.max(player.getAbsorptionAmount(), DIADEM_ABSORPTION));
-        }
+        if (relics.contains(VERY_HOT_COCOA.get())) stacks.giveBriefly(player, ModEffects.STRENGTH, 2, Turns.ticks(2));
         if (relics.contains(DELICATE_FROND.get())) {
             var spire = List.of(ModEffects.STRENGTH, ModEffects.DEXTERITY, ModEffects.BUFFER, ModEffects.ARTIFACT, ModEffects.THORNS);
             if (level.random.nextInt(6) == 0) player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
-            else ModEffects.addStacks(player, spire.get(level.random.nextInt(spire.size())), 1, BUFF, 99);
+            else {
+                var effect = spire.get(level.random.nextInt(spire.size()));
+                if (RelicStacks.EFFECTS.contains(effect)) stacks.give(player, DELICATE_FROND, effect, 1, 1);
+                else ModEffects.addStacks(player, effect, 1, BUFF, 99);
+            }
         }
         if (relics.contains(BLOOD_SOAKED_ROSE.get())) {
-            ModEffects.addStacks(player, ModEffects.STRENGTH, 1, BUFF, 99);
+            stacks.give(player, BLOOD_SOAKED_ROSE, ModEffects.STRENGTH, 1, 1);
             player.addEffect(new MobEffectInstance(MobEffects.HASTE, BUFF, 0));
         }
         if (relics.contains(DISTINGUISHED_CAPE.get())) player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 60, 0));
     }
 
-    /** Every tick of a fight: per-turn relics (a turn = 3 s from the start of combat). */
-    static void combatTick(Player player, ServerLevel level) {
-        State st = state(player);
-        long now = level.getGameTime();
-        int turn = (int) ((now - st.start) / Turns.TICKS);   // 0 = first turn
-        if (turn <= st.turnsDone) return;
-        st.turnsDone = turn;
-        var relics = Relics.active(player);
-        if (relics.contains(PAELS_FLESH.get()) && turn >= 2) ModEffects.addStacks(player, ModEffects.STRENGTH, 1, BUFF, 3);
+    /** Turn {@code turn} of a fight begins: 1 after 3 s, 2 after 6 s and so on. */
+    static void turn(Player player, Set<Item> relics, int turn, RelicStacks stacks) {
+        if (relics.contains(PAELS_FLESH.get()) && turn >= 2) stacks.give(player, PAELS_FLESH, ModEffects.STRENGTH, 1, 3);
         if (relics.contains(PAELS_BLOOD.get())) player.heal(1.0F);
-        if (relics.contains(SAI.get()) && player.getAbsorptionAmount() < SAI_MAX)
-            player.setAbsorptionAmount(Math.min(SAI_MAX, player.getAbsorptionAmount() + SAI_ABSORPTION));
         if (relics.contains(TOASTY_MITTENS.get())) {
             player.causeFoodExhaustion(2.0F);
-            ModEffects.addStacks(player, ModEffects.STRENGTH, 1, BUFF, 3);
+            stacks.give(player, TOASTY_MITTENS, ModEffects.STRENGTH, 1, 3);
         }
-    }
-
-    static void combatEnd(Player player) {
-        if (Relics.has(player, DIAMOND_DIADEM) && player.getAbsorptionAmount() > 0) player.setAbsorptionAmount(0);
     }
 
     /** A player's attack on a foe (melee or projectile). */
-    static void attack(Player player, ServerLevel level, LivingHurtEvent event, Set<Item> relics) {
+    static void attack(Player player, ServerLevel level, LivingHurtEvent event, Set<Item> relics, long now) {
         State st = state(player);
         LivingEntity target = event.getEntity();
-        long now = level.getGameTime();
-        if (relics.contains(THROWING_AXE.get()) && !st.firstAttackDone) {
-            event.setAmount(event.getAmount() * 2);
-            level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
-        }
         if (relics.contains(PAELS_TEARS.get()) && now - st.lastAttack >= Turns.TICKS && st.firstAttackDone)
             event.setAmount(event.getAmount() * TEARS_BONUS);
         st.firstAttackDone = true;

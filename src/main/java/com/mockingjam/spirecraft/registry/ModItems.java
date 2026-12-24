@@ -52,6 +52,8 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, SpireCraft.MODID);
 
     // ---- Relics (phase 5): active while inside a relic pouch the player carries. docs/design/relics.md ----
+    /** Every relic, in the order of the fields below. */
+    public static final java.util.List<RegistryObject<Item>> RELICS = new java.util.ArrayList<>();
     public static final RegistryObject<Item> RELIC_POUCH = register("relic_pouch", RelicPouchItem::new,
             () -> new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
     /** Tungsten Rod (STS2 rare relic): every HP loss is 1 smaller. */
@@ -69,6 +71,39 @@ public final class ModItems {
     public static final RegistryObject<Item> MERCURY_HOURGLASS = relic("mercury_hourglass", RelicItem.Tier.UNCOMMON);
     public static final RegistryObject<Item> SHURIKEN = relic("shuriken", RelicItem.Tier.RARE);
     public static final RegistryObject<Item> LIZARD_TAIL = relic("lizard_tail", RelicItem.Tier.RARE);
+    // second batch (#11); its three Ancient relics are with the others below
+    public static final RegistryObject<Item> BLACK_BLOOD = relic("black_blood", RelicItem.Tier.STARTER);
+    public static final RegistryObject<Item> FESTIVE_POPPER = relic("festive_popper", RelicItem.Tier.COMMON);
+    public static final RegistryObject<Item> STRIKE_DUMMY = relic("strike_dummy", RelicItem.Tier.COMMON);
+    public static final RegistryObject<Item> AKABEKO = relic("akabeko", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> HORN_CLEAT = relic("horn_cleat", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> KUSARIGAMA = relic("kusarigama", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> MINIATURE_CANNON = relic("miniature_cannon", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> ORNAMENTAL_FAN = relic("ornamental_fan", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> PARRYING_SHIELD = relic("parrying_shield", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> RIPPLE_BASIN = relic("ripple_basin", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> SPARKLING_ROUGE = relic("sparkling_rouge", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> PAPER_PHROG = relic("paper_phrog", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> SELF_FORMING_CLAY = relic("self_forming_clay", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> TWISTED_FUNNEL = relic("twisted_funnel", RelicItem.Tier.UNCOMMON);
+    public static final RegistryObject<Item> BEATING_REMNANT = relic("beating_remnant", RelicItem.Tier.RARE);
+    public static final RegistryObject<Item> CAPTAINS_WHEEL = relic("captains_wheel", RelicItem.Tier.RARE);
+    public static final RegistryObject<Item> KUNAI = relic("kunai", RelicItem.Tier.RARE);
+    public static final RegistryObject<Item> STONE_CALENDAR = relic("stone_calendar", RelicItem.Tier.RARE);
+    public static final RegistryObject<Item> DEMON_TONGUE = relic("demon_tongue", RelicItem.Tier.RARE);
+    public static final RegistryObject<Item> PAPER_KRANE = relic("paper_krane", RelicItem.Tier.RARE);
+    public static final RegistryObject<Item> BELT_BUCKLE = relic("belt_buckle", RelicItem.Tier.SHOP);
+    public static final RegistryObject<Item> MYSTIC_LIGHTER = relic("mystic_lighter", RelicItem.Tier.SHOP);
+    public static final RegistryObject<Item> DAUGHTER_OF_THE_WIND = relic("daughter_of_the_wind", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> MR_STRUGGLES = relic("mr_struggles", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> MIGHTY_WINGS = relic("mighty_wings", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> ROYAL_POISON = relic("royal_poison", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> SWORD_OF_JADE = relic("sword_of_jade", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> BATH_TOWEL = relic("bath_towel", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> THE_BOOT = relic("the_boot", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> WONGO_BADGE = relic("wongo_badge", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> WONGOS_MYSTERY_TICKET = relic("wongos_mystery_ticket", RelicItem.Tier.EVENT);
+    public static final RegistryObject<Item> CIRCLET = relic("circlet", RelicItem.Tier.SPECIAL);
     // the Ancients' gifts (docs/design/ancients.md, 2026-12-23): four per Ancient, picked one of three
     public static final RegistryObject<Item> GOLDEN_PEARL = relic("golden_pearl", RelicItem.Tier.ANCIENT);
     public static final RegistryObject<Item> NUTRITIOUS_OYSTER = relic("nutritious_oyster", RelicItem.Tier.ANCIENT);
@@ -356,12 +391,14 @@ public final class ModItems {
 
     private static RegistryObject<Item> relic(String name, RelicItem.Tier tier) {
         Rarity rarity = switch (tier) {
-            case STARTER, COMMON -> Rarity.COMMON;
+            case STARTER, COMMON, SPECIAL -> Rarity.COMMON;
             case UNCOMMON, SHOP, EVENT -> Rarity.UNCOMMON;
             case RARE -> Rarity.RARE;
             case ANCIENT -> Rarity.EPIC;
         };
-        return register(name, p -> new RelicItem(p, tier), () -> new Item.Properties().stacksTo(1).rarity(rarity));
+        RegistryObject<Item> relic = register(name, p -> new RelicItem(p, tier), () -> new Item.Properties().stacksTo(1).rarity(rarity));
+        RELICS.add(relic);
+        return relic;
     }
 
     public static RegistryObject<Item> register(String name) {

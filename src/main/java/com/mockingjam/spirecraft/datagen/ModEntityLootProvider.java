@@ -59,8 +59,10 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(drop(Items.BEEF, 1, 2)));
         add(ModEntities.SHRINKER_BEETLE.get(), LootTable.lootTable()
                 .withPool(drop(Items.SPIDER_EYE, 0, 1)));
-        // Elite: feathers and chicken, and a 50 % chance of a common relic
+        // Elite: feathers and chicken, a 50 % chance of a common relic and 10 % of its own, Mighty Wings (its nest has no chest)
         add(ModEntities.BYRDONIS.get(), LootTable.lootTable()
+                .withPool(relic(List.of(com.mockingjam.spirecraft.registry.ModItems.MIGHTY_WINGS)).when(LootItemKilledByPlayerCondition.killedByPlayer())
+                        .when(LootItemRandomChanceCondition.randomChance(0.1F)))
                 .withPool(drop(com.mockingjam.spirecraft.registry.ModItems.RELIC_FRAGMENT.get(), 1, 1).when(LootItemKilledByPlayerCondition.killedByPlayer()).when(LootItemRandomChanceCondition.randomChance(0.3F)))
                 .withPool(drop(Items.FEATHER, 2, 5))
                 .withPool(drop(Items.CHICKEN, 1, 3))
@@ -69,7 +71,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // Boss: a rare relic every time
         add(ModEntities.CEREMONIAL_BEAST.get(), LootTable.lootTable()
                 .withPool(drop(com.mockingjam.spirecraft.registry.ModItems.RELIC_FRAGMENT.get(), 2, 3))
-                .withPool(relic(RelicEvents.RARE))
+                .withPool(relic(RelicEvents.RARE)).withPool(ancient())
                 .withPool(drop(Items.BONE, 3, 6))
                 .withPool(drop(Items.LEATHER, 3, 6)));
         add(ModEntities.OSTY.get(), LootTable.lootTable());
@@ -101,7 +103,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // Boss: a rare relic every time, and its bladder
         add(ModEntities.SOUL_FYSH.get(), LootTable.lootTable()
                 .withPool(drop(com.mockingjam.spirecraft.registry.ModItems.RELIC_FRAGMENT.get(), 2, 3))
-                .withPool(relic(RelicEvents.RARE))
+                .withPool(relic(RelicEvents.RARE)).withPool(ancient())
                 .withPool(drop(com.mockingjam.spirecraft.registry.ModItems.SOUL_FYSH_BLADDER.get(), 1, 1))
                 .withPool(drop(Items.PRISMARINE_CRYSTALS, 3, 6)));
         // batch 3: the Hive
@@ -134,12 +136,12 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         // Bosses: a rare relic every time
         add(ModEntities.KAISER_CRAB.get(), LootTable.lootTable()
                 .withPool(drop(com.mockingjam.spirecraft.registry.ModItems.RELIC_FRAGMENT.get(), 2, 3))
-                .withPool(relic(RelicEvents.RARE))
+                .withPool(relic(RelicEvents.RARE)).withPool(ancient())
                 .withPool(drop(Items.COPPER_INGOT, 4, 8))
                 .withPool(drop(Items.IRON_INGOT, 2, 5)));
         add(ModEntities.KNOWLEDGE_DEMON.get(), LootTable.lootTable()
                 .withPool(drop(com.mockingjam.spirecraft.registry.ModItems.RELIC_FRAGMENT.get(), 2, 3))
-                .withPool(relic(RelicEvents.RARE))
+                .withPool(relic(RelicEvents.RARE)).withPool(ancient())
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(LootItem.lootTableItem(Items.BOOK)
                         .apply(net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction.randomApplicableEnchantment(registries))))
                 .withPool(drop(Items.PAPER, 3, 8)));
@@ -156,7 +158,7 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 if (drop.byPlayer()) pool.when(LootItemKilledByPlayerCondition.killedByPlayer());
                 table.withPool(pool);
             }
-            if (d.relic == 2) table.withPool(relic(RelicEvents.RARE)).withPool(drop(com.mockingjam.spirecraft.registry.ModItems.RELIC_FRAGMENT.get(), 2, 3));
+            if (d.relic == 2) table.withPool(relic(RelicEvents.RARE)).withPool(ancient()).withPool(drop(com.mockingjam.spirecraft.registry.ModItems.RELIC_FRAGMENT.get(), 2, 3));
             if (d.elite) {
                 table.withPool(drop(com.mockingjam.spirecraft.registry.ModItems.RELIC_FRAGMENT.get(), 1, 1).when(LootItemKilledByPlayerCondition.killedByPlayer()).when(LootItemRandomChanceCondition.randomChance(0.3F)));
                 table.withPool(relic(RelicEvents.COMMON).when(LootItemKilledByPlayerCondition.killedByPlayer())
@@ -177,5 +179,10 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         var builder = LootPool.lootPool().setRolls(ConstantValue.exactly(1));
         for (var relic : pool) builder.add(LootItem.lootTableItem(relic.get()));
         return builder;
+    }
+
+    /** One boss in five also leaves an ancient relic. */
+    private static LootPool.Builder ancient() {
+        return relic(RelicEvents.ANCIENT).when(LootItemRandomChanceCondition.randomChance(0.2F));
     }
 }

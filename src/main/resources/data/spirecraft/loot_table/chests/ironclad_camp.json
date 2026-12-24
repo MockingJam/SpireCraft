@@ -209,7 +209,7 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 95
+          "weight": 91
         },
         {
           "type": "minecraft:item",
@@ -219,6 +219,16 @@
         {
           "type": "minecraft:item",
           "name": "spirecraft:burning_blood",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:paper_phrog",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:self_forming_clay",
           "weight": 2
         }
       ]

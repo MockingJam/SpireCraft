@@ -10,8 +10,15 @@ import net.minecraft.world.flag.FeatureFlags;
 import com.mockingjam.spirecraft.registry.ModBlocks;
 import com.mockingjam.spirecraft.registry.ModItems;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementRewards;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -23,6 +30,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.TransmuteResult;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.ItemLike;
 
 /**
@@ -96,8 +106,8 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // ---- Relics (docs/design/relics.md; §11 user: relics are rare - not a crafting-table recipe any more). Each
         // craftable relic is forged at a smithing table: a Relic Fragment (only elites and bosses drop it) as the template,
-        // the vanilla thing it grows out of as the base, and the material that tells its story. The rare ones
-        // (Shuriken, Lizard Tail) stay loot-only; Burning Blood is forged from a Blood Vial.
+        // the vanilla thing it grows out of as the base, and the material that tells its story. The rare ones stay
+        // loot-only; Burning Blood is forged from a Blood Vial.
         relicSmithing(ModItems.ANCHOR.get(), Items.IRON_BLOCK, Items.IRON_CHAIN);
         relicSmithing(ModItems.VAJRA.get(), Items.LIGHTNING_ROD, Items.GOLD_BLOCK);
         relicSmithing(ModItems.ODDLY_SMOOTH_STONE.get(), Items.SMOOTH_STONE, Items.HONEYCOMB);
@@ -109,6 +119,21 @@ public class ModRecipeProvider extends RecipeProvider {
         relicSmithing(ModItems.RED_SKULL.get(), Items.SKELETON_SKULL, Items.BLAZE_POWDER);
         relicSmithing(ModItems.PEN_NIB.get(), Items.FEATHER, Items.GOLD_INGOT);
         relicSmithing(ModItems.BURNING_BLOOD.get(), ModItems.BLOOD_VIAL.get(), Items.MAGMA_CREAM);
+        // second batch (#11): the starter, common and uncommon ones
+        relicSmithing(ModItems.BLACK_BLOOD.get(), ModItems.BURNING_BLOOD.get(), Items.WITHER_SKELETON_SKULL);
+        relicSmithing(ModItems.FESTIVE_POPPER.get(), Items.FIREWORK_ROCKET, Items.GUNPOWDER);
+        relicSmithing(ModItems.STRIKE_DUMMY.get(), Items.ARMOR_STAND, Items.HAY_BLOCK);
+        relicSmithing(ModItems.AKABEKO.get(), Items.RED_TERRACOTTA, Items.GOLD_NUGGET);
+        relicSmithing(ModItems.HORN_CLEAT.get(), Items.GOAT_HORN, Items.COPPER_BLOCK);
+        relicSmithing(ModItems.KUSARIGAMA.get(), Items.IRON_HOE, Items.IRON_CHAIN);
+        relicSmithing(ModItems.MINIATURE_CANNON.get(), Items.DISPENSER, Items.IRON_BLOCK);
+        relicSmithing(ModItems.ORNAMENTAL_FAN.get(), Items.PAPER, Items.BAMBOO);
+        relicSmithing(ModItems.PARRYING_SHIELD.get(), Items.SHIELD, Items.IRON_INGOT);
+        relicSmithing(ModItems.RIPPLE_BASIN.get(), Items.CAULDRON, Items.PRISMARINE_SHARD);
+        relicSmithing(ModItems.SPARKLING_ROUGE.get(), Items.RED_DYE, Items.GLOWSTONE_DUST);
+        relicSmithing(ModItems.PAPER_PHROG.get(), Items.PAPER, Items.LILY_PAD);
+        relicSmithing(ModItems.SELF_FORMING_CLAY.get(), Items.CLAY, Items.NETHER_WART);
+        relicSmithing(ModItems.TWISTED_FUNNEL.get(), Items.HOPPER, Items.FERMENTED_SPIDER_EYE);
 
         // ---- §11 boss calling tokens: each from what its boss is made of
         shapeless(RecipeCategory.MISC, ModItems.BLACK_QUILL.get(), 1).requires(Items.FEATHER).requires(Items.INK_SAC, 2).requires(ModItems.INK_BUBBLE.get()).requires(Items.GOLD_NUGGET)
@@ -389,10 +414,27 @@ public class ModRecipeProvider extends RecipeProvider {
         builder.unlockedBy(getHasName(unlock), has(unlock)).save(output, key(name));
     }
 
+    /**
+     * A smithing table hands the base item's data on to its result. A relic is a new thing: the wear and enchantments of
+     * the hoe, the call of the horn, the pattern of the shield, the name somebody gave it and so on do not belong on it.
+     */
+    private static final DataComponentPatch NOTHING_OF_THE_BASE = DataComponentPatch.builder()
+            .set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).set(DataComponents.REPAIR_COST, 0)
+            .remove(DataComponents.DAMAGE).remove(DataComponents.TRIM).remove(DataComponents.DYED_COLOR)
+            .remove(DataComponents.INSTRUMENT).remove(DataComponents.FIREWORKS).remove(DataComponents.BUNDLE_CONTENTS)
+            .remove(DataComponents.BASE_COLOR).remove(DataComponents.BANNER_PATTERNS).remove(DataComponents.CUSTOM_NAME).build();
+
     /** A relic forged at a smithing table from a Relic Fragment (§11). */
     private void relicSmithing(Item result, ItemLike base, ItemLike addition) {
-        net.minecraft.data.recipes.SmithingTransformRecipeBuilder.smithing(Ingredient.of(ModItems.RELIC_FRAGMENT.get()), Ingredient.of(base), Ingredient.of(addition), RecipeCategory.COMBAT, result)
-                .unlocks("has_relic_fragment", has(ModItems.RELIC_FRAGMENT.get())).save(output, key(getItemName(result) + "_smithing"));
+        var id = key(getItemName(result) + "_smithing");
+        // the vanilla builder has no room for the components
+        var recipe = new SmithingTransformRecipe(Optional.of(Ingredient.of(ModItems.RELIC_FRAGMENT.get())), Ingredient.of(base),
+                Optional.of(Ingredient.of(addition)), new TransmuteResult(BuiltInRegistries.ITEM.wrapAsHolder(result), 1, NOTHING_OF_THE_BASE));
+        var advancement = output.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+                .addCriterion("has_relic_fragment", has(ModItems.RELIC_FRAGMENT.get()))
+                .rewards(AdvancementRewards.Builder.recipe(id)).requirements(AdvancementRequirements.Strategy.OR);
+        output.accept(id, recipe, advancement.build(id.location().withPrefix("recipes/" + RecipeCategory.COMBAT.getFolderName() + "/")));
     }
 
     private void relicShapeless(ItemLike result, ItemLike unlock, String name, ItemLike... ingredients) {

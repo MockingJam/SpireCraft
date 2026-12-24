@@ -8,6 +8,25 @@
           "condition": "minecraft:killed_by_player"
         },
         {
+          "chance": 0.1,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:mighty_wings"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
           "chance": 0.3,
           "condition": "minecraft:random_chance"
         }
@@ -139,6 +158,14 @@
         {
           "type": "minecraft:item",
           "name": "spirecraft:blood_vial"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:festive_popper"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:strike_dummy"
         }
       ],
       "rolls": 1.0

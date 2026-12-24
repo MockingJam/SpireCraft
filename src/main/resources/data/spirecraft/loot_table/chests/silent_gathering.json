@@ -276,7 +276,7 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 88
+          "weight": 83
         },
         {
           "type": "minecraft:item",
@@ -293,6 +293,16 @@
           "type": "minecraft:item",
           "name": "spirecraft:shuriken",
           "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:twisted_funnel",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spirecraft:paper_krane",
+          "weight": 2
         }
       ]
     }

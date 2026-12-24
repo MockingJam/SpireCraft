@@ -25,11 +25,16 @@ function groundPatch(s, r, cx, cz, rad, blocks) {
 }
 
 // ------------------------------------------------------------------ loot tables
-const relicCommon = ['spirecraft:anchor', 'spirecraft:vajra', 'spirecraft:oddly_smooth_stone', 'spirecraft:bag_of_marbles', 'spirecraft:red_mask', 'spirecraft:bronze_scales', 'spirecraft:blood_vial', 'spirecraft:red_skull'];
+// the relic pools of RelicEvents (docs/design/relics.md), plus red_skull and tungsten_rod
+const relics = (...names) => [{ rolls: 1, items: names.map(n => ['spirecraft:' + n, 1]) }];
+/** An event relic where its story belongs: a roll of its own, with this chance in percent. */
+const eventRelic = (id, percent) => ({ rolls: 1, items: [['empty', 100 - percent], [id, percent]] });
 loot('wood_carvings', [{ rolls: [3, 5], items: [['stick', 10, 2, 8], ['spirecraft:gnarlwood_planks', 8, 2, 6], ['bowl', 4, 1, 3], ['iron_axe', 2], ['shears', 2], ['candle', 4, 1, 3], ['flower_pot', 3], ['armor_stand', 1], ['gold_nugget', 4, 1, 4]] }]);
-loot('relic_common', [{ rolls: 1, items: relicCommon.map(i => [i, 1]) }]);
-loot('relic_uncommon', [{ rolls: 1, items: [['spirecraft:pen_nib', 1], ['spirecraft:mercury_hourglass', 1]] }]);
-loot('relic_rare', [{ rolls: 1, items: [['spirecraft:tungsten_rod', 1], ['spirecraft:shuriken', 1], ['spirecraft:lizard_tail', 1]] }]);
+loot('relic_common', relics('anchor', 'vajra', 'oddly_smooth_stone', 'bag_of_marbles', 'red_mask', 'bronze_scales', 'blood_vial', 'festive_popper', 'strike_dummy', 'red_skull'));
+loot('relic_uncommon', relics('pen_nib', 'mercury_hourglass', 'akabeko', 'horn_cleat', 'kusarigama', 'miniature_cannon', 'ornamental_fan', 'parrying_shield', 'ripple_basin', 'sparkling_rouge'));
+loot('relic_rare', relics('tungsten_rod', 'shuriken', 'lizard_tail', 'beating_remnant', 'captains_wheel', 'kunai', 'stone_calendar'));
+// the sword and the poison of the royal treasure lie together
+loot('royal_tribute', [...relics('sword_of_jade'), ...relics('royal_poison')]);
 const potion = (id, w) => ['potion', w, 1, 1, { potion: 'spirecraft:' + id }];
 const potions = w => [potion('strength', w), potion('dexterity', w), potion('block', w), potion('liquid_bronze', w), potion('lucky_tonic', w), potion('blood', w)];
 const relicRoll = (common, uncommon = 0, rare = 0, none = 100) => ({ rolls: 1, items: [['empty', none], ['#loot:spirecraft:chests/relic_common', common], ['#loot:spirecraft:chests/relic_uncommon', uncommon], ['#loot:spirecraft:chests/relic_rare', rare]].filter(e => e[1] > 0) });
@@ -38,11 +43,13 @@ loot('camp', [
   { rolls: [3, 6], items: [['bread', 10, 1, 4], ['cooked_mutton', 6, 1, 3], ['cooked_beef', 4, 1, 3], ['spirecraft:strawberry', 6, 1, 4], ['spirecraft:pear', 5, 1, 3], ['torch', 8, 2, 8], ['coal', 8, 2, 6], ['arrow', 6, 3, 10], ['string', 5, 1, 4], ['leather', 4, 1, 3], ['iron_nugget', 6, 2, 9], ['gold_nugget', 4, 1, 6], ['spirecraft:pebble', 4, 2, 6]] },
   { rolls: [0, 1], items: [...potions(1), ['spirecraft:meat_on_the_bone', 2]] },
   relicRoll(4, 1, 0, 95),
+  eventRelic('spirecraft:the_boot', 5),
 ]);
 loot('ruin_pile', [
   { rolls: [2, 5], items: [['spirecraft:scrap', 10, 1, 4], ['spirecraft:pebble', 8, 2, 6], ['bone', 8, 1, 4], ['iron_nugget', 8, 2, 8], ['gold_nugget', 6, 2, 7], ['flint', 5, 1, 3], ['brick', 4, 1, 3], ['emerald', 2, 1, 2], ['raw_iron', 4, 1, 3], ['spirecraft:raw_tungsten', 3, 1, 2]] },
   { rolls: 1, items: [['empty', 9], ['book', 2, 1, 1, { enchant: true }], ['golden_apple', 1]] },
   relicRoll(5, 1, 0, 94),
+  eventRelic('spirecraft:mr_struggles', 5),
 ]);
 loot('dock', [
   { rolls: [3, 6], items: [['cod', 8, 1, 4], ['salmon', 6, 1, 3], ['ink_sac', 8, 1, 4], ['string', 6, 2, 6], ['lead', 3], ['iron_chain', 3, 1, 3], ['spirecraft:scrap', 6, 1, 4], ['spirecraft:ink_bubble', 3, 1, 2], ['kelp', 6, 2, 8], ['iron_nugget', 6, 2, 8], ['gold_ingot', 2, 1, 2], ['nautilus_shell', 1]] },
@@ -53,6 +60,7 @@ loot('lighthouse', [
   { rolls: [3, 6], items: [['candle', 6, 1, 4], ['glowstone_dust', 6, 2, 6], ['spirecraft:scrap', 6, 1, 4], ['gold_ingot', 5, 1, 3], ['iron_ingot', 6, 1, 4], ['emerald', 4, 1, 3], ['spyglass', 2], ['compass', 2], ['prismarine_crystals', 4, 1, 4]] },
   { rolls: 1, items: [potion('fysh_oil', 3), potion('block', 2), ['book', 2, 1, 1, { enchant: true }]] },
   relicRoll(20, 6, 1, 73),
+  eventRelic('spirecraft:daughter_of_the_wind', 8),
 ]);
 loot('scriptorium', [
   { rolls: [3, 6], items: [['paper', 10, 2, 7], ['book', 8, 1, 3], ['feather', 6, 1, 4], ['ink_sac', 8, 1, 4], ['candle', 5, 1, 3], ['map', 3], ['gold_nugget', 4, 2, 6]] },
@@ -68,6 +76,7 @@ loot('sunken_treasury', [
   { rolls: [4, 8], items: [['gold_ingot', 10, 1, 5], ['gold_nugget', 10, 4, 12], ['emerald', 8, 1, 5], ['diamond', 2, 1, 2], ['iron_ingot', 6, 2, 5], ['spirecraft:galactic_dust', 3, 1, 3]] },
   { rolls: 1, items: [['book', 2, 1, 1, { enchant: true }], ['golden_apple', 1], ['heart_of_the_sea', 1], ['empty', 2]] },
   relicRoll(50, 30, 10, 10),
+  eventRelic('#loot:spirecraft:chests/royal_tribute', 6),
 ]);
 loot('overgrowth_camp', [
   { rolls: [3, 6], items: [['spirecraft:mango', 8, 1, 4], ['spirecraft:pear', 8, 1, 4], ['spirecraft:strawberry', 6, 1, 4], ['apple', 6, 1, 3], ['string', 6, 2, 5], ['stick', 6, 2, 8], ['arrow', 6, 4, 10], ['vine', 4, 1, 4], ['spirecraft:raw_orichalcum', 2, 1, 2], ['gold_nugget', 5, 2, 6]] },
@@ -573,7 +582,8 @@ function wellspring(seed) {
   for (let i = 0; i < 4; i++) { const a = r() * Math.PI * 2, x = Math.round(c + Math.cos(a) * 3), z = Math.round(c + Math.sin(a) * 3); s.set(x, 1, z, 'sea_pickle[pickles=2,waterlogged=true]'); }
   return s.save(`wellspring/${seed}`);
 }
-loot('wellspring', [{ rolls: 1, items: [['gold_nugget', 10, 1, 5], ['emerald', 5, 1, 2], ['gold_ingot', 2], ['lapis_lazuli', 5, 1, 3], ['spirecraft:pebble', 4, 1, 3], ['#loot:spirecraft:chests/relic_common', 2], ['potion', 2, 1, 1, { potion: 'spirecraft:blood' }]] }]);
+// every suspicious block of the pool (about 19) rolls this table, so the towel's share makes some 8 % for a whole spring
+loot('wellspring', [{ rolls: 1, items: [['gold_nugget', 80, 1, 5], ['emerald', 40, 1, 2], ['gold_ingot', 16], ['lapis_lazuli', 40, 1, 3], ['spirecraft:pebble', 32, 1, 3], ['#loot:spirecraft:chests/relic_common', 16], ['potion', 16, 1, 1, { potion: 'spirecraft:blood' }], ['spirecraft:bath_towel', 1]] }]);
 jigsaw({ id: 'wellspring', biomes: OVERGROWTH, templates: [[wellspring(23)], [wellspring(24)]], offset: -1, spacing: 40, separation: 14, terrain: 'beard_box', dry: true });
 
 // ------------------------------------------------------------------ The Kin (v3.3): plaza, winding paths, huts under big trees, shrine
@@ -910,7 +920,7 @@ loot('ironclad_camp', [
   { rolls: [4, 7], items: [['spirecraft:brimstone', 12, 3, 8], ['iron_ingot', 8, 1, 4], ['gunpowder', 8, 2, 6], ['coal', 6, 2, 6], ['iron_nugget', 6, 3, 9], ['leather', 4, 1, 3], ['bread', 4, 1, 3], ['blaze_powder', 2, 1, 2]] },
   { rolls: [1, 2], items: [potion('blood', 4), potion('strength', 2), ['empty', 3]] },
   { rolls: 1, items: [['empty', 70], ['spirecraft:bludgeon', 6], ['spirecraft:morning_star', 6], ['spirecraft:bloodletting_dagger', 6], ['spirecraft:cleaver', 6], ['spirecraft:tank_shield', 4], ['spirecraft:infernal_blade', 2]] },
-  { rolls: 1, items: [['empty', 95], ['spirecraft:red_skull', 3], ['spirecraft:burning_blood', 2]] },
+  { rolls: 1, items: [['empty', 91], ['spirecraft:red_skull', 3], ['spirecraft:burning_blood', 2], ['spirecraft:paper_phrog', 2], ['spirecraft:self_forming_clay', 2]] },
 ]);
 loot('ironclad_supply', [
   { rolls: [2, 5], items: [['coal', 10, 1, 5], ['iron_nugget', 8, 2, 7], ['arrow', 6, 3, 10], ['bread', 6, 1, 3], ['cooked_beef', 5, 1, 3], ['leather', 5, 1, 3], ['string', 4, 1, 4], ['spirecraft:brimstone', 3, 1, 2], ['torch', 5, 2, 6]] },
@@ -1101,7 +1111,7 @@ loot('silent_gathering', [
   { rolls: [4, 7], items: [['spider_eye', 10, 1, 4], ['poisonous_potato', 8, 1, 4], ['fermented_spider_eye', 4, 1, 2], ['string', 8, 2, 6], ['tripwire_hook', 5, 1, 3], ['arrow', 6, 4, 12], ['rabbit_hide', 6, 1, 4], ['leather', 5, 1, 3], ['feather', 5, 2, 6], ['spirecraft:throwing_knife', 8, 8, 16], ['slime_ball', 3, 1, 3]] },
   { rolls: [1, 2], items: [['potion', 5, 1, 1, { potion: 'spirecraft:poison' }], ['splash_potion', 4, 1, 1, { potion: 'spirecraft:poison' }], potion('dexterity', 3), potion('weak', 2), ['empty', 2]] },
   { rolls: 1, items: [['empty', 50], ['spirecraft:poisoned_dagger', 8], ['spirecraft:poison_flask', 8, 2, 4], ['spirecraft:snakebite', 6], ['spirecraft:ink_dagger', 3]] },
-  { rolls: 1, items: [['empty', 88], ['potion', 7, 1, 1, { potion: 'spirecraft:ghost_in_a_jar' }], ['spirecraft:shuriken', 5]] },
+  { rolls: 1, items: [['empty', 83], ['potion', 7, 1, 1, { potion: 'spirecraft:ghost_in_a_jar' }], ['spirecraft:shuriken', 5], ['spirecraft:twisted_funnel', 3], ['spirecraft:paper_krane', 2]] },
 ]);
 loot('silent_supply', [
   { rolls: [2, 5], items: [['rabbit_hide', 8, 1, 4], ['leather', 6, 1, 3], ['string', 6, 1, 4], ['arrow', 6, 3, 10], ['tipped_arrow', 3, 2, 6, { potion: 'minecraft:poison' }], ['cooked_rabbit', 5, 1, 3], ['cooked_chicken', 4, 1, 3], ['feather', 5, 1, 4], ['bone', 5, 1, 3], ['spider_eye', 4, 1, 2], ['brown_mushroom', 4, 1, 3], ['red_mushroom', 3, 1, 2], ['sweet_berries', 4, 2, 6]] },

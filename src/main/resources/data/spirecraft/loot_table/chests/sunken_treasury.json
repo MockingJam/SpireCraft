@@ -152,6 +152,20 @@
           "weight": 10
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 94
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "spirecraft:chests/royal_tribute",
+          "weight": 6
+        }
+      ]
     }
   ]
 }
