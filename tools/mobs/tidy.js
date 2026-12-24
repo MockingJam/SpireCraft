@@ -2,6 +2,9 @@
 // in the game (Z-fighting) - at leg joints, belly rings, stacked plates. Checking every pair by eye does not work with
 // 50-150 boxes per model, so the build does it: the smaller box of such a pair is inflated by 0.02 px steps until none is
 // left (the same offset MODEL_GUIDE.md / issue #63 ask for by hand). Textures and proportions do not change.
+// Faces that meet back to back (a box standing on another) are hidden between two solid boxes and stay as they are. They
+// count too when one of the boxes can be seen through - a tattered hem, a flat card, a translucent body: mobs are drawn
+// without culling, so the player looks into the open robe and sees both.
 // Used by build_mobs.js and render.js:  separate(specs)
 const STEP = 0.02, SAME_PLANE = 0.008, MIN_AREA = 0.05, MAX_ROUNDS = 12;
 
@@ -62,12 +65,18 @@ function overlap(a, b) {
   return Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
 }
 
-/** Pairs of cubes with overlapping faces in the same plane. */
+/** Holes in the texture, a flat card or a translucent material: what lies behind the box shows. */
+const seeThrough = c => !!c.mask || c.size.includes(0) || [c.mat, ...Object.values(c.faceMat || {})].some(m => m && (m.alpha || 255) < 255);
+
+/** Pairs of cubes with overlapping faces in the same plane (the ones that can be seen, see above). */
 function clashes(spec) {
-  const cubes = placed(spec), all = cubes.flatMap(faces).sort((a, b) => a.d - b.d), out = [];
+  const cubes = placed(spec), open = cubes.map(p => seeThrough(p.cube)), out = [];
+  // every face also turned round, so that faces meeting back to back sort next to each other
+  const all = cubes.flatMap(faces).flatMap(f => [f, { ...f, n: f.n.map(x => -x), d: -f.d, turned: true }]).sort((a, b) => a.d - b.d);
   for (let x = 0; x < all.length; x++) for (let y = x + 1; y < all.length && all[y].d - all[x].d <= SAME_PLANE; y++) {
     const a = all[x], b = all[y];
-    if (a.i !== b.i && dot(a.n, b.n) > 0.99995 && overlap(a, b) > MIN_AREA) out.push([cubes[a.i], cubes[b.i]]);
+    if (a.i === b.i || a.turned && b.turned || (a.turned || b.turned) && !open[a.i] && !open[b.i]) continue;
+    if (dot(a.n, b.n) > 0.99995 && overlap(a, b) > MIN_AREA) out.push([cubes[a.i], cubes[b.i]]);
   }
   return out;
 }
