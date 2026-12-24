@@ -78,10 +78,15 @@ const bones = [
       B([7, 0, -4], [1, 1, 8], gel),
       B([-5, 0, -7], [10, 1, 1], gel),
       B([-5, 0, 6], [10, 1, 1], gel),
-      // Plump main jelly dome (12x5x10) with big half-closed eye on north face
-      B([-6, 1, -5], [12, 5, 10], gel, { detail: { north: slimeEye } }),
-      // Rounded upper crown (10x2x8), tucked smoothly into dome
-      B([-5, 6, -4], [10, 2, 8], gel),
+      // 2026-12-22 round 3: a low, wide ROUND mound (STS2) instead of a box - stacked layers, each a wide core plus a
+      // narrower cross piece, stepping in toward a soft crown
+      B([-7, 1, -5], [14, 3, 10], gel),
+      B([-6, 1, -6], [12, 3, 12], gel, { detail: { north: slimeEye } }),
+      B([-6, 4, -4.5], [12, 2, 9], gel),
+      B([-5, 4, -5.5], [10, 2, 11], gel),
+      B([-4.5, 6, -3.5], [9, 1, 7], gel),
+      B([-3.5, 6, -4.5], [7, 1, 9], gel),
+      B([-3, 7, -3], [6, 1, 6], gel),
     ],
   },
   {
@@ -103,10 +108,10 @@ const bones = [
     pivot: [0, 8, 0],
     cubes: [
       // Snug moss crown sitting directly on y=6..9 (no air gap, covers forehead cleanly!)
-      B([-5, 6.5, -4.5], [10, 2, 9], moss, { inflate: 0.14, mask: (f, x, y, w, h) => f === 'up' || f === 'down' || (f === 'north' ? ragged(1, 5)(f, x, y, w, h) : true) }),
-      B([-4, 8.5, -3], [8, 1, 7], moss),
+      B([-5, 5.6, -4.2], [10, 2, 9], moss, { inflate: 0.14, mask: (f, x, y, w, h) => f === 'up' || f === 'down' || (f === 'north' ? ragged(1, 5)(f, x, y, w, h) : true) }),
+      B([-3.5, 7.4, -2.8], [7, 1, 6], moss),
       // Draped moss fringe hugging the sides & back of the dome tightly (no shoulder ears!)
-      B([-6, 3, -2.5], [12, 3, 8], moss, {
+      B([-6.5, 2.6, -1.5], [13, 3, 7], moss, {
         inflate: 0.16,
         mask: (f, x, y, w, h) => f === 'up' || (f !== 'down' && f !== 'north' && ragged(2, 7)(f, x, y, w, h)),
       }),

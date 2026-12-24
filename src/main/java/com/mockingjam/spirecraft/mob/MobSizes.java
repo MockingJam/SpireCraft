@@ -15,7 +15,7 @@ public final class MobSizes {
     static {
         Map<String, float[]> m = SIZES;
         m.put("leaf_slime", new float[] {0.63F, 0.5F, 0.54F, 0F});
-        m.put("twig_slime", new float[] {0.77F, 0.5F, 0.67F, 0F});
+        m.put("twig_slime", new float[] {0.77F, 0.51F, 0.67F, 0F});
         m.put("fuzzy_wurm_crawler", new float[] {0.68F, 0.76F, 0.64F, 0F});
         m.put("flyconid", new float[] {0.71F, 0.5F, 1.02F, 0F});
         m.put("nibbit", new float[] {0.56F, 0.71F, 0.53F, 0F});
@@ -29,10 +29,10 @@ public final class MobSizes {
         m.put("seapunk", new float[] {0.77F, 0.76F, 0.99F, 0F});
         m.put("terror_eel", new float[] {1.06F, 1.5F, 1.42F, 0F});
         m.put("soul_fysh", new float[] {0.64F, 0.97F, 1.7F, 0F});
-        m.put("bowlbug_rock", new float[] {0.51F, 0.5F, 0.64F, 0F});
-        m.put("bowlbug_egg", new float[] {0.47F, 0.5F, 0.6F, 0F});
-        m.put("bowlbug_silk", new float[] {0.52F, 0.51F, 0.64F, 0F});
-        m.put("bowlbug_nectar", new float[] {0.55F, 0.54F, 0.62F, 0F});
+        m.put("bowlbug_rock", new float[] {0.55F, 0.5F, 0.63F, 0F});
+        m.put("bowlbug_egg", new float[] {0.48F, 0.5F, 0.6F, 0F});
+        m.put("bowlbug_silk", new float[] {0.53F, 0.5F, 0.63F, 0F});
+        m.put("bowlbug_nectar", new float[] {0.54F, 0.5F, 0.63F, 0F});
         m.put("exoskeleton", new float[] {0.77F, 0.58F, 0.59F, 0F});
         m.put("chomper", new float[] {0.47F, 0.5F, 0.58F, 0F});
         m.put("myte", new float[] {0.93F, 1.12F, 1.04F, 0F});
@@ -46,9 +46,9 @@ public final class MobSizes {
         m.put("snapping_jaxfruit", new float[] {0.69F, 0.68F, 0.99F, 0F});
         m.put("slithering_strangler", new float[] {0.56F, 0.52F, 0.82F, 0F});
         m.put("vine_shambler", new float[] {0.98F, 1.04F, 1.44F, 0F});
-        m.put("cubex_construct", new float[] {0.8F, 0.5F, 1.25F, 0F});
-        m.put("axe_raider", new float[] {0.54F, 0.59F, 1.02F, 0F});
-        m.put("assassin_raider", new float[] {0.54F, 0.64F, 1.21F, 0F});
+        m.put("cubex_construct", new float[] {0.77F, 0.5F, 1.26F, 0F});
+        m.put("axe_raider", new float[] {0.54F, 0.55F, 1.02F, 0F});
+        m.put("assassin_raider", new float[] {0.54F, 0.64F, 1.22F, 0F});
         m.put("brute_raider", new float[] {0.62F, 0.65F, 1.42F, 0F});
         m.put("crossbow_raider", new float[] {0.55F, 0.6F, 1.26F, 0F});
         m.put("tracker_raider", new float[] {0.65F, 0.68F, 1.02F, 0F});
@@ -57,7 +57,7 @@ public final class MobSizes {
         m.put("phrog_parasite", new float[] {1.13F, 1.95F, 1.93F, 0F});
         m.put("vantom", new float[] {0.78F, 1F, 2.36F, 0F});
         m.put("kin_priest", new float[] {0.45F, 0.9F, 1.38F, 0F});
-        m.put("kin_follower", new float[] {0.55F, 0.54F, 0.78F, 0F});
+        m.put("kin_follower", new float[] {0.57F, 0.56F, 0.79F, 0F});
         m.put("calcified_cultist", new float[] {0.69F, 0.5F, 1.36F, 0F});
         m.put("damp_cultist", new float[] {0.88F, 0.64F, 1.47F, 0F});
         m.put("sludge_spinner", new float[] {1.03F, 0.87F, 1.27F, 0F});
@@ -69,13 +69,13 @@ public final class MobSizes {
         m.put("sneaky_gremlin", new float[] {0.49F, 0.5F, 0.61F, 0F});
         m.put("haunted_ship", new float[] {0.88F, 1.52F, 2.14F, 0F});
         m.put("punch_construct", new float[] {0.71F, 0.68F, 1.32F, 0F});
-        m.put("sewer_clam", new float[] {0.88F, 0.64F, 1.03F, 0F});
+        m.put("sewer_clam", new float[] {0.64F, 0.57F, 1.03F, 0F});
         m.put("skulking_colony", new float[] {0.76F, 0.95F, 1.95F, 0F});
         m.put("phantasmal_gardener", new float[] {0.69F, 0.5F, 1.66F, 0F});
         m.put("waterfall_giant", new float[] {0.84F, 1.72F, 2.31F, 0F});
         m.put("lagavulin_matriarch", new float[] {0.77F, 2.2F, 2.39F, 0F});
         m.put("ovicopter", new float[] {0.98F, 1.37F, 2.01F, 0.41F});
-        m.put("tough_egg", new float[] {0.36F, 0.5F, 0.4F, 0F});
+        m.put("tough_egg", new float[] {0.5F, 0.5F, 0.4F, 0F});
         m.put("hatchling", new float[] {0.55F, 0.5F, 0.45F, 0F});
         m.put("tunneler", new float[] {0.85F, 0.95F, 0.8F, 0F});
         m.put("thieving_hopper", new float[] {0.8F, 0.75F, 1.23F, 0F});
@@ -85,7 +85,7 @@ public final class MobSizes {
         m.put("spiny_toad", new float[] {0.95F, 1.5F, 1.65F, 0F});
         m.put("obscura", new float[] {0.73F, 0.94F, 1.2F, 0F});
         m.put("parafright", new float[] {1.13F, 0.95F, 1.63F, 0F});
-        m.put("decimillipede", new float[] {1.21F, 2.07F, 1.07F, 0F});
+        m.put("decimillipede", new float[] {1.14F, 1.62F, 1.45F, 0F});
         m.put("infested_prism", new float[] {0.47F, 0.7F, 1.67F, 0.53F});
         m.put("insatiable", new float[] {0.57F, 1.29F, 2.04F, 0F});
         m.put("fabricator", new float[] {0.91F, 1.3F, 1.88F, 0F});

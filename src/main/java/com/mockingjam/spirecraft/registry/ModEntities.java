@@ -75,6 +75,16 @@ public final class ModEntities {
     /** Phase 10: the Merchant (structures.md §3), a wandering-trader-like visitor. */
     public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.SpireMerchant>> MERCHANT = mob("merchant", com.mockingjam.spirecraft.mob.SpireMerchant::new, MobCategory.CREATURE, 0.9F, 1.4F);   // sitting on his rug
 
+    /** The Ancients (docs/design/ancients.md, 2026-12-23): placed by their homes; Neow in the deep ocean, Darv visits. */
+    public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Neow>> NEOW = mob("neow", com.mockingjam.spirecraft.mob.Neow::new, MobCategory.MISC, 7.0F, 4.0F);
+    public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Darv>> DARV = mob("darv", com.mockingjam.spirecraft.mob.Darv::new, MobCategory.MISC, 1.6F, 2.6F);
+    public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Ancient>> OROBAS = ancient(com.mockingjam.spirecraft.mob.AncientKind.OROBAS, 1.4F, 1.4F);
+    public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Ancient>> PAEL = ancient(com.mockingjam.spirecraft.mob.AncientKind.PAEL, 4.0F, 2.5F);
+    public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Ancient>> TEZCATARA = ancient(com.mockingjam.spirecraft.mob.AncientKind.TEZCATARA, 1.6F, 3.4F);
+    public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Ancient>> NONUPEIPE = ancient(com.mockingjam.spirecraft.mob.AncientKind.NONUPEIPE, 2.4F, 3.2F);
+    public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Ancient>> TANX = ancient(com.mockingjam.spirecraft.mob.AncientKind.TANX, 2.2F, 3.0F);
+    public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Ancient>> VAKUU = ancient(com.mockingjam.spirecraft.mob.AncientKind.VAKUU, 1.8F, 3.2F);
+
     /** Glory v2: the Frog Knights' mount - bred in the beetle training grounds, tameable and rideable. */
     public static final RegistryObject<EntityType<com.mockingjam.spirecraft.mob.RhinoBeetle>> RHINO_BEETLE = mob("rhino_beetle", com.mockingjam.spirecraft.mob.RhinoBeetle::new, MobCategory.CREATURE, 1.3F, 1.0F);
 
@@ -92,6 +102,20 @@ public final class ModEntities {
         // hitboxes from the size table (tools/mobs/sizes.js, STS2 sizes against the player) where it has the mob
         float w = com.mockingjam.spirecraft.mob.MobSizes.width(name, width), h = com.mockingjam.spirecraft.mob.MobSizes.height(name, height);
         return ENTITY_TYPES.register(name, () -> EntityType.Builder.of(factory, category).sized(w, h).clientTrackingRange(name.equals("kaiser_crab") || name.equals("insatiable") ? 16 : 10).build(key));
+    }
+
+    /** The STS2 event NPCs, first batch (mob/EventNpc, docs/design/ancients.md §4): one type per kind. */
+    public static final java.util.Map<com.mockingjam.spirecraft.mob.EventNpc.Kind, RegistryObject<EntityType<com.mockingjam.spirecraft.mob.EventNpc>>> EVENT_NPCS = eventNpcs();
+
+    private static java.util.Map<com.mockingjam.spirecraft.mob.EventNpc.Kind, RegistryObject<EntityType<com.mockingjam.spirecraft.mob.EventNpc>>> eventNpcs() {
+        var map = new java.util.EnumMap<com.mockingjam.spirecraft.mob.EventNpc.Kind, RegistryObject<EntityType<com.mockingjam.spirecraft.mob.EventNpc>>>(com.mockingjam.spirecraft.mob.EventNpc.Kind.class);
+        for (var kind : com.mockingjam.spirecraft.mob.EventNpc.Kind.values())
+            map.put(kind, mob(kind.id(), (t, l) -> new com.mockingjam.spirecraft.mob.EventNpc(t, l, kind), MobCategory.MISC, kind.width, kind.height));
+        return map;
+    }
+
+    private static RegistryObject<EntityType<com.mockingjam.spirecraft.mob.Ancient>> ancient(com.mockingjam.spirecraft.mob.AncientKind kind, float width, float height) {
+        return mob(kind.id(), (t, l) -> new com.mockingjam.spirecraft.mob.Ancient(t, l, kind), MobCategory.MISC, width, height);
     }
 
     private static <T extends Entity> RegistryObject<EntityType<T>> projectile(String name, EntityType.EntityFactory<T> factory, float size) {

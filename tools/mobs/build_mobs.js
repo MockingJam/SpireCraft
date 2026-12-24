@@ -22,6 +22,18 @@ const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2246822
 const f = n => (Number.isInteger(n) ? n.toFixed(1) : String(n)) + 'F';
 const toHex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const lerpHex = (a, b, t) => { const x = hex(a), y = hex(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+/** 2026-12-22 (user: the mob colours are too vivid, highlights too many and too bright): every non-glowing texel is
+ *  pulled toward grey and its brightest tones are compressed, so the top colours of a ramp read as soft light, not glare.
+ *  Glowing parts (eyes, crystals, flames) keep their colour. */
+const HL = 0.5, STEP_MIN = 0.35;   // highlight patterns (shine, plate rims, rivets) at half strength; ramp floor
+const TONE = { sat: 0.80, knee: 0.62, keep: 0.45 };
+function tone(h, T = TONE) {   // a spec may override parts with `tone: {...}` (pale/white creatures keep their whites)
+  let [r, g, b] = hex(h).map(v => v / 255);
+  const y = 0.3 * r + 0.59 * g + 0.11 * b;
+  [r, g, b] = [r, g, b].map(v => y + (v - y) * T.sat);
+  if (y > T.knee) { const y2 = T.knee + (y - T.knee) * T.keep; [r, g, b] = [r, g, b].map(v => v * y2 / y); }
+  return toHex([r, g, b].map(v => v * 255));
+}
 /** Glory v2 (2026-11-26, user: smooth gradients and colour transitions, not flat colours or per-pixel noise): a
  *  "smooth" material blends between its ramp colours instead of snapping to the nearest one. */
 function rampAt(ramp, step) {
@@ -55,6 +67,7 @@ function faces(c) {
 }
 
 function paint(name, spec) {
+  const T = { ...TONE, ...(spec.tone || {}) };
   const cubes = spec.bones.flatMap(b => b.cubes);
   const [W, H] = pack(cubes);
   const img = { w: W, h: H, d: new Uint8Array(W * H * 4) }, glow = { w: W, h: H, d: new Uint8Array(W * H * 4) };
@@ -77,7 +90,7 @@ function paint(name, spec) {
         // plus a lit top edge on solid faces — layered shading instead of flat blocks
         if (face !== 'up' && face !== 'down' && fh >= 3) {
           step += (y / (fh - 1) - 0.4) * (plane ? 1.2 : 1.6) * (mat.smooth ? 0.8 : 1);
-          if (!plane && y === 0) step -= 0.7;
+          if (!plane && y === 0) step -= 0.3;   // 2026-12-22: was 0.7 (a bright line on every face read as glare)
         }
         // smooth materials: the faces round off a little towards their side edges (a soft rim of shade)
         if (mat.smooth && !plane && fw >= 4 && (x === 0 || x === fw - 1)) step += face === 'up' ? 0.25 : 0.45;
@@ -87,12 +100,14 @@ function paint(name, spec) {
         if (!col && mat.pattern) {
           const pat = mat.pattern(plane ? (face === 'south' ? 'north' : face === 'west' ? 'east' : face) : face, plane ? mx : x, y, fw, fh);
           if (typeof pat === 'string') col = pat;
-          else if (pat && typeof pat === 'object') { if (pat.step) step += pat.step; if (pat.color && !mix) mix = pat; }
-          else step += pat || 0;
+          else if (pat && typeof pat === 'object') { if (pat.step) step += pat.step < 0 ? pat.step * HL : pat.step; if (pat.color && !mix) mix = pat; }
+          else step += (pat || 0) < 0 ? pat * HL : (pat || 0);
         }
+        step = Math.max(step, STEP_MIN);   // never the very lightest end of a ramp: softer, fewer highlights
         if (!col) col = mat.smooth ? rampAt(mat.ramp, step) : mat.ramp[Math.max(0, Math.min(n - 1, Math.round(step * (n - 1) / 4)))];
         if (mix && mix.color) col = lerpHex(col, mix.color, Math.max(0, Math.min(1, mix.t === undefined ? 1 : mix.t)));
         const i = ((v0 + y) * W + u0 + x) * 4;
+        if (!mat.emissive) col = tone(col, T);
         img.d.set([...hex(col), mat.alpha || 255], i);
         if (mat.emissive) { glow.d.set([...hex(col), 255], i); hasGlow = true; }
       }

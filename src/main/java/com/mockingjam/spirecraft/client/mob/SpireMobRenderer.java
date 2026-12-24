@@ -118,7 +118,23 @@ public class SpireMobRenderer<T extends Mob> extends MobRenderer<T, SpireMobRend
     private static final Spec KAISER_CRAB = new Spec("kaiser_crab", SpireMobModel.Kind.CRAB, MobLayers::kaiserCrab, 1.5F, 3.0F, false, true);
     private static final Spec KNOWLEDGE_DEMON = new Spec("knowledge_demon", SpireMobModel.Kind.DEMON, MobLayers::knowledgeDemon, 1.4F, 1.2F, false, true);
     private static final Spec RHINO_BEETLE = new Spec("rhino_beetle", SpireMobModel.Kind.SCRIPTED, MobLayers::rhinoBeetle, 1, 0.8F, false, false);
-    private static final Spec[] ALL = {RHINO_BEETLE, LEAF_SLIME, TWIG_SLIME, WURM, FLYCONID, NIBBIT, BEETLE, BYRDONIS, BEAST, OSTY, SLUG, TOADPOLE, RAT, SEAPUNK, EEL, FYSH, MERCHANT,
+    /** The Ancients (docs/design/ancients.md, 2026-12-23): scripted animation by bone names, no definition. */
+    private static Spec ancient(String name, float scale, float shadow, boolean translucent, boolean glow) {
+        return new Spec(name, SpireMobModel.Kind.SCRIPTED, MobLayers.BY_NAME.get(name), scale, shadow, translucent, glow);
+    }
+    private static final Spec NEOW = ancient("neow", 2.0F, 3.0F, false, true);
+    private static final Spec DARV = ancient("darv", 1, 1.0F, false, true);
+    private static final Spec OROBAS = ancient("orobas", 1, 0.6F, true, true);
+    private static final Spec PAEL = ancient("pael", 1.5F, 1.8F, false, false);
+    private static final Spec TEZCATARA = ancient("tezcatara", 1, 0.8F, false, true);
+    private static final Spec NONUPEIPE = ancient("nonupeipe", 1.2F, 1.1F, true, true);
+    private static final Spec TANX = ancient("tanx", 1.2F, 1.2F, false, false);
+    private static final Spec VAKUU = ancient("vakuu", 1, 1.0F, false, false);
+    private static final java.util.Map<com.mockingjam.spirecraft.mob.EventNpc.Kind, Spec> EVENT_NPC_SPECS = new java.util.EnumMap<>(com.mockingjam.spirecraft.mob.EventNpc.Kind.class);
+    static {
+        for (var kind : com.mockingjam.spirecraft.mob.EventNpc.Kind.values()) EVENT_NPC_SPECS.put(kind, ancient(kind.id(), 1, Math.min(0.6F, kind.width * 0.6F), kind.ghost(), kind.glows()));
+    }
+    private static final Spec[] ALL = {NEOW, DARV, OROBAS, PAEL, TEZCATARA, NONUPEIPE, TANX, VAKUU, RHINO_BEETLE, LEAF_SLIME, TWIG_SLIME, WURM, FLYCONID, NIBBIT, BEETLE, BYRDONIS, BEAST, OSTY, SLUG, TOADPOLE, RAT, SEAPUNK, EEL, FYSH, MERCHANT,
             BOWLBUG_ROCK, BOWLBUG_EGG, BOWLBUG_SILK, BOWLBUG_NECTAR, EXOSKELETON, CHOMPER, MYTE, ENTOMANCER, KAISER_CRAB, KNOWLEDGE_DEMON};
 
     /** §11: the data-driven monsters, one spec each (shadow from the hitbox, scale from the definition). */
@@ -129,6 +145,7 @@ public class SpireMobRenderer<T extends Mob> extends MobRenderer<T, SpireMobRend
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         for (Spec spec : ALL) e.registerLayerDefinition(spec.layer, spec.mesh);
         for (Spec spec : SCRIPTED) e.registerLayerDefinition(spec.layer, spec.mesh);
+        for (Spec spec : EVENT_NPC_SPECS.values()) e.registerLayerDefinition(spec.layer, spec.mesh);
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e) {
@@ -149,6 +166,15 @@ public class SpireMobRenderer<T extends Mob> extends MobRenderer<T, SpireMobRend
         register(e, ModEntities.SOUL_FYSH.get(), FYSH);
         register(e, ModEntities.MERCHANT.get(), MERCHANT);
         register(e, ModEntities.RHINO_BEETLE.get(), RHINO_BEETLE);
+        register(e, ModEntities.NEOW.get(), NEOW);
+        register(e, ModEntities.DARV.get(), DARV);
+        register(e, ModEntities.OROBAS.get(), OROBAS);
+        register(e, ModEntities.PAEL.get(), PAEL);
+        register(e, ModEntities.TEZCATARA.get(), TEZCATARA);
+        register(e, ModEntities.NONUPEIPE.get(), NONUPEIPE);
+        register(e, ModEntities.TANX.get(), TANX);
+        register(e, ModEntities.VAKUU.get(), VAKUU);
+        for (var npc : ModEntities.EVENT_NPCS.entrySet()) register(e, npc.getValue().get(), EVENT_NPC_SPECS.get(npc.getKey()));
         for (Spec spec : SCRIPTED) register(e, ModEntities.SCRIPTED.get(spec.name).get(), spec);
         register(e, ModEntities.BOWLBUG_ROCK.get(), BOWLBUG_ROCK);
         register(e, ModEntities.BOWLBUG_EGG.get(), BOWLBUG_EGG);

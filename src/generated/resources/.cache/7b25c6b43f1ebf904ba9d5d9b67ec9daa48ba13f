@@ -1,7 +1,7 @@
-// 1.21.10	2026-11-26T08:26:53.7939304	Tags for minecraft:block mod id spirecraft
-f574966d558483083eed64a1ff25b0c7bc5034ca data/c/tags/block/ores.json
+// 1.21.10	2026-12-23T06:14:50.0425102	Tags for minecraft:block mod id spirecraft
+17af38621494113b494efb00023df2d5a1222f69 data/c/tags/block/ores.json
 8d7e2b8118d8e5a7fe0f889b7b4a3fea1934b82b data/minecraft/tags/block/climbable.json
-222526c98732cdbb7f024e410bdfecfe0d590b0e data/minecraft/tags/block/coal_ores.json
+b3571b1d6137590fd91dbb793128e66c9ff410fd data/minecraft/tags/block/coal_ores.json
 ee418ce2e5da8c0f929f078b4378b5daccf99c8c data/minecraft/tags/block/completes_find_tree_tutorial.json
 5b0aa2bbb497c13021ae93a5790d4d45e1d9f735 data/minecraft/tags/block/copper_ores.json
 3971099357f10f4ab54cb89008846fa5290e2080 data/minecraft/tags/block/coral_plants.json
@@ -10,7 +10,7 @@ d255e0cedd74b401580dcc5b42bd3ea6b2c7c671 data/minecraft/tags/block/dirt.json
 41bbed7076ed24692b42085f1f76d9a1c78bad0e data/minecraft/tags/block/emerald_ores.json
 edf93cd6b3e4db798a413ad20b49260c1beaecbd data/minecraft/tags/block/enderman_holdable.json
 a0770890927ca114c7ce9ba622b5c6906f384987 data/minecraft/tags/block/fence_gates.json
-ba1b9515d83bc902949e33e20b58402890512a25 data/minecraft/tags/block/gold_ores.json
+ac55736a67c9bc75d0f236a440cad5e0b0b62509 data/minecraft/tags/block/gold_ores.json
 10c49a7c397305224378c1f45b6004a1ddd4b9ed data/minecraft/tags/block/infiniburn_end.json
 10c49a7c397305224378c1f45b6004a1ddd4b9ed data/minecraft/tags/block/infiniburn_nether.json
 10c49a7c397305224378c1f45b6004a1ddd4b9ed data/minecraft/tags/block/infiniburn_overworld.json
@@ -20,21 +20,21 @@ d6cbde82a7b912f4322133ccc594fec9c27797a0 data/minecraft/tags/block/lapis_ores.js
 ee418ce2e5da8c0f929f078b4378b5daccf99c8c data/minecraft/tags/block/logs_that_burn.json
 771c6b9297bec5b934d8bb50e1cff9223a2fe835 data/minecraft/tags/block/mineable/axe.json
 d3102174ea17ac137c9883a13c2292a614ea8941 data/minecraft/tags/block/mineable/hoe.json
-31d1bbd3ab9c527e72eafaa59bf7ebe9bd6a4e95 data/minecraft/tags/block/mineable/pickaxe.json
+eaf94dfd1c591c1531c40ce20cfe31a2251ec30a data/minecraft/tags/block/mineable/pickaxe.json
 4780d21c524c12980a26cdfe734524a585b36e8b data/minecraft/tags/block/mineable/shovel.json
-2588f04125c4a7976dc3172dd438ac9a713e8368 data/minecraft/tags/block/needs_iron_tool.json
-05fea9f9d1a3d6437f028862dd89d4ccf741778c data/minecraft/tags/block/needs_stone_tool.json
+38125c77dd57f2c2b3b045749337aaa00a485af8 data/minecraft/tags/block/needs_iron_tool.json
+8f16779d1c4a0b1316cbf5b0bcca65467b7e55e5 data/minecraft/tags/block/needs_stone_tool.json
 e1c63031a85f066c8d95e826060f9236d2c66697 data/minecraft/tags/block/overworld_natural_logs.json
 30321ecf8f0cf6fe7c4e8dc629b4f09ca783196d data/minecraft/tags/block/planks.json
 93a3a2aef09e748b672a7e1a2a8c4d095e09c835 data/minecraft/tags/block/redstone_ores.json
 d5847b2601ca27a3358b30c774f36cacc574ff5e data/minecraft/tags/block/replaceable_by_trees.json
 d666247592eb73347c3902df31f94908a8eb4fb6 data/minecraft/tags/block/sand.json
 fc83b08823293a06469cc58fdbfebe6dcaa806c3 data/minecraft/tags/block/saplings.json
-16cd03272f04da400fea04a5879bbfa7e191615b data/minecraft/tags/block/slabs.json
+1c37082b72190c02ad76f7d2e50f75f30b2db0f3 data/minecraft/tags/block/slabs.json
 b22725bae2b488f1d914081950dd50b6703e051a data/minecraft/tags/block/small_flowers.json
-5c9fbfe2de1026dfb447b150d9d73726037345e1 data/minecraft/tags/block/stairs.json
+6866089798401c0d575e9e25070199ced5018e78 data/minecraft/tags/block/stairs.json
 ec7cbb4f036b582aa8e21c5dac6e914f0825cea5 data/minecraft/tags/block/sword_efficient.json
-ac738b266c09b9b141ebfc4433c70ab6057ed59c data/minecraft/tags/block/walls.json
+e898b597a2c2ec33ac80359462b61ff7d1f9821a data/minecraft/tags/block/walls.json
 fce026a9a537a068374f6078d63295ffa3a9454c data/minecraft/tags/block/wooden_buttons.json
 fa7176372d2d911f34b678437f214427bb65106a data/minecraft/tags/block/wooden_doors.json
 940d0a54af10761ef5fb570b55baa666518ceb96 data/minecraft/tags/block/wooden_fences.json

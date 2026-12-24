@@ -145,7 +145,7 @@ function render(name, spec, [yawDeg, pitchDeg]) {
   return img;
 }
 
-const names = Object.keys(specs).filter(n => !filter || n.includes(filter));
+const names = Object.keys(specs).filter(n => !filter || (filter.startsWith('=') ? n === filter.slice(1) : n.includes(filter)));
 const sheet = { w: CELL * viewsArg.length, h: CELL * names.length, d: new Uint8Array(CELL * viewsArg.length * CELL * names.length * 4) };
 names.forEach((n, r) => viewsArg.forEach((v, c) => {
   const img = render(n, specs[n], VIEWS[v]);

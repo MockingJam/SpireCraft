@@ -17,6 +17,9 @@ public final class ModMobs {
     public static void register() {
         CorpseSlug.register();   // Ravenous
         MerchantSpawner.register();   // the Merchant's visits
+        Darv.registerSpawner();       // Darv's, in every dimension
+        Neow.registerSpawner();       // Neow in the deep ocean
+        EventNpc.registerRetain();    // the scribe's ink
         SoulNexusCall.register();     // Glory v2: the Soul Nexus rises after enough kills in the soul sand valley
         EntityAttributeCreationEvent.BUS.addListener(e -> {
             e.put(LEAF_SLIME.get(), SpireSlime.attributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_ABSORPTION, 40).build());
@@ -55,6 +58,14 @@ public final class ModMobs {
             e.put(com.mockingjam.spirecraft.registry.ModEntities.RHINO_BEETLE.get(), RhinoBeetle.attributes().build());
             e.put(com.mockingjam.spirecraft.registry.ModEntities.MERCHANT.get(), net.minecraft.world.entity.Mob.createMobAttributes()
                     .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.5).build());
+            e.put(com.mockingjam.spirecraft.registry.ModEntities.DARV.get(), net.minecraft.world.entity.Mob.createMobAttributes()
+                    .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.5).build());
+            for (var t : List.of(com.mockingjam.spirecraft.registry.ModEntities.NEOW, com.mockingjam.spirecraft.registry.ModEntities.OROBAS, com.mockingjam.spirecraft.registry.ModEntities.PAEL,
+                    com.mockingjam.spirecraft.registry.ModEntities.TEZCATARA, com.mockingjam.spirecraft.registry.ModEntities.NONUPEIPE, com.mockingjam.spirecraft.registry.ModEntities.TANX,
+                    com.mockingjam.spirecraft.registry.ModEntities.VAKUU))
+                e.put(t.get(), com.mockingjam.spirecraft.mob.Ancient.attributes().build());
+            for (var t : com.mockingjam.spirecraft.registry.ModEntities.EVENT_NPCS.values())
+                e.put(t.get(), net.minecraft.world.entity.Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.5).build());
         });
         SpawnPlacementRegisterEvent.BUS.addListener(e -> {
             for (var type : List.<EntityType<? extends Monster>>of(LEAF_SLIME.get(), TWIG_SLIME.get(), FUZZY_WURM_CRAWLER.get(), FLYCONID.get(),

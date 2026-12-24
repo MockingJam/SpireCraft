@@ -76,6 +76,7 @@ public final class RelicEvents {
         TickEvent.PlayerTickEvent.Post.BUS.addListener(e -> tick(e.player()));
         LootTableLoadEvent.BUS.addListener(RelicEvents::onLootLoad);
         SpireEffectEvents.extraStrength = RelicEvents::redSkullStrength;
+        AncientRelics.register();
     }
 
     public static Combat combat(Player player) {
@@ -115,12 +116,14 @@ public final class RelicEvents {
                 if (mask) foe.addEffect(new MobEffectInstance(ModEffects.holder(ModEffects.WEAK), DEBUFF_DURATION, 0), player);
             }
         }
+        AncientRelics.combatStart(player, level, relics);
     }
 
     private static void onCombatEnd(Player player, Combat c) {
         if (c.kills > 0 && Relics.has(player, ModItems.BURNING_BLOOD)) player.heal(BURNING_BLOOD_HEAL);
         c.active = false;
         c.streak = 0;
+        AncientRelics.combatEnd(player);
     }
 
     private static List<LivingEntity> foesNear(Player player, ServerLevel level, double radius) {
@@ -138,6 +141,7 @@ public final class RelicEvents {
             onCombatEnd(player, c);
             return;
         }
+        AncientRelics.combatTick(player, level);
         if (player.tickCount % MERCURY_PERIOD == 0 && Relics.has(player, ModItems.MERCURY_HOURGLASS)) {
             for (LivingEntity foe : foesNear(player, level, MERCURY_RADIUS)) {
                 foe.hurtServer(level, player.damageSources().magic(), MERCURY_DAMAGE);
@@ -163,6 +167,7 @@ public final class RelicEvents {
 
     private static void onPlayerAttack(Player player, ServerLevel level, LivingHurtEvent event) {
         var relics = Relics.active(player);
+        AncientRelics.attack(player, level, event, relics);
         if (relics.contains(ModItems.PEN_NIB.get())) {
             var data = player.getPersistentData();
             int count = data.getIntOr(PEN_NIB_KEY, 0) + 1;
@@ -214,6 +219,7 @@ public final class RelicEvents {
         if (event.getSource().getEntity() instanceof Player killer && dead != killer && isFoe(dead)) {
             enterCombat(killer, level);
             combat(killer).kills++;
+            AncientRelics.kill(killer, level, dead);
         }
         return false;
     }

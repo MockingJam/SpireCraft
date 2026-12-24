@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "spirecraft:eroded_purpur_bricks"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_wither_sand": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spirecraft:wither_sand"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_wither_sand"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "spirecraft:eroded_purpur_bricks"
+    ]
+  }
+}

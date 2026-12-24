@@ -237,6 +237,39 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     const [ldx, ldz] = ring[totalHalfSteps % 8];
     for (let h = 1; h <= 3; h++) if (spiralTop + h <= yTop) s.set(cx + ldx, spiralTop + h, cz + ldz, 'air');
     for (let y = y0 + 4; y < spiralTop; y += 5) s.set(cx + 1, y, cz, 'wall_torch[facing=east]');
+    // Issue #54 (user: towers may change girth from storey to storey; the top storey need not be shut - columns can
+    // carry the roof, so it works as a lookout): a battered base one block wider with a sloped ledge where it steps
+    // in, and on spire towers an open lookout under the spire - columns round a corbelled gallery with a parapet; on
+    // crenellated towers a corbelled top that oversails the shaft.
+    {
+      const empty = (x, y, z) => { const c = s.get(x, y, z); return !c || c === 'air'; };
+      const outward = (x, z) => { const ax = x - cx, az = z - cz; return Math.abs(ax) > Math.abs(az) ? (ax > 0 ? 'east' : 'west') : (az > 0 ? 'south' : 'north'); };
+      const inward = (x, z) => ({ east: 'west', west: 'east', north: 'south', south: 'north' })[outward(x, z)];
+      const ringCells = (r0, r1, fn) => { for (let x = Math.floor(cx - r1 - 1); x <= Math.ceil(cx + r1 + 1); x++) for (let z = Math.floor(cz - r1 - 1); z <= Math.ceil(cz + r1 + 1); z++) { const d = Math.hypot(x - cx, z - cz); if (d > r0 + 0.35 && d <= r1 + 0.35) fn(x, z, d); } };
+      const baseH = Math.min(3, Math.max(0, (floors[0] || yTop) - y0 - 2));
+      if (o.batter !== false && baseH >= 2) ringCells(rad, rad + 1, (x, z) => {
+        for (let y = y0; y < y0 + baseH; y++) if (empty(x, y, z) || y === y0) s.set(x, y, z, y === y0 ? PLINTH(x, y, z) : mat(x, y, z));
+        if (empty(x, y0 + baseH, z)) s.set(x, y0 + baseH, z, `deepslate_brick_stairs[facing=${inward(x, z)},half=bottom,shape=straight]`);
+      });
+      const look = o.top === 'spire' && o.lookout !== false && yTop - spiralTop >= 4;
+      if (look) {
+        ringCells(rad - 1.15, rad, (x, z) => {
+          const a = Math.atan2(z - cz, x - cx);
+          const col = Math.abs(Math.sin(a * 4)) < 0.38;
+          for (let y = spiralTop + 1; y < yTop; y++) if (!col) s.set(x, y, z, 'air');
+        });
+        ringCells(rad, rad + 1.1, (x, z) => {
+          if (empty(x, spiralTop, z)) s.set(x, spiralTop, z, TRIM);
+          if (empty(x, spiralTop - 1, z)) s.set(x, spiralTop - 1, z, `deepslate_brick_stairs[facing=${inward(x, z)},half=top,shape=straight]`);
+          if (empty(x, spiralTop + 1, z)) s.set(x, spiralTop + 1, z, 'deepslate_brick_wall');
+        });
+      } else if (o.top !== 'spire') {
+        ringCells(rad, rad + 1.1, (x, z) => {
+          if (empty(x, yTop, z)) s.set(x, yTop, z, `deepslate_brick_stairs[facing=${inward(x, z)},half=top,shape=straight]`);
+          if (empty(x, yTop + 1, z)) s.set(x, yTop + 1, z, (x + z) % 2 === 0 ? mat(x, yTop + 1, z) : 'deepslate_brick_slab[type=bottom]');
+        });
+      }
+    }
     if (o.top === 'spire') {
       spireRoof(s, cx, cz, rad, yTop + 1, o.spireH || Math.round(rad * 2.2), { roofMat: ROOF, stairMat: ROOF_ST, trimMat: TRIM });
       hangLantern(s, cx, yTop, cz + 1);
@@ -289,6 +322,8 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     const wMat = o.wallMat || keepWall(!!o.dark, y0);
     const pilMat = o.pilMat || TRIM;
     const glass = o.glass || PANE;
+    // issue #54 (more windows): tall storeys get 3-wide window bays between the pilasters, low ones a single light
+    const bay = (along, len) => along > 1 && along < len - 1 && (along % 4 === 2 || (storey >= 6 && o.windows !== 'narrow' && along % 4 !== 0));
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
       const edge = x === x0 || x === x1 || z === z0 || z === z1;
       for (let y = y0; y <= top; y++) {
@@ -298,7 +333,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
           const along = (x === x0 || x === x1) ? z - z0 : x - x0;
           const len = (x === x0 || x === x1) ? z1 - z0 : x1 - x0;
           const pil = corner || (along % 4 === 0 && along > 1 && along < len - 1);
-          const win = o.windows !== false && !isFloor && !pil && along % 4 === 2 && along > 1 && along < len - 1 && lvl >= 2 && lvl <= storey - 2 && y < top;
+          const win = o.windows !== false && !isFloor && !pil && bay(along, len) && lvl >= 2 && lvl <= storey - 2 && y < top;
           if (isFloor && y > y0) s.set(x, y, z, TRIM);
           else if (corner) s.set(x, y, z, y <= y0 + 1 ? 'chiseled_deepslate' : pilMat);
           else if (win) s.set(x, y, z, lvl === storey - 2 && storey >= 5 ? 'deepslate_brick_slab[type=top]' : glass);
@@ -321,7 +356,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
             if (s.get(ox, y, oz) === 'air') s.set(ox, y, oz, y === top ? TRIM : (lvl === 0 ? TRIM : 'deepslate_brick_wall'));
           } else if (y === top) {
             if (s.get(ox, y, oz) === 'air') s.set(ox, y, oz, st('deepslate_brick_stairs', fIn, 'top'));
-          } else if (o.windows !== false && along % 4 === 2 && along > 1 && along < len - 1 && lvl === 1) {
+          } else if (o.windows !== false && bay(along, len) && lvl === 1) {
             if (s.get(ox, y, oz) === 'air') s.set(ox, y, oz, st('stone_brick_stairs', fIn, 'top'));
           }
         }
@@ -457,18 +492,63 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     }
   }
 
+  /**
+   * Issue #54 (user: "the castle gates are badly designed - you can walk round the iron gate; the portcullis should
+   * fill the whole gate, the gate is not tall enough, and the gate should have no rooms of its own: one cuboid open
+   * space with the gate - iron bars, or thick bars of your own design"): the ground storeys of a gatehouse are one
+   * tall vaulted gate hall (x0..x1, z0..z1 are the gatehouse walls), open through both end walls by a tall arch, with
+   * a portcullis of iron bars across the hall's whole width and height just inside the outer arch (outZ) - nothing
+   * round it to slip past. Lanterns on the pilasters, ribs along the vault, a worn paved floor.
+   */
+  function gateHall(s, x0, z0, x1, z1, y0, h, gateW, outZ, wallMat) {
+    for (let x = x0 + 1; x <= x1 - 1; x++) for (let z = z0 + 1; z <= z1 - 1; z++) {
+      s.set(x, y0, z, x === x0 + 1 || x === x1 - 1 ? TRIM : H(x, y0, z) < 0.2 ? 'cracked_stone_bricks' : (x + z) % 2 ? ANDESITE : 'stone_bricks');
+      for (let y = y0 + 1; y <= y0 + h; y++) s.set(x, y, z, 'air');
+    }
+    // side walls: pilasters with lanterns, a rib of upside-down stairs along each side of the vault
+    for (let z = z0 + 1; z <= z1 - 1; z++) for (const [x, inDir] of [[x0 + 1, 'east'], [x1 - 1, 'west']]) {
+      const wallX = x === x0 + 1 ? x0 : x1;
+      for (let y = y0 + 1; y <= y0 + h; y++) s.set(wallX, y, z, (z - z0) % 3 === 0 ? TRIM : wallMat(wallX, y, z));
+      s.set(x, y0 + h, z, st('deepslate_brick_stairs', inDir === 'east' ? 'west' : 'east', 'top'));
+      if ((z - z0) % 3 === 0) s.set(x, y0 + 4, z, `wall_torch[facing=${inDir}]`);
+    }
+    for (let x = x0 + 2; x <= x1 - 2; x += 3) for (let z = z0 + 1; z <= z1 - 1; z++) s.set(x, y0 + h, z, TRIM);   // cross ribs
+    const cx = Math.round((x0 + x1) / 2), gx = cx - Math.floor(gateW / 2);
+    for (const z of [z0, z1]) {
+      for (let x = x0 + 1; x <= x1 - 1; x++) for (let y = y0 + 1; y <= y0 + h; y++) s.set(x, y, z, wallMat(x, y, z));
+      archDoor(s, gx, y0, z, gateW, h - 1, 'x', 1);
+      s.set(gx - 1, y0 + h - 1, z, TRIM).set(gx + gateW, y0 + h - 1, z, TRIM);
+    }
+    // the portcullis: iron bars over the hall's whole cross-section, a beam of dark stone above it
+    const pz = outZ === z1 ? z1 - 1 : z0 + 1;
+    for (let x = x0 + 1; x <= x1 - 1; x++) {
+      for (let y = y0 + 1; y <= y0 + h - 1; y++) s.set(x, y, pz, 'iron_bars');
+      s.set(x, y0 + h, pz, 'polished_deepslate');
+    }
+  }
+
   /** Concrete furniture helpers per #54 guide. */
+  // issue #54 (user: "the upper bunk looks like it floats - rest it on trapdoors, with posts beside it"): the upper bed
+  // lies on a deck of closed top trapdoors, a log post and a fence post stand on the open side.
   function bunkBed(s, x, y, z, headFacing, color = 'red') {
     const d = { north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0] }[headFacing];
     const fx = x + d[0], fz = z + d[1];
+    const free = (xx, zz) => { let n = 0; while (n < 5 && (s.get(xx, y + n, zz) || 'air') === 'air') n++; return n; };
     s.set(x, y, z, `${color}_bed[facing=${headFacing},part=head,occupied=false]`);
     s.set(fx, y, fz, `${color}_bed[facing=${headFacing},part=foot,occupied=false]`);
-    s.set(x, y + 1, z, 'air'); s.set(fx, y + 1, fz, 'air');
+    s.set(x, y + 1, z, `spruce_trapdoor[facing=${headFacing},half=top,open=false,powered=false,waterlogged=false]`);
+    s.set(fx, y + 1, fz, `spruce_trapdoor[facing=${headFacing},half=top,open=false,powered=false,waterlogged=false]`);
     s.set(x, y + 2, z, `${color}_bed[facing=${headFacing},part=head,occupied=false]`);
     s.set(fx, y + 2, fz, `${color}_bed[facing=${headFacing},part=foot,occupied=false]`);
     const sx = d[1] !== 0 ? 1 : 0, sz = d[0] !== 0 ? 1 : 0;
-    if (s.get(x + sx, y, z + sz) === 'air') {
-      s.set(x + sx, y, z + sz, 'dark_oak_fence'); s.set(x + sx, y + 1, z + sz, 'dark_oak_fence'); s.set(x + sx, y + 2, z + sz, 'dark_oak_fence');
+    for (const sg of [1, -1]) {
+      const px = x + sx * sg, pz = z + sz * sg, qx = fx + sx * sg, qz = fz + sz * sg;
+      if (free(px, pz) >= 3 && free(qx, qz) >= 3) {   // the open side: two posts
+        const h = Math.min(free(px, pz), 4);
+        for (let yy = y; yy < y + h; yy++) s.set(px, yy, pz, 'stripped_spruce_log[axis=y]');
+        for (let yy = y; yy < y + Math.min(free(qx, qz), 3); yy++) s.set(qx, yy, qz, 'spruce_fence');
+        break;
+      }
     }
   }
   function deskSet(s, x, y, z, facing) {
@@ -636,28 +716,18 @@ module.exports = function castles({ Struct, rng, loot, special }) {
 
     // ---- South Gatehouse (x: 26..40, z: 54..63, 2 floors: y=0..6, y=6..12, linked to wall-walk at y=10)
     stoneHall(s, 26, 54, 40, 63, 0, 2, 6, { roof: 'crenel', wallMat: M_WALL });
-    for (let x = 31; x <= 35; x++) for (let z = 54; z <= 63; z++) {
-      s.set(x, 0, z, (x === 31 || x === 35) ? TRIM : ANDESITE);
-      for (let y = 1; y <= 5; y++) s.set(x, y, z, 'air');
-    }
-    archDoor(s, 31, 0, 54, 5, 5, 'x', 1);
-    archDoor(s, 31, 0, 63, 5, 5, 'x', 1);
-    for (let x = 31; x <= 35; x++) for (let y = 3; y <= 5; y++) s.set(x, y, 60, 'iron_bars');
+    gateHall(s, 26, 54, 40, 63, 0, 11, 7, 63, M_WALL);
     for (const tx of [25, 41]) {
       spiralTower(s, tx, 61, 3.2, 0, 16, { mat: M_WALL, floor: FLOOR, floors: [6, 12], spiralTop: 12, slits: true, top: 'spire', spireH: 7 });
       const dirX = tx < 33 ? 1 : -1;
-      for (let k = 2; k <= 4; k++) for (const fy of [6, 12]) {
+      for (let k = 2; k <= 4; k++) for (const fy of [12]) {
         s.set(tx + dirX * k, fy, 60, ANDESITE);
         for (let y = fy + 1; y <= fy + 3; y++) s.set(tx + dirX * k, y, 60, 'air');
       }
     }
     banner(s, 29, 5, 64, 'red', 'south'); banner(s, 37, 5, 64, 'blue', 'south');
     for (let z = 64; z < D; z++) for (let x = 30; x <= 36; x++) s.set(x, 0, z, (x === 30 || x === 36) ? 'cobbled_deepslate' : r.chance(0.5) ? 'stone_bricks' : 'gravel');
-    // Gatehouse ground side rooms linked to courtyard & gate passage + interior stair up to floor 2 & battlements
-    archDoor(s, 27, 0, 54, 3, 3, 'x', 1);
-    archDoor(s, 37, 0, 54, 3, 3, 'x', 1);
-    solidStair(s, 27, 1, 57, 'south', 6, 2, 'dark_oak_stairs', 'dark_oak_planks');
-    solidStair(s, 38, 7, 57, 'south', 6, 2, 'dark_oak_stairs', 'dark_oak_planks');
+    // (the gatehouse's roof is reached from its two flanking towers; its ground storeys are the gate hall)
     // Smooth wall-walk stair steps from gatehouse battlements (y=12) down to curtain wall-walk (y=10)
     for (const [gx, dir] of [[25, 'west'], [41, 'east']]) {
       const dx = dir === 'west' ? -1 : 1;
@@ -672,8 +742,9 @@ module.exports = function castles({ Struct, rng, loot, special }) {
         for (let y = 12 - k; y <= 15; y++) s.set(px, y, 59, 'air');
       }
     }
-    s.set(33, 7, 60, 'lever[face=floor,facing=south,powered=false]');
-    s.set(32, 7, 60, 'barrel[facing=up,open=false]'); s.set(34, 7, 60, 'barrel[facing=up,open=false]');
+    // the portcullis winch on the roof, over the bars
+    s.set(33, 13, 61, 'lever[face=floor,facing=south,powered=false]');
+    s.set(32, 13, 61, 'barrel[facing=up,open=false]'); s.set(34, 13, 61, 'barrel[facing=up,open=false]');
     hangLantern(s, 33, 11, 58);
     mob(s, 31, 1, 56, 'living_shield'); mob(s, 35, 1, 56, 'living_shield');
     mob(s, 33, 13, 60, 'turret_operator');
@@ -888,7 +959,8 @@ module.exports = function castles({ Struct, rng, loot, special }) {
       s.set(dx - 1, 2, dz, 'dark_oak_fence'); s.set(dx + 1, 2, dz, 'dark_oak_fence');
       s.set(dx, 3, dz, 'carved_pumpkin[facing=east]');
     }
-    armorStand(s, 23, 1, 47, 270, 'dummy');
+    // issue #54: armour stands are furniture, not dummies - an archery target post instead
+    s.set(23, 1, 47, 'hay_block[axis=y]').set(23, 2, 47, 'target[power=0]');
     // East Archery Range (fences, targets, hay backstops)
     for (let x = 37; x <= 45; x++) for (let z = 40; z <= 49; z++) {
       const edge = x === 37 || x === 45 || z === 40 || z === 49;
@@ -905,7 +977,8 @@ module.exports = function castles({ Struct, rng, loot, special }) {
       s.set(lx, 1, lz, 'stone_brick_wall'); s.set(lx, 2, lz, 'deepslate_brick_wall');
       s.set(lx, 3, lz, 'lantern[hanging=false,waterlogged=false]');
     }
-    return s.save('knights_keep/1');
+    K.windowBoxes(s, { stair: 'deepslate_brick', minY: 3, plants: ['potted_red_tulip', 'potted_fern', 'potted_oxeye_daisy', 'potted_cornflower', 'potted_poppy'] });
+    return K.finish(s, { ground: 0 }).save('knights_keep/1');
   }
 
   // =========================================================================================== 2. QUEEN'S CASTLE (女王城堡 Boss)
@@ -944,25 +1017,37 @@ module.exports = function castles({ Struct, rng, loot, special }) {
         d = Math.min(d, segDist(x, z, ax, az, bx, bz));
       }
       const inn = insidePoly(x, z);
-      if (d > 1.75) {
+      // issue #54 (user: "the stone walls on the wall-walk don't join up; make the wall thicker so it can be railed and
+      // still walked, and give the walls eaves"): 5 thick, a merlon parapet outside, an unbroken wall rail inside, a
+      // corbelled eave of upside-down stairs below the walk on the outer face
+      if (!inn && d > 2.4 && d <= 3.4) {
+        let best = null, bd = d;
+        for (const [dx, dz, f] of [[1, 0, 'east'], [-1, 0, 'west'], [0, 1, 'south'], [0, -1, 'north']]) {
+          let dn = 1e9;
+          for (let i = 0; i < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length]; dn = Math.min(dn, segDist(x + dx, z + dz, ax, az, bx, bz)); }
+          if (dn < bd) { bd = dn; best = f; }
+        }
+        if (best) { s.set(x, g + wallH - 1, z, st('deepslate_brick_stairs', best, 'top')); s.set(x, g + 5, z, 'deepslate_brick_slab[type=top]'); }
+      }
+      if (d > 2.4) {
         if (inn) s.set(x, g, z, H(x, 1, z) < 0.45 ? 'cobbled_deepslate' : H(x, 2, z) < 0.65 ? 'stone_bricks' : 'gravel');
         continue;
       }
       for (let y = g; y <= g + wallH; y++) {
-        const isOut = !inn && d > 0.6;
+        const isOut = !inn && d > 1.4;
         const isWalk = y === g + wallH;
-        const isPil = isOut && ((x + z) % 6 === 0);
-        const slit = isOut && !isPil && y >= g + 7 && y <= g + 8 && ((x + z) % 6 === 3);
+        const isPil = isOut && ((Math.abs(x - 49) + z) % 6 === 0);   // mirrored about the gate axis
+        const slit = isOut && !isPil && y >= g + 7 && y <= g + 8 && ((Math.abs(x - 49) + z) % 6 === 3);
         const band = y === g + 5 || y === g + wallH - 1;
-        s.set(x, y, z, isWalk ? (inn || d < 0.7 ? ANDESITE : TRIM)
+        s.set(x, y, z, isWalk ? (d < 1.4 ? ANDESITE : TRIM)
           : slit ? 'iron_bars'
           : (y <= g + 2) ? PLINTH(x, y, z)
           : (band || isPil) ? DS(x, y, z)
           : (isOut ? SB(x, y, z) : DS(x, y, z)));
       }
-      if (!inn && d > 0.6) {
-        s.set(x, g + wallH + 1, z, (x + z) % 2 === 0 ? DS(x, 99, z) : 'deepslate_brick_slab[type=bottom]');
-      } else if (inn && d > 0.95 && (x + z) % 3 === 0) {
+      if (!inn && d > 1.5) {
+        s.set(x, g + wallH + 1, z, (Math.abs(x - 49) + z) % 2 === 0 ? DS(x, 99, z) : 'deepslate_brick_slab[type=bottom]');
+      } else if (inn && d > 1.5) {
         s.set(x, g + wallH + 1, z, 'deepslate_brick_wall');
       }
     }
@@ -970,9 +1055,9 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     // ---- 8 Perimeter Round Towers with VARIED heights & real 3x3 spiral staircases
     const towerSpec = [
       { rad: 4.8, topH: 23, top: 'spire', spireH: 10, dark: false },
-      { rad: 4.2, topH: 18, top: 'crenel', dark: true },
+      { rad: 4.2, topH: 20, top: 'spire', spireH: 8, dark: true },   // issue #54: each tower matches its mirror twin
       { rad: 4.2, topH: 20, top: 'spire', spireH: 8, dark: true },
-      { rad: 4.8, topH: 24, top: 'spire', spireH: 11, dark: false },
+      { rad: 4.8, topH: 23, top: 'spire', spireH: 10, dark: false },
       { rad: 4.4, topH: 19, top: 'crenel', dark: false },
       { rad: 4.8, topH: 22, top: 'spire', spireH: 9, dark: true },
       { rad: 4.8, topH: 22, top: 'spire', spireH: 9, dark: true },
@@ -988,10 +1073,10 @@ module.exports = function castles({ Struct, rng, loot, special }) {
       });
       for (const j of [(i + 1) % P.length, (i + P.length - 1) % P.length]) {
         const [nx, nz] = P[j], len = Math.hypot(nx - tx, nz - tz), ux = (nx - tx) / len, uz = (nz - tz) / len;
-        for (let k = 2; k <= 6; k++) {
-          const px = Math.round(tx + ux * k), pz = Math.round(tz + uz * k);
+        for (let k = 2; k <= 6; k++) for (let w = -1; w <= 1; w++) {
+          const px = Math.round(tx + ux * k - uz * w), pz = Math.round(tz + uz * k + ux * w);
           s.set(px, g + wallH, pz, ANDESITE);
-          for (let y = g + wallH + 1; y <= g + wallH + 3; y++) s.set(px, y, pz, 'air');
+          for (let y = g + wallH + 1; y <= g + wallH + (w === 0 ? 3 : 2); y++) s.set(px, y, pz, 'air');
         }
       }
       // Wide 2-block orthogonal courtyard portal into tower ground floor
@@ -1009,29 +1094,26 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     const GX0 = 40, GX1 = 58, GZ0 = 82, GZ1 = 94;
     stoneHall(s, GX0, GZ0, GX1, GZ1, g, 3, 6, { roof: 'crenel', wallMat: M_LIGHT });
     sealedGable(s, 45, 84, 53, 92, g + 19, { axis: 'z', stepped: true, gableMat: 'stone_bricks', overhang: 0 });
-    for (let x = 46; x <= 52; x++) for (let z = GZ0; z <= GZ1; z++) {
-      s.set(x, g, z, (x === 46 || x === 52) ? TRIM : ANDESITE);
-      for (let y = g + 1; y <= g + 5; y++) s.set(x, y, z, 'air');
-    }
-    archDoor(s, 46, g, GZ0, 7, 5, 'x', 1);
-    archDoor(s, 46, g, GZ1, 7, 5, 'x', 1);
-    for (let x = 46; x <= 52; x++) for (let y = g + 3; y <= g + 5; y++) s.set(x, y, 89, 'iron_bars');
+    gateHall(s, GX0, GZ0, GX1, GZ1, g, 11, 9, GZ1, M_LIGHT);
     for (const tx of [GX0 - 1, GX1 + 1]) {
       spiralTower(s, tx, GZ1 - 1, 3.8, g, g + 22, {
         mat: M_DARK, floor: FLOOR, floors: [g + 6, g + 12, g + 18], spiralTop: g + 18, slits: true, top: 'spire', spireH: 9,
       });
       const dx = tx < 49 ? 1 : -1;
-      for (const fy of [g, g + 6, g + 12, g + 18]) for (let k = 2; k <= 5; k++) {
+      for (const fy of [g, g + 12, g + 18]) for (let k = 2; k <= 5; k++) {
         s.set(tx + dx * k, fy, GZ1 - 3, ANDESITE);
         for (let y = fy + 1; y <= fy + 3; y++) s.set(tx + dx * k, y, GZ1 - 3, 'air');
       }
     }
+    for (const tx of [GX0 - 1, GX1 + 1]) {   // issue #54: a door from each gate tower onto the wall-walk
+      const dx = tx < 49 ? -1 : 1;
+      for (let k = 1; k <= 5; k++) for (let z = 89; z <= 91; z++) {
+        s.set(tx + dx * k, g + wallH, z, k === 1 ? st('stone_brick_stairs', dx < 0 ? 'west' : 'east') : ANDESITE);
+        for (let y = g + wallH + 1; y <= g + wallH + 3; y++) s.set(tx + dx * k, y, z, 'air');
+      }
+    }
     banner(s, 44, g + 5, GZ1 + 1, 'red', 'south'); banner(s, 54, g + 5, GZ1 + 1, 'red', 'south');
-    // Connect gatehouse side rooms cleanly to courtyard, cloisters & gate passage
-    archDoor(s, GX0 + 1, g, GZ0, 3, 3, 'x', 1);
-    archDoor(s, GX1 - 3, g, GZ0, 3, 3, 'x', 1);
-    solidStair(s, GX0 + 2, g + 1, GZ0 + 3, 'south', 6, 2);
-    solidStair(s, GX1 - 3, g + 7, GZ0 + 3, 'south', 6, 2);
+    // the upper storey (from the flanking towers) has its stair to the roof
     solidStair(s, GX0 + 2, g + 13, GZ0 + 3, 'south', 6, 2);
     for (const [gx, dir] of [[GX0, 'west'], [GX1, 'east']]) {
       const dx = dir === 'west' ? -1 : 1;
@@ -1094,7 +1176,16 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     for (const [bx, bz] of [[36, 28], [62, 28], [36, 54], [62, 54]]) bartizan(s, bx, bz, F3 + 4, 2.5, 8);
 
     // Tier C: 5th-Floor Grand OCTAGONAL Gothic Cathedral Throne Room (Boss Arena!)
-    const KC = 49, KZ = 41, OR = 13, OCT_CUT = 18.5;
+    // issue #54 (user: "the queen's room can be bigger, and the building with it"): the throne octagon grows from 26 to
+    // 30 across, as wide as the keep's lower storeys, corbelled out two blocks over the upper hall
+    const KC = 49, KZ = 41, OR = 15, OCT_CUT = 21.3;
+    for (let x = KC - OR; x <= KC + OR; x++) for (let z = KZ - OR; z <= KZ + OR; z++) {
+      const dx = Math.abs(x - KC), dz = Math.abs(z - KZ), over = Math.max(dx, dz) - 13;
+      if (over <= 0 || dx + dz > OCT_CUT) continue;
+      const f = dx >= dz ? (x < KC ? 'east' : 'west') : (z < KZ ? 'south' : 'north');
+      s.set(x, TY - 1, z, over === 2 ? st('deepslate_brick_stairs', f, 'top') : 'deepslate_bricks');
+      if (over === 1) s.set(x, TY - 2, z, st('deepslate_brick_stairs', f, 'top'));
+    }
     for (let x = KC - OR - 1; x <= KC + OR + 1; x++) {
       for (let z = KZ - OR - 1; z <= KZ + OR + 1; z++) {
         const dx = Math.abs(x - KC), dz = Math.abs(z - KZ);
@@ -1111,7 +1202,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
           for (let y = TY + 1; y <= TY + TH; y++) s.set(x, y, z, 'air');
         } else {
           const isOuterSkin = dx === OR || dz === OR || (dx + dz) >= OCT_CUT - 1.1;
-          const isButtress = (dx === OR && dz % 4 === 0) || (dz === OR && dx % 4 === 0) || (dx === 6 && dz === 12) || (dx === 12 && dz === 6);
+          const isButtress = (dx === OR && dz % 4 === 0) || (dz === OR && dx % 4 === 0) || (dx === 7 && dz === 14) || (dx === 14 && dz === 7);
           for (let y = TY; y <= TY + TH + 1; y++) {
             const h = y - TY;
             const band = h === 0 || h === 7 || h === TH || h === TH + 1;
@@ -1146,8 +1237,8 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     }
     // Steep Octagonal Vaulted Cathedral Roof + Soaring Central Crown Spire (y=45..69)
     const roofY = TY + TH + 1;
-    for (let k = 0; k <= 10; k++) {
-      const rk = OR - k * 0.92, ck = OCT_CUT - k * 1.3;
+    for (let k = 0; k <= 12; k++) {
+      const rk = OR - k * 1.0, ck = OCT_CUT - k * 1.45;
       const rkIn = rk - 1.5, ckIn = ck - 2.1;
       for (let x = KC - OR; x <= KC + OR; x++) for (let z = KZ - OR; z <= KZ + OR; z++) {
         const dx = Math.abs(x - KC), dz = Math.abs(z - KZ);
@@ -1159,22 +1250,22 @@ module.exports = function castles({ Struct, rng, loot, special }) {
         }
       }
     }
-    spiralTower(s, KC, KZ, 3.2, roofY + 9, roofY + 14, { mat: M_DARK, floor: ROOF, slits: true, top: 'spire', spireH: 8 });
+    spiralTower(s, KC, KZ, 3.2, roofY + 11, roofY + 16, { mat: M_DARK, floor: ROOF, slits: true, top: 'spire', spireH: 8 });
     for (let x = KC - 3; x <= KC + 3; x++) for (let z = KZ - 3; z <= KZ + 3; z++) {
-      if (Math.hypot(x - KC, z - KZ) <= 3.3) s.set(x, roofY + 9, z, ROOF);
+      if (Math.hypot(x - KC, z - KZ) <= 3.3) s.set(x, roofY + 11, z, ROOF);
     }
     // Double-tiered colonnades + overhead stone vault ribs + crimson banners (17x17 clear central arena!)
     const octCols = [
-      [KC - 9, KZ - 4], [KC - 9, KZ + 4], [KC + 9, KZ - 4], [KC + 9, KZ + 4],
-      [KC - 4, KZ - 9], [KC + 4, KZ - 9], [KC - 4, KZ + 9], [KC + 4, KZ + 9],
+      [KC - 11, KZ - 5], [KC - 11, KZ + 5], [KC + 11, KZ - 5], [KC + 11, KZ + 5],
+      [KC - 5, KZ - 11], [KC + 5, KZ - 11], [KC - 5, KZ + 11], [KC + 5, KZ + 11],
     ];
     for (const [cx, cz] of octCols) {
       for (let y = TY + 1; y <= TY + TH; y++) {
         s.set(cx, y, cz, (y === TY + 1 || y === TY + 7 || y === TY + TH) ? 'chiseled_deepslate' : TRIM);
       }
       for (let step = 1; step <= 8; step++) {
-        const rx = Math.round(cx + (KC - cx) * (step / 9));
-        const rz = Math.round(cz + (KZ - cz) * (step / 9));
+        const rx = Math.round(cx + (KC - cx) * (step / 11));
+        const rz = Math.round(cz + (KZ - cz) * (step / 11));
         s.set(rx, TY + TH - 1 + Math.round(step * 0.9), rz, TRIM);
       }
       const dirX = Math.sign(cx - KC), dirZ = Math.sign(cz - KZ);
@@ -1194,8 +1285,8 @@ module.exports = function castles({ Struct, rng, loot, special }) {
       }
     }
     // Giant Chained Cathedral Chandeliers overhead
-    chandelier(s, KC, roofY + 8, KZ, 6, true, true);
-    for (const [lx, lz] of [[KC - 6, KZ], [KC + 6, KZ], [KC, KZ - 5], [KC, KZ + 5]]) chandelier(s, lx, TY + TH, lz, 3, false, true);
+    chandelier(s, KC, roofY + 10, KZ, 8, true, true);
+    for (const [lx, lz] of [[KC - 7, KZ], [KC + 7, KZ], [KC, KZ - 6], [KC, KZ + 6]]) chandelier(s, lx, TY + TH, lz, 3, false, true);
     // Elevated Royal Throne Dais (North end: deepslate + dark red wool + fine gold trim!)
     for (let x = 45; x <= 53; x++) for (let z = 30; z <= 33; z++) {
       s.set(x, TY + 1, z, z === 33 ? st('polished_deepslate_stairs', 'north') : TRIM);
@@ -1209,18 +1300,17 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     s.set(48, TY + 5, 29, 'deepslate_brick_slab[type=bottom]'); s.set(50, TY + 5, 29, 'deepslate_brick_slab[type=bottom]');
     s.set(45, TY + 1, 30, 'gold_block'); s.set(53, TY + 1, 30, 'gold_block');
     for (const [bx, bz] of [[44, 33], [54, 33], [43, 47], [55, 47]]) brazier(s, bx, TY + 1, bz, true);
+    for (let x = 44; x <= 54; x++) for (let y = TY + 1; y <= TY + 8; y++) if ((s.get(x, y, 29) || 'air') === 'air') s.set(x, y, 29, y === TY + 8 || x === 44 || x === 54 ? 'chiseled_deepslate' : 'polished_deepslate');   // the screen behind the throne (the room grew past it)
     banner(s, 47, TY + 5, 30, 'red', 'south'); banner(s, 51, TY + 5, 30, 'red', 'south');
     for (let z = 34; z <= 44; z++) for (let x = 47; x <= 51; x++) s.set(x, TY + 1, z, (x === 47 || x === 51) ? 'yellow_carpet' : 'red_carpet');
     mob(s, 49, TY + 2, 32, 'queen', { Rotation: [{ t: 5, v: 0 }, { t: 5, v: 0 }] });
     mob(s, 49, TY + 1, 38, 'torch_head_amalgam', { Rotation: [{ t: 5, v: 0 }, { t: 5, v: 0 }] });
 
     // ---- Solid Width-3 Central Stairwell connecting Floors 1 -> 2 -> 3 -> 4 -> 5 (100% survival-walkable!)
+    // issue #54: each flight's own headroom clearing makes the stairwell; no extra hole (it ate the top step)
     solidStair(s, 53, F1 + 1, 31, 'east', S1, 3, 'dark_oak_stairs', 'stone_bricks');
-    for (let x = 56; x <= 60; x++) for (let z = 31; z <= 33; z++) s.set(x, F2, z, 'air');
     solidStair(s, 58, F2 + 1, 35, 'west', S1, 3, 'dark_oak_stairs', 'stone_bricks');
-    for (let x = 51; x <= 55; x++) for (let z = 35; z <= 37; z++) s.set(x, F3, z, 'air');
     solidStair(s, 52, F3 + 1, 31, 'east', S1, 3, 'dark_oak_stairs', 'stone_bricks');
-    for (let x = 55; x <= 59; x++) for (let z = 31; z <= 33; z++) s.set(x, F4, z, 'air');
     // Final royal flight F4 -> F5: climb NORTH z=51..46 up to flat threshold landing z=45 (Glory Gate!), exiting into arena z=44!
     solidStair(s, 48, F4 + 1, 51, 'north', S1, 3, 'polished_deepslate_stairs', 'deepslate_bricks');
     for (let x = 48; x <= 50; x++) for (let z = 47; z <= 51; z++) s.set(x, TY, z, 'air');
@@ -1280,7 +1370,7 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     s.set(62, F1 + 1, 45, 'barrel[facing=up,open=false]'); s.set(62, F1 + 2, 45, 'barrel[facing=up,open=false]');
     hangLantern(s, 59, F1 + S1 - 1, 48);
     // NE Grand Stair Foyer accents
-    armorStand(s, 62, F1 + 1, 28, 90, 'iron');
+    s.set(62, F1 + 1, 28, 'chiseled_stone_bricks').set(62, F1 + 2, 28, 'decorated_pot[facing=west,cracked=false,waterlogged=false]');
     candelabra(s, 52, F1 + 1, 34, 3);
     hangLantern(s, 56, F1 + S1 - 1, 28);
 
@@ -1332,9 +1422,11 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     chandelier(s, 55, F3 + S1 - 1, 46, 1, false);
 
     // ---- Keep Floor 4 (F4=23, 27x27): Queen's Bedchamber + Royal Treasury Vault + Stair Anteroom
-    for (let z = 29; z <= 45; z++) for (let y = F4 + 1; y <= F4 + S1 - 1; y++) {
-      s.set(46, y, z, 'stone_bricks');
-      s.set(53, y, z, 'stone_bricks');
+    // issue #54 (user: the castle's rooms were not closed off): the partitions run the whole depth of the keep (z 29..53),
+    // so the bedchamber, the stair anteroom and the treasury are three rooms, joined only by the arches at z = 39
+    for (let z = 29; z <= 53; z++) for (let y = F4 + 1; y <= F4 + S1 - 1; y++) {
+      s.set(46, y, z, y === F4 + S1 - 1 ? TRIM : 'stone_bricks');
+      s.set(53, y, z, y === F4 + S1 - 1 ? TRIM : 'stone_bricks');
     }
     archDoor(s, 46, F4, 39, 3, 3, 'z', 1);
     archDoor(s, 53, F4, 39, 3, 3, 'z', 1);
@@ -1391,14 +1483,9 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     s.set(30, g + 6, 35, st('dark_oak_stairs', 'east'));
 
     // ---- 2. East Guard Hall / Garrison (x: 68..85, z: 24..46, 2 stories h=5 + roof watchhouse & turret bastion!)
-    stoneHall(s, 68, 24, 85, 46, g, 2, 5, { roof: 'crenel', wallMat: M_LIGHT });
+    stoneHall(s, 68, 24, 85, 46, g, 2, 5, { roof: 'gable', axis: 'z', wallMat: M_LIGHT, stepped: true });   // issue #54: as the west barracks
     // Gabled roof stair-watchhouse on north half of Garrison roof (eliminates bare flat roof, shelters stairs!)
-    stoneHall(s, 78, 25, 84, 33, g + 10, 1, 4, { roof: 'gable', axis: 'z', wallMat: M_LIGHT, stepped: true, relief: false, overhang: 0 });
-    archDoor(s, 79, g + 10, 33, 3, 3, 'x', 1);
     // Battlement props around Turret Operator on the Garrison roof terrace
-    for (const [bx, bz] of [[70, 33], [70, 37], [76, 44]]) s.set(bx, g + 11, bz, 'barrel[facing=up,open=false]');
-    brazier(s, 71, g + 11, 43, false); brazier(s, 82, g + 11, 43, false);
-    banner(s, 76, g + 11, 47, 'red', 'south');
     for (let x = 69; x <= 84; x++) for (let y = g + 1; y <= g + 4; y++) s.set(x, y, 36, 'stone_bricks');
     archDoor(s, 75, g, 36, 3, 3, 'x', 1);
     for (const z of [27, 33]) {
@@ -1418,19 +1505,49 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     banner(s, 76, g + 4, 45, 'red', 'north');
     hangLantern(s, 76, g + 4, 41);
     solidStair(s, 70, g + 1, 27, 'south', 5, 2);
-    solidStair(s, 81, g + 6, 27, 'south', 5, 2);
-    for (let x = 81; x <= 82; x++) for (let z = 29; z <= 31; z++) s.set(x, g + 10, z, 'air');
     for (const bz of [38, 41, 44]) bunkBed(s, 70, g + 6, bz, 'west', 'red');
     s.chest(83, g + 6, 44, 'west', 'glory_castle');
-    mob(s, 76, g + 11, 37, 'turret_operator');
+    // ---- Issue #54 (user: the corner rooms' upper floors were mostly empty - spread the furnishing evenly): the
+    // barracks' and the garrison's dormitory floors get mess tables, lockers, a weapon bench and lamps, keeping the
+    // walks from the doors and the stair heads clear.
+    {
+      const Y = g + 6, L = g + 9;
+      const table = (x0, x1, z, chairs = true) => {
+        for (let x = x0; x <= x1; x++) {
+          s.set(x, Y, z, x === x0 || x === x1 ? 'dark_oak_planks' : 'dark_oak_slab[type=top]');
+          if (chairs) { s.set(x, Y, z - 1, st('dark_oak_stairs', 'north')); s.set(x, Y, z + 1, st('dark_oak_stairs', 'south')); }
+        }
+        s.set(Math.round((x0 + x1) / 2), Y + 1, z, 'candle[candles=3,lit=true,waterlogged=false]');
+      };
+      const lockers = (x0, x1, z, f) => { for (let x = x0; x <= x1; x++) { s.set(x, Y, z, `barrel[facing=${f},open=false]`); if (x % 2 === 0) s.set(x, Y + 1, z, `barrel[facing=${f},open=false]`); } };
+      // West barracks (interior x 14..29): three dormitory bays
+      table(19, 23, 28); hangLantern(s, 21, L, 28);
+      table(19, 23, 35); lockers(18, 23, 38, 'north'); hangLantern(s, 21, L, 35);
+      table(19, 22, 42); lockers(18, 24, 45, 'north'); hangLantern(s, 21, L, 42);
+      for (const z of [32, 33]) { s.set(29, Y, z, 'barrel[facing=west,open=false]'); s.set(29, Y + 1, z, 'barrel[facing=west,open=false]'); }
+      s.set(29, Y, 37, 'crafting_table').set(29, Y, 38, 'bookshelf').set(29, Y, 40, 'smithing_table').set(29, Y, 41, 'grindstone[face=floor,facing=west]');
+      for (const z of [42, 43, 44]) s.set(29, Y, z, 'barrel[facing=west,open=false]');
+      frameItem(s, 29, Y + 2, 42, 'west', 'iron_sword'); frameItem(s, 29, Y + 2, 44, 'west', 'shield');
+      // East garrison (interior x 69..84): a mess hall in the north half, a second row of bunks and lockers in the south
+      for (let x = 71; x <= 78; x++) s.set(x, Y, 25, x % 3 === 0 ? 'anvil[facing=east]' : 'barrel[facing=south,open=false]');
+      frameItem(s, 72, Y + 2, 25, 'south', 'iron_sword'); frameItem(s, 76, Y + 2, 25, 'south', 'crossbow');
+      // (the stair from below lands at x70..71, z31 -> keep x69..72 clear)
+      table(73, 79, 29); table(73, 79, 33, false);
+      for (let x = 74; x <= 78; x++) s.set(x, Y, 34, st('dark_oak_stairs', 'south'));
+      hangLantern(s, 76, L, 29); hangLantern(s, 76, L, 33);
+      lockers(73, 73, 38, 'west'); for (let z = 38; z <= 44; z++) s.set(74, Y, z, `barrel[facing=west,open=false]`);
+      for (const z of [38, 41]) { s.set(83, Y, z, 'blue_bed[facing=east,occupied=false,part=head]'); s.set(82, Y, z, 'blue_bed[facing=east,occupied=false,part=foot]'); s.set(84, Y, z + 1, 'barrel[facing=up,open=false]'); }
+      table(77, 80, 43); hangLantern(s, 78, L, 40);
+    }
+    mob(s, 80, g + 6, 36, 'turret_operator');
     stoneBridge(s, 65, 33, 67, 37, g + 6, 'x');
     archDoor(s, 68, g + 5, 34, 3, 4, 'z', 1);
     archDoor(s, 64, g + 6, 34, 3, 3, 'z', 1);
     s.set(68, g + 6, 35, st('dark_oak_stairs', 'west'));
 
     // ---- 3. South-West Frog Knight Court & Beetle Stable (x: 13..32, z: 60..78, height 5, sealed gable roof)
-    stoneHall(s, 13, 60, 32, 78, g, 1, 5, { roof: 'gable', axis: 'x', wallMat: M_LIGHT, stepped: true });
-    for (let z = 69; z <= 77; z++) for (let y = g + 1; y <= g + 4; y++) s.set(22, y, z, 'stone_bricks');
+    stoneHall(s, 13, 60, 32, 78, g, 1, 6, { roof: 'gable', axis: 'x', wallMat: M_LIGHT, stepped: true });   // issue #54: as tall as its twin
+    for (let z = 69; z <= 77; z++) for (let y = g + 1; y <= g + 5; y++) s.set(22, y, z, 'stone_bricks');
     archDoor(s, 22, g, 72, 3, 3, 'z', 1);
     for (let x = 14; x <= 31; x += 4) {
       for (let z = 61; z <= 66; z++) s.set(x, g + 1, z, 'dark_oak_fence');
@@ -1443,13 +1560,14 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     for (let x = 14; x <= 31; x++) if (s.get(x, g + 1, 66) === 'air') s.set(x, g + 1, 66, 'dark_oak_fence');
     mob(s, 20, g + 1, 64, 'rhino_beetle');
     bunkBed(s, 15, g + 1, 75, 'west', 'blue');
-    s.set(15, g + 1, 70, 'barrel[facing=up,open=false]'); s.set(16, g + 1, 70, 'barrel[facing=up,open=false]');
+    for (const [x, z, h] of [[14, 69, 2], [15, 69, 2], [16, 69, 1], [14, 70, 2], [15, 70, 1], [14, 71, 1]]) for (let y = g + 1; y < g + 1 + h; y++) s.set(x, y, z, 'barrel[facing=up,open=false]');
+    for (const [x, z, h] of [[29, 61, 2], [30, 61, 3], [31, 61, 2], [30, 62, 1], [31, 62, 2], [31, 63, 1]]) for (let y = g + 1; y < g + 1 + h; y++) s.set(x, y, z, 'hay_block[axis=y]');
     s.chest(20, g + 1, 76, 'north', 'glory_castle');
     frameItem(s, 14, g + 3, 72, 'east', 'saddle'); frameItem(s, 14, g + 3, 73, 'east', 'trident');
-    hangLantern(s, 18, g + 4, 73);
+    hangLantern(s, 18, g + 5, 73);
     for (let x = 25; x <= 28; x++) for (let z = 71; z <= 73; z++) s.set(x, g, z, (x === 25 || x === 28 || z === 71 || z === 73) ? TRIM : 'water');
     mob(s, 26, g + 1, 75, 'frog_knight'); mob(s, 28, g + 1, 68, 'frog_knight');
-    hangLantern(s, 27, g + 4, 72);
+    hangLantern(s, 27, g + 5, 72);
 
     // ---- 4. South-East Statue Hall & Sculptor Studio (x: 66..85, z: 60..78, height 6, sealed gable roof)
     stoneHall(s, 66, 60, 85, 78, g, 1, 6, { roof: 'gable', axis: 'x', wallMat: M_LIGHT, stepped: true });
@@ -1520,14 +1638,17 @@ module.exports = function castles({ Struct, rng, loot, special }) {
       s.set(x, 4, z, 'deepslate_tiles');
     }
     // Solid 5-step dungeon stair down from prison hall (x: 51..52, y=5..1, z=20..16) with full >=3-block headroom!
-    for (let k = 0; k < 5; k++) {
+    // issue #54: the flight used to end with a step straight into the cells' bars at z = 15; now four steps come down
+    // to a landing at z = 16, and one side step each way (east / west) leads off it into the corridor
+    for (let k = 0; k < 4; k++) {
       const y = g - k, z = 20 - k;
       for (const sx of [51, 52]) {
         s.set(sx, y, z, st('cobbled_deepslate_stairs', 'south'));
-        const clearTop = k === 4 ? 4 : g; // at bottom step z=16, clear y=2..4 (3.5 blocks headroom) while keeping y=5 hallway floor
-        for (let yy = y + 1; yy <= clearTop; yy++) s.set(sx, yy, z, 'air');
+        for (let yy = y + 1; yy <= g; yy++) s.set(sx, yy, z, 'air');
       }
     }
+    for (const sx of [51, 52]) { s.set(sx, 1, 16, 'cobbled_deepslate'); for (let yy = 2; yy <= 4; yy++) s.set(sx, yy, 16, 'air'); }
+    s.set(50, 1, 16, st('cobbled_deepslate_stairs', 'east')).set(53, 1, 16, st('cobbled_deepslate_stairs', 'west'));
     for (let z = 17; z <= 19; z++) { s.set(50, g + 1, z, 'deepslate_brick_wall'); s.set(53, g + 1, z, 'deepslate_brick_wall'); }
     for (let x = 37; x <= 61; x++) for (let y = 1; y <= 3; y++) {
       if (x === 43 || x === 49 || x === 55) for (let z = 12; z <= 15; z++) s.set(x, y, z, 'deepslate_bricks');
@@ -1560,8 +1681,8 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     cloister(s, 19, 46, 23, 60, g, 'z');
     archDoor(s, 20, g, 46, 3, 3, 'x', 2); archDoor(s, 20, g, 60, 3, 3, 'x', 2);
     // Garrison <-> Statue Hall
-    cloister(s, 74, 46, 78, 60, g, 'z');
-    archDoor(s, 75, g, 46, 3, 3, 'x', 2); archDoor(s, 75, g, 60, 3, 3, 'x', 2);
+    cloister(s, 75, 46, 79, 60, g, 'z');   // issue #54: the mirror of the west cloister
+    archDoor(s, 76, g, 46, 3, 3, 'x', 2); archDoor(s, 76, g, 60, 3, 3, 'x', 2);
     // SW Frog Court <-> SW Corner Pavilion (40..44, 72..76) <-> Gatehouse
     cloister(s, 32, 72, 40, 76, g, 'x');
     cloister(s, 40, 76, 44, 82, g, 'z');
@@ -1582,7 +1703,8 @@ module.exports = function castles({ Struct, rng, loot, special }) {
     }
     for (const [x, z] of [[47, 69], [51, 69], [47, 73], [51, 73]]) { s.set(x, g + 2, z, 'dark_oak_fence'); s.set(x, g + 3, z, 'dark_oak_fence'); }
     sealedGable(s, 47, 69, 51, 73, g + 4, { axis: 'x', stepped: false, gableMat: 'dark_oak_planks', overhang: 0 });
-    hangLantern(s, 49, g + 4, 71);
+    // the well's lantern hangs on a chain from the ridge of its little roof (it floated under the open gable)
+    { let y = g + 5; while (y < g + 12 && (!s.get(49, y, 71) || s.get(49, y, 71) === 'air')) s.set(49, y++, 71, 'iron_chain[axis=y]'); hangLantern(s, 49, g + 4, 71); }
     for (const [lx, lz] of [[36, 65], [62, 65], [36, 58], [62, 58], [44, 65], [54, 65]]) {
       s.set(lx, g + 1, lz, 'stone_brick_wall'); s.set(lx, g + 2, lz, 'deepslate_brick_wall');
       s.set(lx, g + 3, lz, 'lantern[hanging=false,waterlogged=false]');
@@ -1593,20 +1715,23 @@ module.exports = function castles({ Struct, rng, loot, special }) {
 
     // Natural clustered wintry snow patches on flat parapets & ledges (never scattered dots on steep spire roofs!)
     s.forEach((x, y, z, blk) => {
-      if (y > g + 10 && y < roofY + 2 && (blk === ANDESITE || blk === TRIM) && s.get(x, y + 1, z) === 'air') {
+      // issue #54: only under the open sky - snow had settled on the throne room's and the keep's floors indoors
+      const open = () => { for (let k = y + 1; k < s.h; k++) { const c = s.get(x, k, z); if (c && c !== 'air') return false; } return true; };
+      if (y > g + 10 && y < roofY + 2 && (blk === ANDESITE || blk === TRIM) && s.get(x, y + 1, z) === 'air' && open()) {
         const patch = H(Math.floor(x / 3), Math.floor(y / 3), Math.floor(z / 3));
         if (patch < 0.28) s.set(x, y + 1, z, 'snow[layers=1]');
       }
     });
 
-    return s.save('queens_castle/1');
+    K.windowBoxes(s, { stair: 'stone_brick', minY: 8, plants: ['potted_spruce_sapling', 'potted_fern', 'potted_azure_bluet', 'potted_lily_of_the_valley', 'potted_white_tulip'] });
+    return K.finish(s, { ground: 5 }).save('queens_castle/1');
   }
 
   // ---- Structure placement & terrain adaptation (issue #54: footprint reduces overly strict 98-block flatness check!)
   const castle = [queensCastle(1)], keep = [knightsCastle(1)];
   special('queens_castle', 'spirecraft:cave_template', ['minecraft:snowy_plains', 'minecraft:snowy_taiga', 'minecraft:grove'],
-    56, 20, { templates: castle, mode: 'open_ground', sink: 6, footprint: 24, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    56, 20, { templates: castle, mode: 'open_ground', sink: 6, footprint: 24, terrain_adaptation: 'none', step: 'top_layer_modification' });
   special('knights_keep', 'spirecraft:cave_template', ['minecraft:windswept_hills', 'minecraft:windswept_forest', 'minecraft:windswept_gravelly_hills', 'minecraft:meadow'],
-    48, 16, { templates: keep, mode: 'open_ground', sink: 1, footprint: 18, terrain_adaptation: 'beard_box', step: 'top_layer_modification' });
+    48, 16, { templates: keep, mode: 'open_ground', sink: 1, footprint: 18, terrain_adaptation: 'none', step: 'top_layer_modification' });
   return { castle, keep };
 };

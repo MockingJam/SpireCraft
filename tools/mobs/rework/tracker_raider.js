@@ -24,14 +24,14 @@ const tanHood = pat(
   S('#d6b684', '#ba9868', '#9a7a4e', '#7a5e3a', '#5c4428'),
   all(folds(4), stitched),
 );
-const crimsonScarf = pat(S('#e04b46', '#bb3436', '#902226', '#68161a'), folds(3));
+const crimsonScarf = pat(S('#a85a4c', '#8a463c', '#6a342e', '#4c2622'), folds(3));
 const leather = pat(S('#8c5d3a', '#6e462a', '#52331e', '#3a2214'), stitched);
 const trousers = pat(S('#84725a', '#6a5a46', '#524434', '#3c3124'), folds(4));
 const bootDark = pat(S('#584434', '#423226', '#2e221a', '#1e1610'), stitched);
 const skinGrey = pat(S('#d6d2c6', '#b8b4a8', '#989488', '#787468'), shine(0.35, 0.35));
 const ropeM = pat(S('#e6d4a4', '#cab684', '#a89464', '#867248'), (f, x, y) => ((x + y) % 2 === 0 ? 0.5 : -0.3));
 const ironTip = pat(S('#dce2ea', '#b2bac6', '#868e9c', '#5c6472'), shine(1.2, 0.3));
-const brass = pat(S('#ffe488', '#e4bc52', '#be9030', '#8c661c'), shine(1.0, 0.3));
+const brass = pat(S('#b4a07a', '#96825e', '#786646', '#5a4c32'), shine(1.0, 0.3));
 
 // Boar-hound materials (rich warm charcoal-slate fur with sleek dorsal bristles, NOT flat black!)
 const boarFur = pat(

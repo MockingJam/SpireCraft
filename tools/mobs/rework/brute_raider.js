@@ -41,18 +41,18 @@ const wrapCloth = pat(
   ),
 );
 const darkIron = pat(
-  S('#7e8492', '#606674', '#464b58', '#313540', '#20232b'),
+  S('#a05a50', '#86463e', '#6a3630', '#4e2824', '#341a18'),   // 2026-12-22: STS2 has no grey plate - padded red-brown
   plate({ rows: 0, rivet: true, rim: true, shineAt: 0.3 }),
 );
 const helmIron = pat(
-  S('#878d9c', '#666c7c', '#4a505e', '#333844', '#21242d'),
+  S('#6e4440', '#563432', '#402624', '#2c1a1a', '#1c1010'),   // dark red hood
   plate({ rows: 0, rivet: false, rim: true, shineAt: 0.28 }),
 );
-const steelTrim = pat(S('#cfd6e0', '#a9b3c2', '#828d9e', '#5d6778'), plate({ rows: 0, rivet: true, rim: true, shineAt: 0.25 }));
+const steelTrim = pat(S('#d8ccbc', '#bcae9c', '#9e9080', '#807464'), plate({ rows: 0, rivet: true, rim: true, shineAt: 0.25 }));
 const leather = pat(S('#8d5f3e', '#6f482e', '#543522', '#3c2417'), all(stitched, shine(0.4, 0.35)));
 const bootLeather = pat(S('#6c4b36', '#533828', '#3d281c', '#291a12'), stitched);
 const trousers = pat(S('#b8aa98', '#9b8d7c', '#7d7162', '#60564a'), folds(4));
-const brass = pat(S('#ffe58c', '#e6be56', '#c29634', '#946c1e'), shine(1.1, 0.3));
+const brass = pat(S('#a8a090', '#8a8274', '#6c6558', '#4e4940'), shine(1.1, 0.3));
 const boneHorn = pat(
   S('#fbf3dc', '#e5d8b8', '#c8b894', '#a39270', '#7a6c52'),
   (f, x, y) => (f !== 'up' && f !== 'down' && y % 3 === 0 ? 0.45 : 0),
