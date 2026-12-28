@@ -1,7 +1,8 @@
 {
   "values": [
     "minecraft:meadow",
+    "minecraft:plains",
     "minecraft:windswept_hills",
-    "minecraft:plains"
+    "minecraft:snowy_plains"
   ]
 }

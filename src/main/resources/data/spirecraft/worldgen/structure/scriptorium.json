@@ -1,12 +1,13 @@
 {
   "type": "spirecraft:cave_template",
   "biomes": "#spirecraft:has_structure/scriptorium",
-  "step": "top_layer_modification",
   "spawn_overrides": {},
   "terrain_adaptation": "none",
   "templates": [
     "spirecraft:scriptorium/1"
   ],
   "mode": "open_ground",
-  "sink": 1
+  "sink": 3,
+  "step": "top_layer_modification",
+  "wet": 2
 }

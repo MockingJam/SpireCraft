@@ -2,6 +2,9 @@
   "values": [
     "minecraft:forest",
     "minecraft:birch_forest",
-    "minecraft:flower_forest"
+    "minecraft:flower_forest",
+    "spirecraft:overgrowth",
+    "spirecraft:misty_overgrowth",
+    "spirecraft:mushroom_overgrowth"
   ]
 }

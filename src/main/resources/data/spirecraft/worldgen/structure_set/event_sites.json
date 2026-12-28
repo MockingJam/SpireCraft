@@ -1,0 +1,86 @@
+{
+  "structures": [
+    {
+      "structure": "spirecraft:tea_house",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:ranwid_hut",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:relic_trader_tent",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:wongo_stall",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:scriptorium",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:fortune_tent",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:conveyor_kitchen",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:doors_of_light_and_dark",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:repy_cage",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:tinker_workshop",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:training_yard",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:courthouse",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:museum_of_torture",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:bugslayer_camp",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:burnt_tree",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:warlord_shrine",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:wisp_mound",
+      "weight": 1
+    },
+    {
+      "structure": "spirecraft:wuppy_thicket",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 10,
+    "salt": 712280311,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  }
+}

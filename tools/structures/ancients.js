@@ -4,7 +4,10 @@
 // (mob/Neow, mob/Darv); the six below each hold their Ancient (PersistenceRequired, facing the door on +z).
 // Convention as in build.js / glory_kit: y = 0 is the ground layer; open_ground turns +z to the lowest side.
 const K = require('./glory_kit');
-const { box, walls, mob, dome, gable, hangLantern, banner } = K;
+const E = require('./event_kit');
+const { box, walls, mob, dome, hangLantern, banner } = K;
+/** Bark-all-round `_wood` for plain logs: worldgen fells natural `_log` blocks round a site (SpireStructures). */
+const remap = st => (/^(?!stripped_)[a-z_]+_log\b/.test(st) ? st.replace(/_log\b/, '_wood') : st);
 const BYTE = v => ({ t: 1, v });
 
 module.exports = function ancients({ Struct, rng, loot, special }) {
@@ -20,7 +23,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
   // STS2 background: a dim greenhouse hall, vines over everything, hanging lamps and a glowing lava lamp, the dragon asleep
   // on a stepped dais under a glass roof.
   function paelGreenhouse(seed) {
-    const r = rng(seed), W = 25, C = 12, s = new Struct(W, 18, W);
+    const r = rng(seed), W = 25, C = 12, s = new Struct(W, 20, W);   // 20 high: at 18 the crown of the dome was cut off
     box(s, 0, 0, 0, W - 1, 0, W - 1, 'grass_block');
     disc(s, C, C, -1, 10.5, 0, 0, (x, y, z) => (r.chance(0.3) ? 'mossy_stone_bricks' : r.chance(0.2) ? 'moss_block' : 'polished_andesite'));
     // round wall: two courses of stone brick, then glass between dark oak ribs, under a glass dome
@@ -56,7 +59,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     for (const x of [C - 8, C + 8]) {
       s.set(x, 1, C - 2, 'polished_blackstone').set(x, 2, C - 2, 'orange_stained_glass').set(x, 3, C - 2, 'shroomlight').set(x, 4, C - 2, 'orange_stained_glass').set(x, 5, C - 2, 'polished_blackstone_slab[type=bottom]');
     }
-    for (const [x, z] of [[C - 5, C - 5], [C + 5, C - 5], [C - 5, C + 5], [C + 5, C + 5], [C, C - 8]]) { for (let y = 14; y >= 11; y--) s.set(x, y, z, 'chain[axis=y]'); hangLantern(s, x, 10, z); }
+    for (const [x, z] of [[C - 5, C - 5], [C + 5, C - 5], [C - 5, C + 5], [C + 5, C + 5], [C, C - 8]]) { for (let y = 14; y >= 11; y--) s.set(x, y, z, 'iron_chain[axis=y,waterlogged=false]'); hangLantern(s, x, 10, z); }
     for (let z = C + 5; z <= C + 10; z++) s.set(C, 1, z, 'red_carpet');
     // overgrowth: vines down the inside of the glass, moss carpet, azaleas and ferns in pots
     disc(s, C, C, 8.5, 9.5, 2, 7, (x, y, z) => (r.chance(0.18) && !s.get(x, y, z) ? null : undefined));
@@ -67,7 +70,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
       for (let y = top; y >= Math.max(1, top - r.int(1, 4)); y--) if (!s.get(x, y, z) || s.get(x, y, z) === 'air') s.set(x, y, z, `vine[${face}=true]`);
     }
     for (let i = 0; i < 40; i++) { const x = r.int(C - 8, C + 8), z = r.int(C - 8, C + 8); if (Math.hypot(x - C, z - C) < 9 && (s.get(x, 1, z) || 'air') === 'air' && Math.hypot(x - C, z - C) > 7) s.set(x, 1, z, r.pick(['moss_carpet', 'moss_carpet', 'fern', 'azalea', 'flowering_azalea', 'potted_fern'])); }
-    return K.finish(s, { ground: 0 }).save('pael_greenhouse/' + seed);
+    return E.finish(s, { base: 'grass_block', remap }).save('pael_greenhouse/' + seed);
   }
 
   // ---------------------------------------------------------------- Tezcatara: a pumpkin-field cottage
@@ -86,7 +89,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     for (let x = x0; x <= x1; x++) for (const z of [z0, z1]) s.set(x, 5, z, 'stripped_spruce_log[axis=x]');
     for (let z = z0; z <= z1; z++) for (const x of [x0, x1]) s.set(x, 5, z, 'stripped_spruce_log[axis=z]');
     box(s, x0 + 1, 1, z0 + 1, x1 - 1, 5, z1 - 1, 'air');
-    gable(s, x0, z0, x1, z1, 6, { axis: 'x', stair: 'spruce_stairs', block: 'spruce_planks', gable: 'spruce_planks', overhang: 1 });
+    E.gableRoof(s, x0, z0, x1, z1, 6, { axis: 'x', stair: 'spruce_stairs', slab: 'spruce_slab', wall: 'spruce_planks', trim: 'dark_oak_stairs', eaves: 2, verge: 1, ridge: 'dark_oak_slab[type=bottom]' });
     // windows: two on the front either side of the door, one on each end; window boxes of pumpkins under them
     for (const x of [x0 + 2, x1 - 2]) { s.set(x, 3, z1, 'glass_pane').set(x, 2, z1 + 1, 'spruce_trapdoor[facing=south,half=top,open=false]'); s.set(x, 3, z1 + 1, 'potted_red_mushroom'); }
     for (const x of [x0, x1]) s.set(x, 3, z0 + 3, 'glass_pane').set(x, 3, z0 + 4, 'glass_pane');
@@ -116,7 +119,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     // little ghosts: white banners on the fence posts
     for (const [x, z] of [[1, fz0 + 3], [W - 2, fz0 + 6], [1, fz1 - 3], [W - 2, fz1 - 2]]) s.set(x, 2, z, 'white_banner[rotation=' + r.int(0, 15) + ']');
     mob(s, 12, 1, fz0 + 6, 'tezcatara');
-    return K.finish(s, { ground: 0 }).save('tezcatara_cottage/' + seed);
+    return E.finish(s, { base: 'grass_block', remap }).save('tezcatara_cottage/' + seed);
   }
 
   // ---------------------------------------------------------------- Nonupeipe: a marble bath temple in the mountains
@@ -141,7 +144,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     for (let z = 3; z <= D - 4; z++) { s.set(2, 9, z, 'quartz_stairs[facing=west,half=top]'); s.set(W - 3, 9, z, 'quartz_stairs[facing=east,half=top]'); }
     // the shrine at the back: a roofed apse behind the pool, a dais of three steps
     box(s, 4, 10, 3, W - 5, 10, 9, 'smooth_quartz');
-    gable(s, 3, 3, W - 4, 9, 11, { axis: 'x', stair: 'smooth_quartz_stairs', block: 'smooth_quartz', gable: 'quartz_bricks', overhang: 1 });
+    E.gableRoof(s, 3, 3, W - 4, 9, 11, { axis: 'x', stair: 'smooth_quartz_stairs', slab: 'smooth_quartz_slab', wall: 'quartz_bricks', plate: 'smooth_quartz', eaves: 1, verge: 1, ridge: 'smooth_quartz' });
     walls(s, 4, 3, W - 5, 3, 2, 8, 'quartz_bricks');
     for (let x = 5; x <= W - 6; x += 3) for (let y = 3; y <= 7; y++) s.set(x, y, 2, 'quartz_pillar[axis=y]');   // pilasters on the back wall's outside
     box(s, C - 4, 2, 4, C + 4, 2, 7, 'polished_diorite');
@@ -163,7 +166,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     for (const [x, z] of [[px0 - 1, pz0 - 1], [px1 + 1, pz0 - 1], [px0 - 1, pz1 + 1], [px1 + 1, pz1 + 1]]) s.set(x, 2, z, 'quartz_pillar[axis=y]').set(x, 3, z, 'lantern[hanging=false]');
     for (const x of [C - 1, C, C + 1]) s.set(x, 2, pz1 + 1, 'air');   // the steps down into the bath
     for (const x of [C - 1, C, C + 1]) s.set(x, 1, pz1, 'quartz_stairs[facing=south,half=bottom,waterlogged=true]');
-    return K.finish(s, { ground: 0 }).save('nonupeipe_thermae/' + seed);
+    return E.finish(s, { base: 'grass_block' }).save('nonupeipe_thermae/' + seed);
   }
 
   // ---------------------------------------------------------------- Tanx: a volcanic arena ruin in the badlands
@@ -209,7 +212,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     for (const x of [C - 2, C + 2]) s.set(x, 2, C - 8, 'red_candle[candles=3,lit=true]');
     for (let x = C - 2; x <= C + 2; x++) s.set(x, 1, C - 6, 'polished_blackstone_brick_stairs[facing=north,half=bottom]');
     mob(s, C, 1, C, 'tanx');
-    return K.finish(s, { ground: 0 }).save('tanx_arena/' + seed);
+    return E.finish(s, { base: 'red_sand', keep: (x, z) => Math.hypot(x - C, z - C) < 11, reach: 1 }).save('tanx_arena/' + seed);   // reach 1: no wall top left hanging by a corner
   }
 
   // ---------------------------------------------------------------- Vakuu: the contract hall in the crimson forest
@@ -228,7 +231,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     for (let x = x0; x <= x1; x++) for (const z of [z0, z1]) s.set(x, 7, z, 'nether_bricks');
     for (let z = z0; z <= z1; z++) for (const x of [x0, x1]) s.set(x, 7, z, 'nether_bricks');
     box(s, x0, 8, z0, x1, 8, z1, 'crimson_planks');
-    gable(s, x0, z0, x1, z1, 9, { axis: 'z', stair: 'nether_brick_stairs', block: 'nether_bricks', gable: 'red_nether_bricks', overhang: 1 });
+    E.gableRoof(s, x0, z0, x1, z1, 9, { axis: 'z', stair: 'nether_brick_stairs', slab: 'nether_brick_slab', wall: 'red_nether_bricks', plate: 'nether_bricks', trim: 'red_nether_brick_stairs', eaves: 1, verge: 1, ridge: 'nether_bricks' });
     // beams under the ceiling with shroomlight lamps
     for (let z = z0 + 3; z < z1; z += 4) { for (let x = x0 + 1; x < x1; x++) s.set(x, 7, z, 'stripped_crimson_hyphae[axis=x]'); s.set(C, 6, z, 'shroomlight'); }
     // the door: double crimson doors in an arch on +z, a lit approach
@@ -253,7 +256,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     for (let z = z0 + 9; z <= z1 - 3; z++) for (const x of [x0 + 1, x1 - 1]) for (let y = 1; y <= 3; y++) s.set(x, y, z, z % 3 === 0 ? 'stripped_crimson_hyphae[axis=y]' : 'bookshelf');
     for (const x of [C - 2, C + 2]) banner(s, x, 5, z0 + 1, 'red', 'south');
     for (let z = z0 + 6; z < z1; z++) s.set(C, 1, z, 'red_carpet');
-    return K.finish(s, { ground: 0, mounds: false }).save('vakuu_hall/' + seed);
+    return E.finish(s, { base: 'crimson_nylium' }).save('vakuu_hall/' + seed);
   }
 
   // ---------------------------------------------------------------- Orobas: a flooded teal grotto in the lush caves
@@ -261,12 +264,13 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
   // rainbow axolotl floats above a pool, watching with his one great eye.
   function orobasGrotto(seed) {
     const r = rng(seed), W = 19, C = 9, s = new Struct(W, 12, W);
-    box(s, 0, 0, 0, W - 1, 0, W - 1, 'sand');
+    box(s, 0, 0, 0, W - 1, 0, W - 1, 'moss_block');
     dome(s, C, 0, C, 8, (x, y, z) => (r.chance(0.12) ? 'sea_lantern' : r.chance(0.35) ? 'dark_prismarine' : 'prismarine'));
     disc(s, C, C, -1, 7.5, 0, 0, () => (r.chance(0.2) ? 'gravel' : 'sand'));
     // the pool in the middle, coral and sea pickles in it, sea-glass panes standing round it
     disc(s, C, C, -1, 4.2, 0, 0, 'water');
-    for (let i = 0; i < 6; i++) { const a = r() * Math.PI * 2, x = Math.round(C + Math.cos(a) * 2.5), z = Math.round(C + Math.sin(a) * 2.5); s.set(x, 0, z, r.pick(['tube_coral_block', 'brain_coral_block', 'bubble_coral_block'])); s.set(x, 1, z, r.pick(['tube_coral', 'brain_coral', 'sea_pickle[pickles=3,waterlogged=true]'])); }
+    // (2026-12-28: in the water, not on it - corals are waterlogged by default and spilled over the floor)
+    for (let i = 0; i < 12; i++) { const a = r() * Math.PI * 2, d = 1 + r() * 2.6, x = Math.round(C + Math.cos(a) * d), z = Math.round(C + Math.sin(a) * d); s.set(x, 0, z, r.pick(['tube_coral_block', 'brain_coral_block', 'tube_coral[waterlogged=true]', 'brain_coral_fan[waterlogged=true]', 'bubble_coral[waterlogged=true]', 'sea_pickle[pickles=3,waterlogged=true]'])); }
     disc(s, C, C, 4.2, 5.2, 1, 1, (x, y, z) => (r.chance(0.5) ? 'light_blue_stained_glass_pane' : r.chance(0.3) ? 'cyan_stained_glass_pane' : null));
     // driftwood and a sand castle
     for (let x = 3; x <= 6; x++) s.set(x, 1, C + 5, 'stripped_oak_log[axis=x]');
@@ -275,7 +279,7 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
     // the way in on +z
     for (let z = C + 6; z <= W - 1; z++) for (let x = C - 1; x <= C + 1; x++) for (let y = 1; y <= 3; y++) s.set(x, y, z, 'air');
     mob(s, C, 3, C, 'orobas');
-    return s.save('orobas_grotto/' + seed);
+    return E.finish(s, { base: 'moss_block' }).save('orobas_grotto/' + seed);
   }
 
   loot('tezcatara_pantry', [{ rolls: [3, 5], items: [['pumpkin_pie', 8, 1, 3], ['bread', 6, 1, 3], ['pumpkin_seeds', 6, 2, 6], ['wheat', 6, 2, 6], ['cookie', 5, 2, 6], ['mushroom_stew', 3], ['honey_bottle', 2]] }]);
@@ -285,11 +289,12 @@ module.exports = function ancients({ Struct, rng, loot, special }) {
   ]);
   const pael = [paelGreenhouse(1)], tez = [tezcataraCottage(1)], non = [nonupeipeThermae(1)], tanx = [tanxArena(1)], vak = [vakuuHall(1)], oro = [orobasGrotto(1)];
   const OPEN = { mode: 'open_ground', sink: 1, terrain_adaptation: 'none', step: 'top_layer_modification' };
-  special('pael_greenhouse', 'spirecraft:cave_template', ['minecraft:dark_forest'], 48, 18, { templates: pael, ...OPEN, footprint: 12 });
+  // (2026-12-28: our worlds hold no dark forest - WorldPresetProvider turns every one into Overgrowth - so she lives there)
+  special('pael_greenhouse', 'spirecraft:cave_template', ['spirecraft:overgrowth', 'spirecraft:misty_overgrowth', 'spirecraft:mushroom_overgrowth', 'minecraft:dark_forest'], 48, 18, { templates: pael, ...OPEN, footprint: 12 });
   special('tezcatara_cottage', 'spirecraft:cave_template', ['minecraft:taiga', 'minecraft:snowy_taiga', 'minecraft:plains', 'minecraft:sunflower_plains'], 48, 18, { templates: tez, ...OPEN });
   special('nonupeipe_thermae', 'spirecraft:cave_template', ['minecraft:meadow', 'minecraft:cherry_grove'], 44, 16, { templates: non, ...OPEN });
   special('tanx_arena', 'spirecraft:cave_template', ['minecraft:badlands', 'minecraft:eroded_badlands', 'minecraft:wooded_badlands'], 48, 18, { templates: tanx, ...OPEN, footprint: 14 });
-  special('vakuu_hall', 'spirecraft:cave_template', ['minecraft:crimson_forest'], 40, 14, { templates: vak, mode: 'cave_floor', sink: 1, min_y: 31, max_y: 80, step: 'surface_structures' });
+  special('vakuu_hall', 'spirecraft:cave_template', ['minecraft:crimson_forest'], 40, 14, { templates: vak, mode: 'cave_floor', sink: 1, min_y: 31, max_y: 80, step: 'top_layer_modification' });   // after the huge fungi, or one grows up in his hall
   special('orobas_grotto', 'spirecraft:cave_template', ['minecraft:lush_caves'], 32, 12, { templates: oro, mode: 'cave_floor', sink: 1, min_y: -40, max_y: 30 });
   // the Crystal Sphere's maps lead to these (mob/EventNpc.ANCIENT_HOMES)
   require('./lib').writeJson('tags/worldgen/structure/ancient_homes.json', { values: ['pael_greenhouse', 'tezcatara_cottage', 'nonupeipe_thermae', 'tanx_arena', 'orobas_grotto'].map(id => 'spirecraft:' + id) });

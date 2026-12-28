@@ -2797,9 +2797,8 @@ require('./glory_end')({ Struct, rng, loot, special });
 require('./ancient_tree')({ Struct, rng, loot, special });
 // The Ancients' homes (docs/design/ancients.md, 2026-12-23)
 require('./ancients')({ Struct, rng, loot, special });
-// The STS2 event NPCs' buildings, first batch (docs/design/ancients.md §4)
-require('./event_npcs')({ Struct, rng, loot, special });
-require('./event_npcs2')({ Struct, rng, loot, special });
+// The STS2 event sites and the structure set they share (docs/design/ancients.md §4)
+require('./event_sites')({ Struct, rng, loot, special });
 
 // template ids used by worldgen/TemplateFeature placements (see BiomeData)
 console.log('ok', JSON.stringify(hiveTemplates), pierTemplates);

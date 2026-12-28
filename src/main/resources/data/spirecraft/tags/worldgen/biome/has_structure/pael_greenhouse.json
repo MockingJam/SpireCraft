@@ -1,5 +1,8 @@
 {
   "values": [
+    "spirecraft:overgrowth",
+    "spirecraft:misty_overgrowth",
+    "spirecraft:mushroom_overgrowth",
     "minecraft:dark_forest"
   ]
 }

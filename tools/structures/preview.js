@@ -16,7 +16,7 @@ require(path.resolve(mod))({ Struct: lib.Struct, rng: lib.rng, loot, special, ji
 
 const COL = [
   [/gnarlwood_leaves/, [78, 118, 52]], [/stripped_gnarlwood/, [150, 128, 96]], [/gnarlwood_(planks|slab|stairs|door|trapdoor|fence)/, [126, 112, 84]], [/gnarlwood/, [84, 70, 58]], [/resin/, [226, 120, 32]], [/glowvine/, [150, 230, 140]], [/^vine|lichen/, [60, 120, 60]],
-  [/lava|magma/, [235, 110, 25]], [/water/, [60, 95, 205]], [/soul_(campfire|lantern|torch|fire)/, [90, 220, 230]], [/campfire|lantern|torch|glowstone|shroomlight|froglight|sea_lantern|copper_bulb|redstone_lamp|end_rod/, [255, 215, 110]],
+  [/lava|magma/, [235, 110, 25]], [/^yellow_|honeycomb/, [232, 190, 50]], [/^magenta_|^pink_/, [200, 90, 170]], [/^calcite|^white_terracotta/, [222, 216, 206]], [/^bamboo_/, [200, 180, 90]], [/^cherry_leaves/, [238, 170, 200]], [/^green_(concrete|terracotta)/, [72, 96, 44]], [/^black_(terracotta|concrete)/, [40, 32, 34]], [/granite/, [150, 104, 86]], [/^mud_brick|^packed_mud/, [140, 106, 80]], [/bug_carcass/, [92, 72, 56]], [/water/, [60, 95, 205]], [/soul_(campfire|lantern|torch|fire)/, [90, 220, 230]], [/campfire|lantern|torch|glowstone|shroomlight|froglight|sea_lantern|copper_bulb|redstone_lamp|end_rod/, [255, 215, 110]],
   [/grass_block|moss/, [96, 150, 66]], [/^snow/, [240, 246, 250]], [/ice/, [170, 200, 245]], [/gravel/, [132, 126, 122]], [/grass_block|moss/, [96, 150, 66]], [/dirt|podzol|mud(?!_brick)|farmland/, [122, 86, 58]], [/sand(?!stone)/, [218, 206, 150]],
   [/sandstone/, [210, 190, 130]], [/cobbled_deepslate/, [82, 82, 88]], [/polished_deepslate|chiseled_deepslate/, [64, 64, 72]], [/deepslate_tile/, [52, 52, 60]], [/deepslate/, [74, 74, 82]],
   [/blackstone/, [44, 38, 46]], [/red_nether/, [110, 22, 24]], [/nether_brick/, [64, 32, 38]], [/netherrack/, [110, 50, 50]], [/basalt/, [78, 78, 84]], [/soul_s/, [86, 66, 52]],
@@ -27,7 +27,7 @@ const COL = [
   [/purple/, [120, 54, 150]], [/red_/, [160, 40, 36]], [/black_/, [30, 30, 34]], [/white_|wool/, [226, 226, 226]], [/cyan/, [30, 140, 150]], [/brown/, [110, 74, 44]], [/green|leaves/, [70, 110, 40]],
   [/slime/, [116, 196, 96]], [/hay/, [204, 172, 54]], [/bookshelf|lectern/, [150, 110, 70]], [/glory_gate/, [255, 60, 200]], [/spawner/, [40, 60, 90]], [/chest|barrel/, [170, 120, 60]],
 ];
-const color = st => { for (const [re, c] of COL) if (re.test(st)) return c; let h = 0; for (const ch of st) h = (h * 31 + ch.charCodeAt(0)) | 0; return [110 + (h & 31), 110 + ((h >> 5) & 31), 110 + ((h >> 10) & 31)]; };
+const color = full => { const st = full.replace(/,?waterlogged=[a-z]+/, ''); for (const [re, c] of COL) if (re.test(st)) return c; let h = 0; for (const ch of st) h = (h * 31 + ch.charCodeAt(0)) | 0; return [110 + (h & 31), 110 + ((h >> 5) & 31), 110 + ((h >> 10) & 31)]; };
 const thin = st => /pane|bars|fence|wall|torch|lantern|carpet|rail|banner|chain|ladder|button|candle|flower|rod|slab\[type=bottom\]|snow\[|cobweb|scaffolding/.test(st);
 
 for (const [id, s] of captured) {

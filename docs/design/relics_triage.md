@@ -322,7 +322,7 @@
 | Pael's Wing（佩尔之翼） | Pael | 可以把卡牌奖励献给 Pael，每献 2 次得一件遗物 | ✅ | |
 | Biiig Hug（大～抱抱） | Tezcatara | 删 4 张牌；洗抽牌堆时加一张烟灰 | 🔴 | |
 | Golden Compass（黄金罗盘） | Tezcatara | 第二幕地图换成一条特殊路线 | 🔴 | |
-| Nutritious Soup（营养汤） | Tezcatara | 所有打击附魔“特斯卡塔拉之焰” | ✅ | |
+| Nutritious Soup（营养汤） | Tezcatara | 所有打击附魔“特兹卡塔拉之焰” | ✅ | |
 | Pumpkin Candle（南瓜蜡烛） | Tezcatara | 每回合 +1 能量；5 场战斗后熄灭，可在休息处重新点燃 | 🔴 | |
 | Seal of Gold（黄金印） | Tezcatara | 回合开始花 3 金币换 1 能量 | 🔴 | |
 | Storybook（故事书） | Tezcatara | 加入“最亮之焰” | 🔴 | |

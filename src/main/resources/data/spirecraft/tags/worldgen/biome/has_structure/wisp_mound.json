@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:desert",
-    "minecraft:badlands"
+    "minecraft:badlands",
+    "minecraft:eroded_badlands"
   ]
 }
