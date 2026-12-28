@@ -20,6 +20,7 @@ public final class ModMobs {
         Darv.registerSpawner();       // Darv's, in every dimension
         Neow.registerSpawner();       // Neow in the deep ocean
         EventNpc.registerRetain();    // the scribe's ink
+        EventDialog.registerCommand();   // the buttons of the event screens
         SoulNexusCall.register();     // Glory v2: the Soul Nexus rises after enough kills in the soul sand valley
         EntityAttributeCreationEvent.BUS.addListener(e -> {
             e.put(LEAF_SLIME.get(), SpireSlime.attributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_ABSORPTION, 40).build());
@@ -65,7 +66,8 @@ public final class ModMobs {
                     com.mockingjam.spirecraft.registry.ModEntities.VAKUU))
                 e.put(t.get(), com.mockingjam.spirecraft.mob.Ancient.attributes().build());
             for (var t : com.mockingjam.spirecraft.registry.ModEntities.EVENT_NPCS.values())
-                e.put(t.get(), net.minecraft.world.entity.Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.5).build());
+                e.put(t.get(), net.minecraft.world.entity.Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, 0.5)
+                        .add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 1).add(net.minecraft.world.entity.ai.attributes.Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1).build());
         });
         SpawnPlacementRegisterEvent.BUS.addListener(e -> {
             for (var type : List.<EntityType<? extends Monster>>of(LEAF_SLIME.get(), TWIG_SLIME.get(), FUZZY_WURM_CRAWLER.get(), FLYCONID.get(),

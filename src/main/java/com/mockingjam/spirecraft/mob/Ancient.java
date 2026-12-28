@@ -1,8 +1,11 @@
 package com.mockingjam.spirecraft.mob;
 
 import com.mojang.serialization.Codec;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,11 +22,13 @@ import net.minecraft.world.level.Level;
 /**
  * One of the Ancients (docs/design/ancients.md): sits in its home (placed by its structure), cannot be hurt or
  * pushed, turns its head to whoever comes near, and gives each player one relic of three on right-click.
- * Orobas floats. Neow ({@link Neow}) and Darv ({@link Darv}) have their own classes.
+ * Orobas floats. Nonupeipe keeps her baths open to those who have had her gift ({@link EventPages#thermae}).
+ * Neow ({@link Neow}) and Darv ({@link Darv}) have their own classes.
  */
 public class Ancient extends PathfinderMob {
     public final AncientKind kind;
     protected final AncientGifts.Ledger ledger = new AncientGifts.Ledger();
+    private final Set<String> bathed = new HashSet<>();   // "bath <player>", "drink <player>"
     private int hitCooldown;
 
     public Ancient(EntityType<? extends PathfinderMob> type, Level level, AncientKind kind) {
@@ -57,8 +62,22 @@ public class Ancient extends PathfinderMob {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (!level().isClientSide()) AncientGifts.interact(this, kind, ledger, player);
+        if (player instanceof ServerPlayer p) {
+            if (kind == AncientKind.NONUPEIPE && (ledger.gifted.contains(p.getUUID()) || AncientGifts.draw(p, kind, getRandom()).isEmpty()))
+                EventDialog.show(p, this, EventPages.thermae(this, p));
+            else AncientGifts.interact(this, kind, ledger, p);
+        }
         return InteractionResult.SUCCESS;
+    }
+
+    /** What a player has already had at the Thermae Nonupeipe. */
+    boolean bathed(Player player, String what) {
+        return bathed.contains(what + " " + player.getUUID());
+    }
+
+    void bathe(Player player, String what) {
+        bathed.add(what + " " + player.getUUID());
+        playSound(net.minecraft.sounds.SoundEvents.PLAYER_SPLASH, 0.6F, 0.8F);
     }
 
     @Override
@@ -97,11 +116,14 @@ public class Ancient extends PathfinderMob {
     protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
         super.addAdditionalSaveData(out);
         out.store("Gifted", Codec.STRING.listOf(), ledger.save());
+        if (!bathed.isEmpty()) out.store("Bathed", Codec.STRING.listOf(), List.copyOf(bathed));
     }
 
     @Override
     protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
         super.readAdditionalSaveData(in);
         ledger.load(in.read("Gifted", Codec.STRING.listOf()).orElse(List.of()));
+        bathed.clear();
+        bathed.addAll(in.read("Bathed", Codec.STRING.listOf()).orElse(List.of()));
     }
 }

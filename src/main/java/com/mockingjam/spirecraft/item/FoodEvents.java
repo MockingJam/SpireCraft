@@ -64,6 +64,10 @@ public final class FoodEvents {
             var modifier = oldHealth.getModifier(id);
             if (modifier != null && !newHealth.hasModifier(id)) newHealth.addPermanentModifier(modifier);
         }
+        for (ResourceLocation id : com.mockingjam.spirecraft.mob.EventRewards.healthIds()) {   // the scribe's ink, the conveyor's caviar
+            var modifier = oldHealth.getModifier(id);
+            if (modifier != null && !newHealth.hasModifier(id)) newHealth.addPermanentModifier(modifier);
+        }
     }
 
     private static void onLootLoad(LootTableLoadEvent event) {
