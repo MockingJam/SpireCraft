@@ -2,6 +2,8 @@
   "values": [
     "minecraft:plains",
     "minecraft:savanna",
-    "minecraft:forest"
+    "minecraft:forest",
+    "minecraft:beach",
+    "spirecraft:beach_docks"
   ]
 }

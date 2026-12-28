@@ -1,5 +1,6 @@
 package com.mockingjam.spirecraft.worldgen;
 
+import com.mockingjam.spirecraft.registry.ModBlocks;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * the fill is an inverted cone like the underside of an island.</li>
  * <li>Water and lava next to the buried storeys are filled in, so an aquifer does not leak into a cellar.</li>
  * </ul>
+ * 2026-12-28: the event sites and the Ancients' homes (docs/design/ancients.md §4.6) are shaped the same way, with gentler
+ * slopes (they are houses with a yard, not castles on a mound), the land's own surface in the yard, and the trees that are
+ * left standing round them left whole; those in overworld caves use {@link Mode#ROCK}, which fills with stone where
+ * {@link Mode#CAVE} fills with netherrack.
  * Everything is worked out in the template's own columns (the shape is cached per template) and seeded by world
  * position, so chunk borders agree.
  */
@@ -37,7 +42,39 @@ final class GloryBlend {
     /** How far round the template the land is shaped. */
     static final int MARGIN = 10;
 
-    enum Mode { OPEN, CAVE, END }
+    enum Mode {
+        OPEN, CAVE, ROCK, END;
+
+        /** Under a roof of rock: the hollow is a cavern, not a cutting open to the sky. */
+        boolean cave() {
+            return this == CAVE || this == ROCK;
+        }
+    }
+
+    /** The event sites and the Ancients' homes, by template folder (docs/design/ancients.md §4.6). */
+    private static final Map<String, Mode> SITES = sites();
+
+    private static Map<String, Mode> sites() {
+        Map<String, Mode> map = new java.util.HashMap<>();
+        for (String id : new String[] { "tea_house", "ranwid_hut", "relic_trader_tent", "wongo_stall", "scriptorium", "fortune_tent", "conveyor_kitchen",
+                "doors_of_light_and_dark", "repy_cage", "tinker_workshop", "training_yard", "courthouse", "museum_of_torture", "bugslayer_camp", "burnt_tree",
+                "warlord_shrine", "wisp_mound", "wuppy_thicket", "pael_greenhouse", "tezcatara_cottage", "nonupeipe_thermae", "tanx_arena" }) map.put(id, Mode.OPEN);
+        map.put("forgotten_grave", Mode.CAVE);
+        map.put("vakuu_hall", Mode.CAVE);
+        map.put("leech_lair", Mode.ROCK);
+        map.put("orobas_grotto", Mode.ROCK);
+        return Map.copyOf(map);
+    }
+
+    private static String folder(String name) {
+        int from = name.indexOf(':') + 1, to = name.indexOf('/', from);
+        return to < 0 ? name.substring(from) : name.substring(from, to);
+    }
+
+    /** Whether a template is an event site or an Ancient's home. */
+    static boolean isSite(String name) {
+        return SITES.containsKey(folder(name));
+    }
 
     /** The shape of a template, in its own columns, padded by MARGIN on each side. */
     static final class Shape {
@@ -55,6 +92,9 @@ final class GloryBlend {
         }
 
         int idx(int lx, int lz) { return (lx + MARGIN) * (d + 2 * MARGIN) + (lz + MARGIN); }
+
+        /** How far a column (in the template's own coordinates, up to MARGIN outside it) is from what is built. */
+        float distance(int lx, int lz) { return dist[idx(lx, lz)]; }
     }
 
     private static final Map<String, Shape> SHAPES = new ConcurrentHashMap<>();
@@ -66,14 +106,15 @@ final class GloryBlend {
         if (name.contains("queens_castle") || name.contains("knights_keep") || name.contains("owl_court") || name.contains("statuary")
                 || name.contains("slime_jail") || name.contains("beetle_grounds") || name.contains("brass_works")
                 || name.contains("forgotten_ruins/surface") || name.contains("em_laboratory")) return Mode.OPEN;
-        return null;
+        return SITES.get(folder(name));
     }
 
     static Shape shape(String name, StructureTemplate template, int sink) {
-        return SHAPES.computeIfAbsent(name + "#" + sink, k -> build(template, sink));
+        return SHAPES.computeIfAbsent(name + "#" + sink, k -> build(template, sink, isSite(name)));
     }
 
-    private static Shape build(StructureTemplate template, int sink) {
+    /** {@code site}: a column with air just over the ground and nothing in the ground is yard - level, in the land's own surface. */
+    private static Shape build(StructureTemplate template, int sink, boolean site) {
         var size = template.getSize();
         int w = size.getX(), h = size.getY(), d = size.getZ(), ground = sink - 1;
         int pw = w + 2 * MARGIN, pd = d + 2 * MARGIN;
@@ -91,9 +132,13 @@ final class GloryBlend {
         for (int i = 0; i < blocks.size(); i++) {
             CompoundTag b = blocks.getCompoundOrEmpty(i);
             int st = b.getIntOr("state", 0);
-            if (st < 0 || st >= airState.length || airState[st]) continue;
+            if (st < 0 || st >= airState.length) continue;
             ListTag pos = b.getListOrEmpty("pos");
             int x = pos.getIntOr(0, 0), y = pos.getIntOr(1, 0), z = pos.getIntOr(2, 0);
+            if (airState[st]) {
+                if (site && y == ground + 1) top[x * d + z] = Math.max(top[x * d + z], ground);
+                continue;
+            }
             if (y < ground) { minY = Math.min(minY, y); continue; }
             top[x * d + z] = Math.max(top[x * d + z], y);
         }
@@ -177,13 +222,21 @@ final class GloryBlend {
                 || s.is(BlockTags.NYLIUM) || s.is(BlockTags.TERRACOTTA) || s.is(Blocks.GRAVEL) || s.is(Blocks.SOUL_SAND) || s.is(Blocks.SOUL_SOIL)
                 || s.is(Blocks.END_STONE) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
                 || s.is(Blocks.CLAY) || s.is(Blocks.MAGMA_BLOCK) || s.is(Blocks.SMOOTH_BASALT) || s.is(Blocks.CALCITE) || s.is(Blocks.PACKED_ICE)
-                || s.is(Blocks.MUD);
+                || s.is(Blocks.MUD) || s.is(ModBlocks.DARK_SAND.get()) || s.is(ModBlocks.SLUDGE.get());
     }
 
     /** Things that may be cleared or filled over: air, fluids, plants, snow layers, leaves, logs. */
     private static boolean soft(BlockState s) {
         return s.isAir() || !s.getFluidState().isEmpty() || s.canBeReplaced() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)
                 || s.is(Blocks.SNOW) || s.is(Blocks.VINE) || s.is(BlockTags.FLOWERS) || s.is(Blocks.BAMBOO) || s.is(Blocks.MOSS_CARPET);
+    }
+
+    /** Trees and what grows on them, and the big mushrooms: a site only takes these out whole (SpireStructures.clearTrees). */
+    static boolean growth(BlockState s) {
+        return s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.getBlock() instanceof net.minecraft.world.level.block.HugeMushroomBlock   // vanilla's and our own caps
+                || s.is(Blocks.VINE) || s.is(Blocks.COCOA) || s.is(Blocks.BEE_NEST) || s.is(Blocks.PALE_HANGING_MOSS) || s.is(Blocks.MANGROVE_ROOTS)
+                || s.is(BlockTags.WART_BLOCKS) || s.is(Blocks.SHROOMLIGHT) || s.is(Blocks.WEEPING_VINES) || s.is(Blocks.WEEPING_VINES_PLANT)
+                || s.is(ModBlocks.GLOWVINE.get()) || s.is(ModBlocks.GLOWVINE_PLANT.get()) || s.is(ModBlocks.SHELF_FUNGUS.get());
     }
 
     private static boolean keep(BlockState s) {
@@ -193,6 +246,7 @@ final class GloryBlend {
     private static BlockState fallbackSurface(Mode mode) {
         return switch (mode) {
             case CAVE -> Blocks.NETHERRACK.defaultBlockState();
+            case ROCK -> Blocks.STONE.defaultBlockState();
             case END -> Blocks.END_STONE.defaultBlockState();
             default -> Blocks.GRASS_BLOCK.defaultBlockState();
         };
@@ -221,7 +275,7 @@ final class GloryBlend {
      * Shapes the land in the chunk area {@code box} for a template placed with {@code settings} at {@code origin}. Runs
      * before the template itself is placed (the template overwrites what it needs).
      */
-    static void shape(WorldGenLevel level, BoundingBox box, Shape sh, Mode mode, StructurePlaceSettings settings, BlockPos origin) {
+    static void shape(WorldGenLevel level, BoundingBox box, Shape sh, Mode mode, boolean site, StructurePlaceSettings settings, BlockPos origin) {
         int groundW = origin.getY() + sh.ground;
         int minYW = origin.getY() + sh.minY;
         int worldMin = level.getMinY() + 1, worldMax = level.getMaxY() - 1;
@@ -236,12 +290,12 @@ final class GloryBlend {
             int built = sh.nearTop[sh.idx(lx, lz)];
 
             // the land's surface here before anything changes: open land from the sky down, a cave floor from just above the ground
-            int scanTop = mode == Mode.CAVE ? Math.min(worldMax, groundW + 3) : Math.min(worldMax, groundW + 72);
+            int scanTop = mode.cave() ? Math.min(worldMax, groundW + 3) : Math.min(worldMax, groundW + 72);
             int surfY = Integer.MIN_VALUE;
             BlockState surface = null, below = null;
             for (int y = scanTop; y >= Math.max(worldMin, groundW - 48); y--) {
                 BlockState s = level.getBlockState(p.set(x, y, z));
-                if (soft(s)) continue;
+                if (soft(s) || site && growth(s)) continue;
                 surfY = y;
                 surface = s;
                 below = level.getBlockState(p.set(x, y - 1, z));
@@ -249,12 +303,16 @@ final class GloryBlend {
             }
             if (surface == null || !terrain(surface)) surface = fallbackSurface(mode);
             BlockState sub = subOf(surface, below, mode);
+            if (site && mode == Mode.OPEN && dist < 0.5f && surface.is(Blocks.DIRT)) surface = Blocks.GRASS_BLOCK.defaultBlockState();   // a pond's bed, now a yard
+            boolean outside = site && dist > 1.5f;
+            // a tree that was left standing keeps the ground it stands on
+            boolean rooted = outside && surfY != Integer.MIN_VALUE && level.getBlockState(p.set(x, surfY + 1, z)).is(BlockTags.LOGS);
 
             // 1. clear: on the site everything above the ground; round it, above a rough slope
-            int slopeH = dist < 0.5f ? 0 : Math.round(dist * 1.1f + n * 2.6f - 0.6f);
+            int slopeH = dist < 0.5f ? 0 : site ? Math.round(dist * 0.45f + dist * dist * 0.065f + n * 1.6f - 0.9f) : Math.round(dist * 1.1f + n * 2.6f - 0.6f);
             int clearFrom = groundW + 1 + Math.max(0, slopeH);
             int clearTo;
-            if (mode == Mode.CAVE) {
+            if (mode.cave()) {
                 // a cavern: as high as the building plus a little over it, closing in round it like a dome
                 int roof = Math.max(4, built + 3) + Math.round(n2 * 3f);
                 clearTo = groundW + roof - (dist < 0.5f ? 0 : Math.round(dist * dist * 0.18f + dist * 0.5f));
@@ -262,21 +320,25 @@ final class GloryBlend {
                 if (dist > 0.5f) clearFrom = groundW + 1 + Math.max(0, Math.round(dist * 0.6f + n * 2f - 1f));
             } else clearTo = Math.min(worldMax, groundW + 72);
             boolean cleared = false;
-            for (int y = clearFrom; y <= Math.min(clearTo, worldMax); y++) {
+            if (!rooted) for (int y = clearFrom; y <= Math.min(clearTo, worldMax); y++) {
                 BlockState s = level.getBlockState(p.set(x, y, z));
-                if (s.isAir() || keep(s)) continue;
-                level.setBlock(p, (mode == Mode.CAVE ? Blocks.CAVE_AIR : Blocks.AIR).defaultBlockState(), 2);
+                if (s.isAir() || keep(s) || outside && growth(s)) continue;
+                level.setBlock(p, (mode.cave() ? Blocks.CAVE_AIR : Blocks.AIR).defaultBlockState(), 2);
                 cleared = true;
             }
+            // the hollow of a site keeps out the water or lava of the caves next to it: whatever is left of it round the hollow turns to rock
+            if (site && mode.cave()) for (int y = groundW - 3; y <= groundW + Math.max(4, built + 3) + 7; y++) {
+                if (!level.getBlockState(p.set(x, y, z)).getFluidState().isEmpty()) level.setBlock(p, deepOf(sub, mode, y), 2);
+            }
             // a cleared slope gets its surface back (the template covers the site's own columns)
-            if (cleared && mode != Mode.CAVE) {
+            if (cleared && !mode.cave()) {
                 int ty = clearFrom - 1;
                 BlockState s = level.getBlockState(p.set(x, ty, z));
                 if (terrain(s) && !s.is(surface.getBlock())) level.setBlock(p, surface, 2);
             }
 
             // 2. fill: under the site down to the land; round it, a ragged embankment falling away
-            int fillTop = dist < 0.5f ? groundW : groundW - Math.round(dist * 1.05f + n2 * 2.4f - 0.4f);
+            int fillTop = dist < 0.5f ? groundW : groundW - (site ? Math.max(0, Math.round(dist * 0.45f + dist * dist * 0.06f + n2 * 1.4f - 0.9f)) : Math.round(dist * 1.05f + n2 * 2.4f - 0.4f));
             int maxDepth;
             if (mode == Mode.END) {
                 float in = sh.inward[sh.idx(lx, lz)];
@@ -289,8 +351,8 @@ final class GloryBlend {
                 BlockState put = k == 0 ? surface : k <= 3 ? sub : deepOf(sub, mode, y);
                 level.setBlock(p, put, 2);
             }
-            // 3. no water or lava next to the buried storeys
-            if (dist <= 2.5f && minYW < groundW) {
+            // 3. no water or lava next to the buried storeys (the sites that go below the ground have walls, or stand in a swamp)
+            if (!site && dist <= 2.5f && minYW < groundW) {
                 for (int y = groundW; y >= Math.max(worldMin, minYW - 1); y--) {
                     BlockState s = level.getBlockState(p.set(x, y, z));
                     if (!s.getFluidState().isEmpty() && !keep(s)) level.setBlock(p, deepOf(sub, mode, y), 2);

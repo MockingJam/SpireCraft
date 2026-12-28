@@ -117,7 +117,8 @@ public final class SpireStructures {
                 Codec.INT.optionalFieldOf("min_y", -50).forGetter(s -> s.minY),
                 Codec.INT.optionalFieldOf("max_y", 40).forGetter(s -> s.maxY),
                 Codec.BOOL.optionalFieldOf("ignore_waterlogging", false).forGetter(s -> s.dry),
-                Codec.INT.optionalFieldOf("footprint", 0).forGetter(s -> s.footprint)).apply(i, CaveTemplate::new));
+                Codec.INT.optionalFieldOf("footprint", 0).forGetter(s -> s.footprint),
+                Codec.INT.optionalFieldOf("wet", 0).forGetter(s -> s.wet)).apply(i, CaveTemplate::new));
 
         final List<ResourceLocation> templates;
         final String mode;
@@ -128,8 +129,10 @@ public final class SpireStructures {
         /** Issue #15 (the Ancient Tree: a slender trunk under a crown 60 wide): the radius "open_ground" checks for flat
          * dry land, when it is smaller than the template - only the roots need the ground, not the crown. 0 = the template. */
         final int footprint;
+        /** "open_ground" accepts water up to this deep (the event sites of the swamps and shores); 0 = dry land only. */
+        final int wet;
 
-        CaveTemplate(StructureSettings settings, List<ResourceLocation> templates, String mode, int sink, int minY, int maxY, boolean dry, int footprint) {
+        CaveTemplate(StructureSettings settings, List<ResourceLocation> templates, String mode, int sink, int minY, int maxY, boolean dry, int footprint, int wet) {
             super(settings);
             this.templates = templates;
             this.mode = mode;
@@ -138,6 +141,7 @@ public final class SpireStructures {
             this.maxY = maxY;
             this.dry = dry;
             this.footprint = footprint;
+            this.wet = wet;
         }
 
         @Override
@@ -232,6 +236,16 @@ public final class SpireStructures {
             return Optional.empty();
         }
 
+        /**
+         * The biome test that follows anyway (Structure.findValidGenerationPoint), asked before the ground is surveyed: most
+         * spots fail it, and a survey takes up to 200 height samples - /locate and the maps to an Ancient froze the server
+         * for 15 seconds and more (2026-12-28).
+         */
+        private static boolean wrongBiome(GenerationContext ctx, int x, int y, int z) {
+            return !ctx.validBiome().test(ctx.biomeSource().getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(x), net.minecraft.core.QuartPos.fromBlock(y),
+                    net.minecraft.core.QuartPos.fromBlock(z), ctx.randomState().sampler()));
+        }
+
         private static int height(GenerationContext ctx, int x, int z, Heightmap.Types type) {
             return ctx.chunkGenerator().getBaseHeight(x, z, type, ctx.heightAccessor(), ctx.randomState());
         }
@@ -242,18 +256,19 @@ public final class SpireStructures {
          * direction whose ground in front of the gate rises least above the camp.
          */
         private Optional<GenerationStub> openGround(GenerationContext ctx, ResourceLocation id, net.minecraft.core.Vec3i size, int x, int z) {
+            if (wrongBiome(ctx, x, height(ctx, x, z, Heightmap.Types.WORLD_SURFACE_WG), z)) return Optional.empty();
             int r = footprint > 0 ? footprint : Math.max(size.getX(), size.getZ()) / 2 - 1;
             int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, sum = 0, n = 0;
             for (int dx = -r; dx <= r; dx += 4) for (int dz = -r; dz <= r; dz += 4) {
                 if (dx * dx + dz * dz > r * r) continue;
                 int s = height(ctx, x + dx, z + dz, Heightmap.Types.WORLD_SURFACE_WG);
-                if (s != height(ctx, x + dx, z + dz, Heightmap.Types.OCEAN_FLOOR_WG)) return Optional.empty();   // water
+                if (s - height(ctx, x + dx, z + dz, Heightmap.Types.OCEAN_FLOOR_WG) > wet) return Optional.empty();   // water
                 min = Math.min(min, s);
                 max = Math.max(max, s);
+                if (max - min > 6) return Optional.empty();
                 sum += s;
                 n++;
             }
-            if (max - min > 6) return Optional.empty();
             int ground = Math.round(sum / (float) n);
             Direction best = Direction.SOUTH;
             int bestScore = Integer.MAX_VALUE;
@@ -353,7 +368,12 @@ public final class SpireStructures {
                     || templateName.contains("statuary") || templateName.contains("slime_jail") || templateName.contains("beetle_grounds") || templateName.contains("brass_works");
             if (tribe || giant || gloryGround) fellTrees(level, box, chunk);
             GloryBlend.Mode blend = GloryBlend.modeOf(templateName);
-            if (blend != null) GloryBlend.shape(level, box, GloryBlend.shape(templateName, template, sink), blend, placeSettings, templatePosition);
+            if (blend != null) {
+                boolean site = GloryBlend.isSite(templateName);
+                GloryBlend.Shape land = GloryBlend.shape(templateName, template, sink);
+                if (site) clearTrees(level, box, chunk, land);   // before placing: these sites have trees and plants of their own
+                GloryBlend.shape(level, box, land, blend, site, placeSettings, templatePosition);
+            }
             super.postProcess(level, sm, gen, random, box, chunk, pos);
             if (templateName.contains("regent_starship")) scorch(level, box);
             if (tribe) tidy(level, box, (x, z) -> Math.hypot(x - 22, z - 22) <= 21.5, 1);
@@ -406,6 +426,213 @@ public final class SpireStructures {
                     }
                 }
             }
+        }
+
+        // ------------------------------------------------------------ the event sites and the Ancients' homes (2026-12-28)
+        /**
+         * A tree whose crown would reach over the site goes whole - trunk, limbs, crown and what hangs on it, also where they
+         * lie in the next chunks; one further off is left whole (GloryBlend only works on the land under it). How near is too
+         * near depends on the kind: the gnarlwoods of the Overgrowth spread eight blocks, an oak two or three.
+         */
+        private void clearTrees(WorldGenLevel level, BoundingBox box, ChunkPos chunk, GloryBlend.Shape land) {
+            int ground = templatePosition.getY() + land.ground;
+            java.util.Map<Long, Float> near = new java.util.HashMap<>();   // the site's surroundings in world columns
+            for (int lx = -GloryBlend.MARGIN; lx < land.w + GloryBlend.MARGIN; lx++) for (int lz = -GloryBlend.MARGIN; lz < land.d + GloryBlend.MARGIN; lz++) {
+                BlockPos w = StructureTemplate.calculateRelativePosition(placeSettings, new BlockPos(lx, 0, lz)).offset(templatePosition);
+                near.put(ChunkPos.asLong(w.getX(), w.getZ()), land.distance(lx, lz));
+            }
+            java.util.Set<BlockPos> looked = new java.util.HashSet<>();
+            for (int lx = -GloryBlend.MARGIN; lx < land.w + GloryBlend.MARGIN; lx++) for (int lz = -GloryBlend.MARGIN; lz < land.d + GloryBlend.MARGIN; lz++) {
+                float dist = land.distance(lx, lz);
+                if (dist > 9) continue;
+                BlockPos w = StructureTemplate.calculateRelativePosition(placeSettings, new BlockPos(lx, 0, lz)).offset(templatePosition);
+                if (w.getX() < box.minX() || w.getX() > box.maxX() || w.getZ() < box.minZ() || w.getZ() > box.maxZ()) continue;
+                for (int y = ground - 6; y <= ground + 26; y++) {
+                    BlockPos p = new BlockPos(w.getX(), y, w.getZ());
+                    BlockState s = level.getBlockState(p);
+                    if ((naturalLog(s) || fungusStem(s)) && dist <= crown(s) && !looked.contains(p)) fell(level, p, chunk, near, looked);
+                }
+            }
+            // what a neighbour chunk's trees have pushed into the building since: its own leaves are persistent and never gnarlwood
+            for (int lx = -1; lx <= land.w; lx++) for (int lz = -1; lz <= land.d; lz++) {
+                if (land.distance(lx, lz) > 1) continue;
+                BlockPos w = StructureTemplate.calculateRelativePosition(placeSettings, new BlockPos(lx, 0, lz)).offset(templatePosition);
+                if (!reachable(w, chunk)) continue;
+                for (int y = ground + 1; y <= ground + land.h + 4; y++) {
+                    BlockPos p = new BlockPos(w.getX(), y, w.getZ());
+                    BlockState s = level.getBlockState(p);
+                    if (!wildLeaves(s)) continue;
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                    strip(level, p, chunk);
+                }
+            }
+        }
+
+        private static int crown(BlockState trunk) {
+            if (trunk.is(com.mockingjam.spirecraft.registry.ModBlocks.GNARLWOOD.log.get())) return 9;
+            return trunk.is(BlockTags.OAK_LOGS) || trunk.is(BlockTags.BIRCH_LOGS) || trunk.is(BlockTags.SPRUCE_LOGS) ? 4 : 6;
+        }
+
+        private static boolean fungusStem(BlockState s) {
+            return s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.CRIMSON_STEM) || s.is(Blocks.WARPED_STEM);
+        }
+
+        private static boolean fungusCap(BlockState s) {
+            return s.getBlock() instanceof net.minecraft.world.level.block.HugeMushroomBlock || s.is(BlockTags.WART_BLOCKS) || s.is(Blocks.SHROOMLIGHT);
+        }
+
+        /**
+         * From any block of a trunk (or the stem of a big mushroom or huge fungus): everything of its kind that hangs
+         * together, which in a jungle is several trees grown into each other. Every piece belongs to the foot nearest to it;
+         * the trees that stand too near, or lean over the site, go whole, the others stay whole.
+         */
+        private static void fell(WorldGenLevel level, BlockPos from, ChunkPos chunk, java.util.Map<Long, Float> near, java.util.Set<BlockPos> looked) {
+            BlockState trunk = level.getBlockState(from);
+            boolean mushroom = fungusStem(trunk);
+            java.util.Set<BlockPos> all = new java.util.LinkedHashSet<>(List.of(from));
+            java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(all);
+            while (!queue.isEmpty() && all.size() < 4000) {
+                BlockPos p = queue.poll();
+                for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+                    if (!reachable(q, chunk) || all.contains(q)) continue;
+                    BlockState s = level.getBlockState(q);
+                    if (s.is(trunk.getBlock()) || mushroom && fungusCap(s)) {
+                        all.add(q.immutable());
+                        queue.add(q.immutable());
+                    }
+                }
+            }
+            looked.addAll(all);
+            List<BlockPos> feet = new ArrayList<>();
+            for (BlockPos p : all) {
+                BlockState under = level.getBlockState(p.below());
+                if (!level.getBlockState(p).is(trunk.getBlock()) || !(under.is(Blocks.MANGROVE_ROOTS) || under.blocksMotion() && !GloryBlend.growth(under))) continue;
+                if (feet.stream().noneMatch(f -> Math.abs(f.getX() - p.getX()) <= 2 && Math.abs(f.getZ() - p.getZ()) <= 2)) feet.add(p);
+            }
+            if (feet.isEmpty()) feet.add(from);
+            java.util.Map<BlockPos, java.util.Set<BlockPos>> trees = new java.util.LinkedHashMap<>();
+            for (BlockPos p : all) {
+                BlockPos foot = java.util.Collections.min(feet, java.util.Comparator.comparingDouble(f -> Math.hypot(f.getX() - p.getX(), f.getZ() - p.getZ())));
+                trees.computeIfAbsent(foot, f -> new java.util.LinkedHashSet<>()).add(p);
+            }
+            trees.forEach((foot, wood) -> {
+                if (distance(near, foot) <= crown(trunk) || wood.stream().anyMatch(p -> distance(near, p) <= 1.5f)) take(level, wood, mushroom, chunk);
+            });
+        }
+
+        private static float distance(java.util.Map<Long, Float> near, BlockPos p) {
+            return near.getOrDefault(ChunkPos.asLong(p.getX(), p.getZ()), 1e6f);
+        }
+
+        /** Takes out one tree: its wood, then the leaves that grow from it, and what hung on either. */
+        private static void take(WorldGenLevel level, java.util.Set<BlockPos> wood, boolean mushroom, ChunkPos chunk) {
+            java.util.Set<BlockPos> gone = new java.util.LinkedHashSet<>(wood);
+            if (level.getBlockState(wood.iterator().next()).is(com.mockingjam.spirecraft.registry.ModBlocks.GNARLWOOD.log.get())) gone.addAll(gnarlwoodCrown(level, wood, chunk));
+            else if (!mushroom) {
+                // the crown, outwards from the wood: leaves count their distance from it, so another tree's are not followed
+                java.util.ArrayDeque<BlockPos> leaves = new java.util.ArrayDeque<>(wood);
+                while (!leaves.isEmpty() && gone.size() < 6000) {
+                    BlockPos p = leaves.poll();
+                    BlockState at = level.getBlockState(p);
+                    int step = at.is(BlockTags.LEAVES) && at.hasProperty(net.minecraft.world.level.block.LeavesBlock.DISTANCE) ? at.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE) : 0;
+                    for (Direction d : Direction.values()) {
+                        BlockPos q = p.relative(d);
+                        if (!reachable(q, chunk) || gone.contains(q)) continue;
+                        BlockState s = level.getBlockState(q);
+                        if (!wildLeaves(s) || !s.hasProperty(net.minecraft.world.level.block.LeavesBlock.DISTANCE) || s.getValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE) <= step) continue;
+                        gone.add(q);
+                        leaves.add(q);
+                    }
+                }
+            }
+            for (BlockPos p : gone) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            for (BlockPos p : gone) strip(level, p, chunk);
+            if (!mushroom) dropScraps(level, gone, chunk);
+        }
+
+        /**
+         * The crown of one gnarlwood. Its leaves are persistent and count no distance, and the crowns of the Overgrowth close
+         * into one canopy: a leaf goes with the wood nearest to it, so that no neighbour is left standing bare.
+         */
+        private static List<BlockPos> gnarlwoodCrown(WorldGenLevel level, java.util.Set<BlockPos> wood, ChunkPos chunk) {
+            double cx = wood.stream().mapToInt(BlockPos::getX).average().orElse(0), cz = wood.stream().mapToInt(BlockPos::getZ).average().orElse(0);
+            java.util.Set<Long> own = new java.util.HashSet<>(), others = new java.util.HashSet<>();
+            for (BlockPos p : wood) own.add(ChunkPos.asLong(p.getX(), p.getZ()));
+            java.util.Set<BlockPos> seen = new java.util.HashSet<>(wood);
+            java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(wood);
+            List<BlockPos> crown = new ArrayList<>();
+            while (!queue.isEmpty() && seen.size() < 12000) {
+                BlockPos p = queue.poll();
+                for (Direction d : Direction.values()) {
+                    BlockPos q = p.relative(d);
+                    double r = Math.hypot(q.getX() - cx, q.getZ() - cz);   // a crown reaches 9 from its middle: as far again to find the neighbours' trunks
+                    if (r > 19 || seen.contains(q) || !reachable(q, chunk)) continue;
+                    BlockState s = level.getBlockState(q);
+                    if (s.is(com.mockingjam.spirecraft.registry.ModBlocks.GNARLWOOD.log.get())) others.add(ChunkPos.asLong(q.getX(), q.getZ()));
+                    else if (s.is(com.mockingjam.spirecraft.registry.ModBlocks.GNARLWOOD.leaves.get())) {
+                        queue.add(q);
+                        if (r <= 11) crown.add(q);
+                    } else continue;
+                    seen.add(q);
+                }
+            }
+            crown.removeIf(p -> nearest(others, p) < nearest(own, p));
+            return crown;
+        }
+
+        private static double nearest(java.util.Set<Long> columns, BlockPos p) {
+            double best = Double.MAX_VALUE;
+            for (long c : columns) best = Math.min(best, Math.hypot(ChunkPos.getX(c) - p.getX(), ChunkPos.getZ(c) - p.getZ()));
+            return best;
+        }
+
+        /** Vines and the like that grew on the sides of a block that has gone, or hung under it, down to their ends. */
+        private static void strip(WorldGenLevel level, BlockPos gone, ChunkPos chunk) {
+            for (Direction d : Direction.values()) {
+                BlockPos.MutableBlockPos q = gone.relative(d).mutable();
+                while (reachable(q, chunk)) {
+                    BlockState s = level.getBlockState(q);
+                    if (!GloryBlend.growth(s) || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || fungusCap(s)) break;
+                    level.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+                    q.move(Direction.DOWN);
+                }
+            }
+        }
+
+        private static boolean wildLeaves(BlockState s) {
+            return s.is(com.mockingjam.spirecraft.registry.ModBlocks.GNARLWOOD.leaves.get()) || s.is(BlockTags.LEAVES)
+                    && s.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) && !s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
+        }
+
+        /** A crown has a ragged edge: tufts of leaves near a felled tree that join no wood any more go too. */
+        private static void dropScraps(WorldGenLevel level, java.util.Set<BlockPos> gone, ChunkPos chunk) {
+            java.util.Set<BlockPos> kept = new java.util.HashSet<>();
+            for (BlockPos g : gone) for (BlockPos n : BlockPos.betweenClosed(g.offset(-2, -2, -2), g.offset(2, 2, 2))) {
+                if (!reachable(n, chunk) || kept.contains(n) || !wildLeaves(level.getBlockState(n))) continue;
+                java.util.Set<BlockPos> tuft = new java.util.LinkedHashSet<>(List.of(n.immutable()));
+                java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>(tuft);
+                boolean held = false;   // joined to wood, part of a big canopy, or going on where we may not look
+                while (!queue.isEmpty() && !held) {
+                    BlockPos p = queue.poll();
+                    for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+                        if (tuft.contains(q)) continue;
+                        if (!reachable(q, chunk) || kept.contains(q) || tuft.size() > 400) { held = true; break; }
+                        BlockState s = level.getBlockState(q);
+                        if (naturalLog(s)) { held = true; break; }   // not a building's own posts
+                        if (wildLeaves(s)) { tuft.add(q.immutable()); queue.add(q.immutable()); }
+                    }
+                }
+                if (held) kept.addAll(tuft);
+                else {
+                    for (BlockPos p : tuft) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                    for (BlockPos p : tuft) strip(level, p, chunk);
+                }
+            }
+        }
+
+        /** World generation may only touch the chunk it is at and the eight round it. */
+        private static boolean reachable(BlockPos p, ChunkPos chunk) {
+            return Math.abs((p.getX() >> 4) - chunk.x) <= 1 && Math.abs((p.getZ() >> 4) - chunk.z) <= 1;
         }
 
         /**

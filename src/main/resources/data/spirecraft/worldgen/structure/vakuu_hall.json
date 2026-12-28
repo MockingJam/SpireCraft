@@ -1,7 +1,7 @@
 {
   "type": "spirecraft:cave_template",
   "biomes": "#spirecraft:has_structure/vakuu_hall",
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "spawn_overrides": {},
   "terrain_adaptation": "none",
   "templates": [
