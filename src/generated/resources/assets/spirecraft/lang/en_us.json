@@ -22,6 +22,7 @@
   "block.spirecraft.brimstone_block": "Block of Brimstone",
   "block.spirecraft.bug_carcass": "Bug Carcass",
   "block.spirecraft.bug_carcass.no_demon": "The Knowledge Demon is already here.",
+  "block.spirecraft.bug_carcass.no_room": "The ceiling is too low here for the Knowledge Demon.",
   "block.spirecraft.byrdonis_egg": "Byrdonis Egg",
   "block.spirecraft.chiseled_hive_rock_bricks": "Chiseled Hive Rock Bricks",
   "block.spirecraft.chiseled_ruin_stone_bricks": "Chiseled Ruin Stone Bricks",

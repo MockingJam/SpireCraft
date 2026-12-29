@@ -4,6 +4,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
@@ -47,6 +48,8 @@ import java.util.EnumSet;
  */
 public class RhinoBeetle extends TamableAnimal implements PlayerRideableJumping {
     public static final float RAM = 6.0F;
+    /** The saddle in the model (tools/mobs/rework/rhino_beetle.js), in its pixels: how high the seat is, how far behind the middle it lies. */
+    private static final double SEAT = 28.6, BEHIND = 9;
     private int dashTicks, dashCooldown;
     private float pendingDash;
 
@@ -148,7 +151,8 @@ public class RhinoBeetle extends TamableAnimal implements PlayerRideableJumping 
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dims, float scale) {
-        return new Vec3(0, dims.height() * 0.92, 0.15 * scale);
+        double px = MobSizes.scale("rhino_beetle", 1) / 16.0 * scale;
+        return new Vec3(0, SEAT * px, -BEHIND * px).yRot(-yBodyRot * Mth.DEG_TO_RAD);
     }
 
     @Override

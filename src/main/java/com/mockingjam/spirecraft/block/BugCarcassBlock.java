@@ -58,6 +58,10 @@ public class BugCarcassBlock extends HorizontalDirectionalBlock {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!stack.is(Items.BOOK)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+        if (!com.mockingjam.spirecraft.mob.KnowledgeDemon.fits(server, pos)) {
+            player.displayClientMessage(Component.translatable("block.spirecraft.bug_carcass.no_room"), true);
+            return InteractionResult.FAIL;
+        }
         if (com.mockingjam.spirecraft.mob.KnowledgeDemon.summon(server, pos) == null) {
             player.displayClientMessage(Component.translatable("block.spirecraft.bug_carcass.no_demon"), true);
             return InteractionResult.FAIL;

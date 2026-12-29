@@ -22,6 +22,7 @@
   "block.spirecraft.brimstone_block": "硫磺块",
   "block.spirecraft.bug_carcass": "虫尸",
   "block.spirecraft.bug_carcass.no_demon": "知识恶魔已经在这里了。",
+  "block.spirecraft.bug_carcass.no_room": "这里的天花板太低，知识恶魔出不来。",
   "block.spirecraft.byrdonis_egg": "多尼斯异鸟蛋",
   "block.spirecraft.chiseled_hive_rock_bricks": "錾制巢岩砖",
   "block.spirecraft.chiseled_ruin_stone_bricks": "雕纹遗迹石砖",

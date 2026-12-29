@@ -65,7 +65,7 @@ public class BossSummonItem extends Item {
             if (level.getBlockState(p).isAir() && !level.getBlockState(p.below()).isAir()) { spot = p; break; }
         }
         if (level.canSeeSky(at) && spot.getY() > at.getY() + 3) spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-        ScriptedMonster mob = type.spawn(level, spot, EntitySpawnReason.TRIGGERED);
+        ScriptedMonster mob = type.spawn(level, SpawnRoom.near(level, type, spot), EntitySpawnReason.TRIGGERED);
         if (mob != null) {
             mob.setTarget(player);
             level.playSound(null, player.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 0.8F);

@@ -19,4 +19,6 @@ public class SpireMobRenderState extends LivingEntityRenderState {
     public int scriptedState;
     /** Glory v2: riding something (the Frog Trainer on its beetle) - legs forward. */
     public boolean riding;
+    /** Decimillipede: which length of its body this is (mob/Decimillipede.length()). */
+    public int length;
 }

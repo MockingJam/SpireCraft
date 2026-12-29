@@ -138,7 +138,7 @@ public class KaiserCrab extends SpireMonster {
             });
             case CHARGE -> Move.of(CHARGE, 16, 8, 15, 64, (level, self, target) -> {
                 level.playSound(null, self.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.5F, 0.6F);
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, self.getX(), self.getY() + 1.5, self.getZ(), 20, 1.0, 0.5, 1.0, 0.1);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, self.getX(), self.getY() + self.up(1.5), self.getZ(), 20, 1.0, 0.5, 1.0, 0.1);
                 self.addStrength(1, 20 * 60 * 10);
             });
             // the rocket claw: a long wind-up, then the crab hurls itself forward claw first
@@ -185,7 +185,7 @@ public class KaiserCrab extends SpireMonster {
     private void breakClaw(ServerLevel level, boolean isCrusher) {
         entityData.set(isCrusher ? CRUSHER_BROKEN : ROCKET_BROKEN, true);
         level.playSound(null, blockPosition(), SoundEvents.TURTLE_EGG_CRACK, SoundSource.HOSTILE, 3.0F, 0.5F);
-        level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1.2, getZ(), 4, 1.5, 0.4, 1.5, 0);
+        level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + up(1.2), getZ(), 4, 1.5, 0.4, 1.5, 0);
         if (isAlive() && !(crusherBroken() && rocketBroken())) {
             addStrength(RAGE_STRENGTH, 20 * 60 * 10);
             setAbsorptionAmount(Math.max(getAbsorptionAmount(), RAGE_ABSORB));

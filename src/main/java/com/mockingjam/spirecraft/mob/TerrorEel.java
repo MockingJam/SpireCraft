@@ -59,7 +59,7 @@ public class TerrorEel extends SeaMonster {
             case STUN -> Move.of(STUN, 0, STUN_TICKS, 0, 64, (level, self, target) -> { });
             default -> Move.of(TERROR, 10, 10, 20, 64, (level, self, target) -> {
                 level.playSound(null, self.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 1.5F, 0.8F);
-                level.sendParticles(ParticleTypes.SONIC_BOOM, self.getX(), self.getY() + 0.8, self.getZ(), 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.SONIC_BOOM, self.getX(), self.getY() + self.up(0.8), self.getZ(), 1, 0, 0, 0, 0);
                 for (Player p : level.getEntitiesOfClass(Player.class, self.getBoundingBox().inflate(TERROR_RADIUS))) self.debuff(p, ModEffects.VULNERABLE, TERROR_TICKS);
             });
         };
@@ -75,7 +75,7 @@ public class TerrorEel extends SeaMonster {
     public void shriek(ServerLevel level) {
         shrieked = true;
         startMove(new Move(STUN, 0, STUN_TICKS, 0, 64, new int[] {STUN_TICKS - 1}, (l, self, target) -> ((TerrorEel) self).startTerror()));
-        level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 1, getZ(), 20, 0.5, 0.3, 0.5, 0.1);
+        level.sendParticles(ParticleTypes.CRIT, getX(), getY() + up(1), getZ(), 20, 0.5, 0.3, 0.5, 0.1);
     }
 
     private void startTerror() {

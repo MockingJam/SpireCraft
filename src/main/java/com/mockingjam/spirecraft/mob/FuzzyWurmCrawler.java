@@ -36,7 +36,7 @@ public class FuzzyWurmCrawler extends SpireMonster {
 
     public static Move acid() {
         return Move.of(ACID, 14, 6, 30, 10, (level, self, target) ->
-                self.lob(level, target, new ItemStack(Items.SLIME_BALL), SpireBolt.Kind.ACID, ACID_DAMAGE, 1.0));   // reared up, lobbed high (v5)
+                self.lob(level, target, new ItemStack(Items.SLIME_BALL), SpireBolt.Kind.ACID, ACID_DAMAGE, self.up(1.0)));   // reared up, lobbed high (v5)
     }
 
     public static Move inhale() {

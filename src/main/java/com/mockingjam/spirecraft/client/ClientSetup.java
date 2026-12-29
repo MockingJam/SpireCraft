@@ -29,7 +29,6 @@ public final class ClientSetup {
             e.registerEntityRenderer(ModEntities.ORB_WISP.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             com.mockingjam.spirecraft.client.mob.SpireMobRenderer.registerRenderers(e);
         });
-        EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(com.mockingjam.spirecraft.client.mob.SpireMobRenderer::registerLayers);
         AddGuiOverlayLayersEvent.BUS.addListener(e -> e.getLayeredDraw().add(SpireCraft.id("orb_bar"), (gg, dt) -> ClientOrbs.render(gg)));
         BiomeFog.register();
         net.minecraftforge.client.event.RegisterKeyMappingsEvent.BUS.addListener(e -> e.register(ClientOrbs.EVOKE));

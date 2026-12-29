@@ -44,7 +44,8 @@ public class CeremonialBell extends Item {
         var look = player.getLookAngle().multiply(1, 0, 1).normalize().scale(6);
         BlockPos at = BlockPos.containing(player.position().add(look));
         at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-        CeremonialBeast beast = ModEntities.CEREMONIAL_BEAST.get().spawn(level, at, EntitySpawnReason.TRIGGERED);
+        var type = ModEntities.CEREMONIAL_BEAST.get();
+        CeremonialBeast beast = type.spawn(level, SpawnRoom.near(level, type, at), EntitySpawnReason.TRIGGERED);
         if (beast != null) level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 0.6F);
         return beast;
     }

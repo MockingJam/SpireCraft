@@ -112,7 +112,7 @@ public class KnowledgeDemon extends SpireMonster {
                 if (target != null && self.hasLineOfSight(target)) target.hurtServer(level, self.damageSources().indirectMagic(self, self), PONDER_DAMAGE);
                 self.heal(PONDER_HEAL);
                 self.addStrength(1, 20 * 60 * 10);
-                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, self.getX(), self.getY() + 2, self.getZ(), 12, 0.6, 0.6, 0.6, 0);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, self.getX(), self.getY() + self.up(2), self.getZ(), 12, 0.6, 0.6, 0.6, 0);
             });
         };
     }
@@ -127,8 +127,14 @@ public class KnowledgeDemon extends SpireMonster {
             Component msg = Component.translatable("entity.spirecraft.knowledge_demon.curse", Component.translatable("effect.spirecraft.disintegration"),
                     Component.translatable(alternative(n).value().getDescriptionId()));
             for (Player p : near(level)) p.displayClientMessage(msg, true);
-            level.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 2.5, getZ(), 10, 0.8, 0.8, 0.8, 1.0);
+            level.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + up(2.5), getZ(), 10, 0.8, 0.8, 0.8, 1.0);
         }
+    }
+
+    /** Whether the ceiling over the carcass is high enough for it (it comes to rest on the shell, 7/16 of a block up). */
+    public static boolean fits(ServerLevel level, BlockPos carcass) {
+        double feet = carcass.getY() + 0.44;
+        return level.noCollision(new AABB(carcass).deflate(0.1, 0, 0.1).setMinY(feet).setMaxY(feet + ModEntities.KNOWLEDGE_DEMON.get().getHeight()));
     }
 
     /** Offering a book at a bug carcass: the demon rises over it (none if one is already within 64 blocks). */

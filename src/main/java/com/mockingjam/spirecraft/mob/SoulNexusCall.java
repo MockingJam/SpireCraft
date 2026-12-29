@@ -58,6 +58,7 @@ public final class SoulNexusCall {
                 if (level.getBlockState(q).isAir() && level.getBlockState(q.above()).isAir() && level.getBlockState(q.above(2)).isAir() && level.getBlockState(q.below()).isSolid()) { at = q; i = 99; break; }
             }
         }
+        at = SpawnRoom.near(level, type, at);
         var nexus = type.spawn(level, at, EntitySpawnReason.EVENT);
         if (nexus != null) {
             nexus.setTarget(player);

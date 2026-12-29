@@ -666,6 +666,7 @@ public final class ModLanguageProvider {
             add("entity.spirecraft.knowledge_demon.curse", "Curse of Knowledge! Stand: %s  |  Sneak: %s");
             add("effect.spirecraft.disintegration", "Disintegration");
             add("block.spirecraft.bug_carcass.no_demon", "The Knowledge Demon is already here.");
+            add("block.spirecraft.bug_carcass.no_room", "The ceiling is too low here for the Knowledge Demon.");
             add("item.spirecraft.soul_bait.no_water", "Face open water to cast the bait.");
             add(ModItems.SOUL_FYSH_BLADDER.get(), "Soul Fysh Bladder");
 
@@ -1369,6 +1370,7 @@ public final class ModLanguageProvider {
             add("entity.spirecraft.knowledge_demon.curse", "知识诅咒！站着：%s  |  潜行：%s");
             add("effect.spirecraft.disintegration", "瓦解");
             add("block.spirecraft.bug_carcass.no_demon", "知识恶魔已经在这里了。");
+            add("block.spirecraft.bug_carcass.no_room", "这里的天花板太低，知识恶魔出不来。");
             add("item.spirecraft.soul_bait.no_water", "请面向开阔的水面抛出鱼饵。");
             add(ModItems.SOUL_FYSH_BLADDER.get(), "灵魂异鱼鳔");
 

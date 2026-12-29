@@ -85,7 +85,7 @@ public class SoulFysh extends SeaMonster {
             });
             case FADE -> Move.of(FADE, 10, 10, 20, 64, (level, self, target) -> {
                 self.addEffect(new net.minecraft.world.effect.MobEffectInstance(ModEffects.holder(ModEffects.INTANGIBLE), FADE_TICKS, 0));
-                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, self.getX(), self.getY() + 1, self.getZ(), 30, 0.8, 0.8, 0.8, 0.02);
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, self.getX(), self.getY() + self.up(1), self.getZ(), 30, 0.8, 0.8, 0.8, 0.02);
             });
             default -> Move.of(SCREAM, 20, 10, 25, SCREAM_RADIUS, (level, self, target) -> {
                 level.playSound(null, self.blockPosition(), SoundEvents.GHAST_SCREAM, SoundSource.HOSTILE, 3.0F, 0.5F);

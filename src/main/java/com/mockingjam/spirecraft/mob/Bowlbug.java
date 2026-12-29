@@ -84,7 +84,7 @@ public class Bowlbug extends SpireMonster {
             case THRASH -> new Move(THRASH, 10, 10, 20, 2.0, new int[] {0, 5}, (level, self, target) -> self.strike(level, target, THRASH_DAMAGE, 2.0));
             default -> Move.of(BUFF, 20, 10, 15, 64, (level, self, target) -> {
                 level.playSound(null, self.blockPosition(), SoundEvents.HONEY_DRINK.value(), SoundSource.HOSTILE, 1.0F, 0.8F);
-                level.sendParticles(ParticleTypes.FALLING_HONEY, self.getX(), self.getY() + 0.8, self.getZ(), 10, 0.3, 0.2, 0.3, 0);
+                level.sendParticles(ParticleTypes.FALLING_HONEY, self.getX(), self.getY() + self.up(0.8), self.getZ(), 10, 0.3, 0.2, 0.3, 0);
                 self.addStrength(NECTAR_STRENGTH, 20 * 60 * 30);
             });
         };
@@ -100,7 +100,7 @@ public class Bowlbug extends SpireMonster {
     public void dizzy(ServerLevel level) {
         startMove(move(DIZZY));
         level.playSound(null, blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 1.0F, 0.7F);
-        level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 1.0, getZ(), 12, 0.3, 0.2, 0.3, 0.1);
+        level.sendParticles(ParticleTypes.CRIT, getX(), getY() + up(1.0), getZ(), 12, 0.3, 0.2, 0.3, 0.1);
         addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DIZZY_TICKS, 3));
     }
 

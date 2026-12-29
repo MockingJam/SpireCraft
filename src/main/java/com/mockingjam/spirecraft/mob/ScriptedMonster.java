@@ -20,6 +20,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,7 +53,7 @@ public class ScriptedMonster extends SpireMonster {
 
     public final ScriptedDefs.Def def;
     private final ServerBossEvent bossBar;
-    private int opener, loop, last, moves, slippery, curl, revivals, ritual, steam, plating, downTicks, sleepHits, hatch;
+    private int opener, loop, last, moves, slippery, curl, ritual, steam, plating, downTicks, sleepHits, hatch;
     private boolean skittishUsed, onceUsed;
     private float shellTaken;
     private int shellWindow;
@@ -67,6 +68,23 @@ public class ScriptedMonster extends SpireMonster {
     /** Placed by a structure template (its NBT has no state yet): set up like a fresh spawn on the first tick. */
     private boolean fresh;
     private int alone;
+
+    /** In the saddle it hangs over its beetle's back: a wall that the beetle only touches does not choke the rider. */
+    @Override
+    public boolean isInWall() {
+        return getVehicle() instanceof RhinoBeetle beetle ? beetle.isInWall() : super.isInWall();
+    }
+
+    /** The Frog Trainer sits in the saddle: what comes to the seat is not its feet but its hips (13.2 px up in frog_trainer.js). */
+    @Override
+    public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
+        return vehicle instanceof RhinoBeetle ? new Vec3(0, 13.2 * MobSizes.scale(def.name, 1) / 16.0 * getScale(), 0) : super.getVehicleAttachmentPoint(vehicle);
+    }
+
+    /** The monster a definition describes: this class runs nearly all of them, a few need one of their own. */
+    public static ScriptedMonster create(EntityType<? extends Monster> type, Level level, ScriptedDefs.Def def) {
+        return def.name.equals("decimillipede") ? new Decimillipede(type, level, def) : new ScriptedMonster(type, level, def);
+    }
 
     public ScriptedMonster(EntityType<? extends Monster> type, Level level, ScriptedDefs.Def def) {
         super(type, level);
@@ -308,7 +326,7 @@ public class ScriptedMonster extends SpireMonster {
         }
         if (m.burrow) { setState(BURROWED, true); setAbsorptionAmount(m.absorb); }
         if (m.flee) flee(level);
-        if (m.explode) { level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.5, getZ(), 3, 0.5, 0.3, 0.5, 0); discard(); }
+        if (m.explode) { level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + up(0.5), getZ(), 3, 0.5, 0.3, 0.5, 0); discard(); }
         if (m.wake) setState(ASLEEP, false);
         if (m.hatch) hatchNow(level);
     }
@@ -402,7 +420,7 @@ public class ScriptedMonster extends SpireMonster {
     }
 
     private void flee(ServerLevel level) {
-        level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.5, getZ(), 20, 0.4, 0.4, 0.4, 0.05);
+        level.sendParticles(ParticleTypes.POOF, getX(), getY() + up(0.5), getZ(), 20, 0.4, 0.4, 0.4, 0.05);
         level.playSound(null, blockPosition(), SoundEvents.FOX_SNIFF, SoundSource.HOSTILE, 1.0F, 1.6F);
         stolen.clear();   // it got away with them
         discard();
@@ -414,7 +432,14 @@ public class ScriptedMonster extends SpireMonster {
         if (type == null) return null;
         ScriptedMonster mob = type.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (mob == null) return null;
-        mob.snapTo(getX() + getRandom().nextGaussian() * 1.2, getY(), getZ() + getRandom().nextGaussian() * 1.2, getYRot(), 0);
+        // beside its body, not inside it; if there is no room on any side, right where it stands
+        double away = (getBbWidth() + mob.getBbWidth()) / 2 + 0.2;
+        for (int i = 0; i < 8; i++) {
+            double a = getRandom().nextDouble() * Math.PI * 2;
+            mob.snapTo(getX() + Math.cos(a) * away, getY(), getZ() + Math.sin(a) * away, getYRot(), 0);
+            if (level.noCollision(mob)) break;
+            mob.snapTo(getX(), getY(), getZ(), getYRot(), 0);
+        }
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
         if (target != null) mob.setTarget(target);
         if (!stolen.isEmpty() && mob.def.carriesLoot) { mob.stolen.addAll(stolen); stolen.clear(); }
@@ -508,7 +533,7 @@ public class ScriptedMonster extends SpireMonster {
         // Nemesis (its last form): every 8 s it turns Intangible for 3 s
         if (def.nemesisPhase >= 0 && phase >= def.nemesisPhase && !asleep && tickCount % 160 == 0) {
             addEffect(new MobEffectInstance(ModEffects.holder(ModEffects.INTANGIBLE), 60, 0));
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1, getZ(), 30, 0.6, 0.6, 0.6, 0.02);
+            level.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + up(1), getZ(), 30, 0.6, 0.6, 0.6, 0.02);
         }
         // an aura the players near it carry while it lives (Hex, Dampen) - not while it sleeps
         if (def.aura != null && tickCount % 20 == 0 && !asleep)
@@ -527,7 +552,7 @@ public class ScriptedMonster extends SpireMonster {
             setInvisible(false);
             setHealth(reviveFull || def.reviveHealth <= 0 ? getMaxHealth() : def.reviveHealth);
             reviveFull = false;
-            level.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 1, getZ(), 30, 0.4, 0.6, 0.4, 0.5);
+            level.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + up(1), getZ(), 30, 0.4, 0.6, 0.4, 0.5);
         }
         // eggs hatch on their own
         if (hatch > 0 && --hatch == 0) hatchNow(level);
@@ -612,35 +637,40 @@ public class ScriptedMonster extends SpireMonster {
         return hurt;
     }
 
-    /** Lethal damage: Illusion / Reattach knock it down instead; the steam giant blows up. */
+    /** Struck down, will it only lie there for a while and get up again? Illusion: as long as its leader lives (Reattach: Decimillipede). */
+    protected boolean getsBackUp(ServerLevel level) {
+        return def.illusion && (def.leader == null
+                || !level.getEntities(ModEntities.SCRIPTED.get(def.leader).get(), getBoundingBox().inflate(32), LivingEntity::isAlive).isEmpty());
+    }
+
+    /** What nothing gets up from again and no form outlasts: /kill, the void, Doom. */
+    protected boolean isFinal(DamageSource source) {
+        return source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    /**
+     * Lethal damage: Illusion / Reattach knock it down instead; the steam giant blows up. What the blow really took decides:
+     * Strength, Vulnerable, armour and Buffer only come in on the way (hurtServer looks for a dead body after this).
+     */
     @Override
     protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
-        if (def.phases != null && phase < def.phases.length - 1 && amount >= getHealth() + getAbsorptionAmount()
-                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            nextPhase(level);
-            return;
-        }
-        if (amount >= getHealth() + getAbsorptionAmount() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            boolean leaderAlive = def.leader == null || !level.getEntities(ModEntities.SCRIPTED.get(def.leader).get(), getBoundingBox().inflate(32), LivingEntity::isAlive).isEmpty();
-            if ((def.illusion && leaderAlive) || revivals < def.revives) {
-                revivals++;
-                setHealth(1);
-                setAbsorptionAmount(0);
-                setState(DOWN, true);
-                downTicks = def.reviveTicks;
-                startMove(move(0));
-                level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.5, getZ(), 20, 0.4, 0.4, 0.4, 0.02);
-                return;
-            }
-            if (def.steamExplodes && steam > 0) {
-                float boom = Math.min(16, 4 + steam * 0.4F);
-                level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 1, getZ(), 120, 3, 1.5, 3, 0.2);
-                level.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3.0F, 0.7F);
-                for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(6))) p.hurtServer(level, damageSources().explosion(this, this), boom);
-                steam = 0;
-            }
-        }
         super.actuallyHurt(level, source, amount);
+        if (!isDeadOrDying() || isFinal(source)) return;
+        if (def.phases != null && phase < def.phases.length - 1) nextPhase(level);
+        else if (getsBackUp(level)) {
+            setHealth(1);
+            setAbsorptionAmount(0);
+            setState(DOWN, true);
+            downTicks = def.reviveTicks;
+            startMove(move(0));
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + up(0.5), getZ(), 20, 0.4, 0.4, 0.4, 0.02);
+        } else if (def.steamExplodes && steam > 0) {
+            float boom = Math.min(16, 4 + steam * 0.4F);
+            level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + up(1), getZ(), 120, 3, 1.5, 3, 0.2);
+            level.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3.0F, 0.7F);
+            for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(6))) p.hurtServer(level, damageSources().explosion(this, this), boom);
+            steam = 0;
+        }
     }
 
     @Override
@@ -662,7 +692,7 @@ public class ScriptedMonster extends SpireMonster {
         downTicks = def.reviveTicks;
         reviveFull = true;
         startMove(move(0));
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.5, getZ(), 30, 0.6, 0.4, 0.6, 0.02);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + up(0.5), getZ(), 30, 0.6, 0.4, 0.6, 0.02);
         level.playSound(null, blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.0F, 0.6F + phase * 0.1F);
     }
 
@@ -734,7 +764,6 @@ public class ScriptedMonster extends SpireMonster {
         out.putInt("Steam", steam);
         out.putInt("Plating", plating);
         out.putInt("Slippery", slippery);
-        out.putInt("Revivals", revivals);
         out.putBoolean("Once", onceUsed);
         out.putInt("Phase", phase);
         out.putInt("StockLeft", stockLeft);
@@ -782,7 +811,6 @@ public class ScriptedMonster extends SpireMonster {
         steam = in.getIntOr("Steam", 0);
         plating = in.getIntOr("Plating", def.plating);
         slippery = in.getIntOr("Slippery", def.slippery);
-        revivals = in.getIntOr("Revivals", 0);
         onceUsed = in.getBooleanOr("Once", false);
         if (bossBar != null && hasCustomName()) bossBar.setName(getDisplayName());
     }

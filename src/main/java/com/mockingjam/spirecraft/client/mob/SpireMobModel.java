@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * One model class for every phase 8 mob (geometry from the generated {@code MobLayers}). Animations are procedural,
+ * One model class for every phase 8 mob (geometry from {@link MobModels}). Animations are procedural,
  * vanilla style: a walk cycle from the limb swing, an idle breath, and a pose per STS2 move driven by the synced
  * move id — wind-up first (the "intent" the player can read), then the strike.
  * Wind-up lengths match the server {@code Move} definitions.
@@ -606,6 +606,7 @@ public class SpireMobModel extends EntityModel<SpireMobRenderState> {
 
     // --- Kaiser Crab: a slow sideways shuffle; each claw winds up for its own moves (the Rocket claw drawn far back
     // before it fires); broken claws are gone. ---
+    // The Crusher is the crab's right claw (x < 0), as in the art and in KaiserCrab.crusherSide.
     private void crab(SpireMobRenderState s, float walk, float amount, float age, float yaw) {
         ModelPart body = p("body"), crusher = p("claw_crusher"), rocket = p("claw_rocket");
         crusher.visible = !s.crusherBroken;
@@ -626,13 +627,13 @@ public class SpireMobModel extends EntityModel<SpireMobRenderState> {
         float w, hit;
         switch (s.move) {
             case com.mockingjam.spirecraft.mob.KaiserCrab.THRASH, com.mockingjam.spirecraft.mob.KaiserCrab.ENLARGE, com.mockingjam.spirecraft.mob.KaiserCrab.GUARD -> {
-                w = wind(s, 14); hit = strike(s, 14, 8); crusher.xRot -= 0.5F * w * (1 - hit) - 0.3F * hit; crusher.yRot += 0.5F * hit; }
+                w = wind(s, 14); hit = strike(s, 14, 8); crusher.xRot -= 0.5F * w * (1 - hit) - 0.3F * hit; crusher.yRot -= 0.5F * hit; }
             case com.mockingjam.spirecraft.mob.KaiserCrab.STING -> { if (s.moveAge > 14) crusher.yRot += Mth.sin((s.moveAge - 14) * 1.0F) * 0.4F; else crusher.xRot -= 0.3F * wind(s, 14); }
             case com.mockingjam.spirecraft.mob.KaiserCrab.ADAPT -> { w = wind(s, 16); crusher.xRot -= 0.6F * w; body.xRot -= 0.1F * w; }
             case com.mockingjam.spirecraft.mob.KaiserCrab.CALCULATE -> { w = wind(s, 14); rocket.xRot -= 0.3F * w; p("face").xRot -= 0.2F * w; }
             case com.mockingjam.spirecraft.mob.KaiserCrab.SMASH -> { w = wind(s, 18); hit = strike(s, 18, 8); rocket.xRot -= 0.9F * w * (1 - hit) - 0.4F * hit; }
-            case com.mockingjam.spirecraft.mob.KaiserCrab.CHARGE -> { w = wind(s, 16); rocket.zRot -= 0.2F * w * (1 + Mth.sin(s.moveAge * 1.4F) * 0.4F); }
-            case com.mockingjam.spirecraft.mob.KaiserCrab.ROCKET_CLAW -> { w = wind(s, 40); hit = strike(s, 40, 10); rocket.zRot += Mth.sin(s.moveAge * 2.5F) * 0.04F * w * (1 - hit); rocket.yRot += 0.7F * w * (1 - hit) - 0.5F * hit; rocket.z += 3 * w * (1 - hit) - 6 * hit; body.yRot += 0.15F * w * (1 - hit); }
+            case com.mockingjam.spirecraft.mob.KaiserCrab.CHARGE -> { w = wind(s, 16); rocket.zRot += 0.2F * w * (1 + Mth.sin(s.moveAge * 1.4F) * 0.4F); }
+            case com.mockingjam.spirecraft.mob.KaiserCrab.ROCKET_CLAW -> { w = wind(s, 40); hit = strike(s, 40, 10); rocket.zRot += Mth.sin(s.moveAge * 2.5F) * 0.04F * w * (1 - hit); rocket.yRot -= 0.7F * w * (1 - hit) - 0.5F * hit; rocket.z += 3 * w * (1 - hit) - 6 * hit; body.yRot -= 0.15F * w * (1 - hit); }
             case com.mockingjam.spirecraft.mob.KaiserCrab.RECHARGE -> { rocket.xRot += 0.25F; rocket.y += 1; }
             default -> { }
         }
@@ -682,9 +683,13 @@ public class SpireMobModel extends EntityModel<SpireMobRenderState> {
         if (root == null) return;
         boolean hover = def != null && def.hover;
         if (s.sitting) root.y += 2;
-        if (s.riding) {   // sitting on a mount: thighs forward, shins down
-            for (String n : new String[] { "leg_l", "leg_r" }) { ModelPart l = p(n); if (l != null) { l.xRot = -1.35F; l.yRot = n.endsWith("l") ? 0.25F : -0.25F; } }
-            for (String n : new String[] { "leg_l_low", "leg_r_low" }) { ModelPart l = p(n); if (l != null) l.xRot = 1.2F; }
+        if (s.riding) {   // the Frog Trainer in the saddle: thighs up and spread wide, shins down the beetle's flanks
+            for (String n : new String[] { "leg_l", "leg_r" }) {
+                ModelPart l = p(n);
+                float side = n.endsWith("l") ? 1 : -1;
+                if (l != null) l.setRotation(-0.5F, 0.6F * side, 0.12F * side);
+            }
+            for (String n : new String[] { "leg_l_low", "leg_r_low" }) { ModelPart l = p(n); if (l != null) l.xRot = 0.1F; }
             amount = 0;
         }
         // the Test Subject grows a head with each form it adapts into (Glory G3)
