@@ -92,7 +92,7 @@ public final class ModEntities {
     public static final java.util.Map<String, RegistryObject<EntityType<com.mockingjam.spirecraft.mob.ScriptedMonster>>> SCRIPTED = new java.util.LinkedHashMap<>();
     static {
         for (var d : com.mockingjam.spirecraft.mob.ScriptedDefs.ALL.values())
-            SCRIPTED.put(d.name, mob(d.name, (t, l) -> new com.mockingjam.spirecraft.mob.ScriptedMonster(t, l, d), MobCategory.MONSTER, d.width, d.height));
+            SCRIPTED.put(d.name, mob(d.name, (t, l) -> com.mockingjam.spirecraft.mob.ScriptedMonster.create(t, l, d), MobCategory.MONSTER, d.width, d.height));
     }
 
     private ModEntities() {}

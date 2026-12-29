@@ -74,7 +74,7 @@ public class Entomancer extends SpireMonster {
             default -> Move.of(PHEROMONE, 20, 10, 15, 64, (level, self, target) -> {
                 Entomancer e = (Entomancer) self;
                 level.playSound(null, self.blockPosition(), SoundEvents.BEEHIVE_WORK, SoundSource.HOSTILE, 1.5F, 0.7F);
-                level.sendParticles(ParticleTypes.FALLING_NECTAR, self.getX(), self.getY() + 1.8, self.getZ(), 16, 0.4, 0.3, 0.4, 0);
+                level.sendParticles(ParticleTypes.FALLING_NECTAR, self.getX(), self.getY() + self.up(1.8), self.getZ(), 16, 0.4, 0.3, 0.4, 0);
                 self.addStrength(e.hive >= MAX_HIVE ? 2 : 1, 20 * 60 * 10);
                 e.hive = Math.min(MAX_HIVE, e.hive + 1);
             });
@@ -94,7 +94,7 @@ public class Entomancer extends SpireMonster {
         if (level.getEntitiesOfClass(Bee.class, getBoundingBox().inflate(BEE_RANGE), Bee::isAngry).size() >= 2 * hive) return null;
         Bee bee = EntityType.BEE.create(level, EntitySpawnReason.MOB_SUMMONED);
         if (bee == null) return null;
-        bee.snapTo(getX(), getY() + 1.6, getZ(), getYRot(), 0);
+        bee.snapTo(getX(), getY() + up(1.6), getZ(), getYRot(), 0);
         bee.setPersistentAngerTarget(target.getUUID());
         bee.startPersistentAngerTimer();
         bee.setTarget(target);

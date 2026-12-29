@@ -144,7 +144,10 @@ CI 不会运行游戏，也不检查 `src/generated` 是否和 datagen 一致。
 
 | 命令 | 作用 |
 |---|---|
-| `node tools/mobs/build_mobs.js` | 根据 `tools/mobs/specs*.js` 生成生物模型 `client/model/MobLayers.java` 和实体贴图，**不要手改这些生成结果** |
+| `node tools/mobs/build_mobs.js` | 根据 `tools/mobs/rework/<怪>.js` 生成模型数据 `assets/spirecraft/mob_models/<怪>.json` 和实体贴图。建模方法见 [tools/mobs/MODEL_GUIDE.md](tools/mobs/MODEL_GUIDE.md) |
+| `node tools/mobs/sizes.js` | 按体型表算出每只怪的绘制倍数和碰撞箱，写 `mob/MobSizes.java`。改模型或体型后，在 `build_mobs.js` 之后运行 |
+| `node tools/mobs/review.js <怪> <图.png> --ref=<原画目录/怪>` | 一只怪的评审图：和原画对照轮廓与颜色、六个视角、站在玩家旁边的真实大小 |
+| `node tools/mobs/lineup.js <图.png> <怪> …` | 多只怪按真实大小排成一排，中间站一个玩家 |
 | `node tools/structures/build.js` | 生成结构 NBT 模板和战利品表，写入 `src/main/resources` |
 | `node tools/gen_commands_doc.js` | 根据模组数据重新生成 [docs/COMMANDS.md](docs/COMMANDS.md) |
 | `node tools/draw_pixel_art_node.js <原版资源解压目录> <名称,…>` | 不开 Blockbench 渲染 `tools/pixel_art_defs.js` 里的贴图；`--sheet` 出预览图，`--check` 只和仓库里的贴图比对 |
@@ -156,7 +159,8 @@ CI 不会运行游戏，也不检查 `src/generated` 是否和 datagen 一致。
 | 文件 | 由谁生成 |
 |---|---|
 | `src/generated/resources/**` | `runData`（源码在 `datagen/`） |
-| `client/model/MobLayers.java`、`textures/entity/*.png` | `tools/mobs/build_mobs.js` |
+| `assets/spirecraft/mob_models/*.json`、`textures/entity/*.png` | `tools/mobs/build_mobs.js` |
+| `mob/MobSizes.java` | `tools/mobs/sizes.js` |
 | `src/main/resources/data/spirecraft/structure/**`（NBT 模板），以及同目录下 `worldgen/structure`、`worldgen/structure_set`、`worldgen/template_pool`、`tags/worldgen/biome/has_structure`、`loot_table/chests` 里的 JSON | `tools/structures/build.js` |
 | `docs/COMMANDS.md` | `tools/gen_commands_doc.js` |
 
@@ -175,7 +179,7 @@ src/main/java/com/mockingjam/spirecraft/
   mob/                                  怪物、精英、Boss（ScriptedDefs 数据驱动 + 手写类）、商人
   worldgen/  datagen/                   群系、地物、结构；数据生成（含世界预设）
   registry/  block/  fluid/  network/   注册与创造栏、方块、墨水流体、网络包
-  client/                               渲染、动画、迷雾（client/model/MobLayers.java 是生成文件）
+  client/                               渲染、动画、迷雾（生物模型的几何在 assets/spirecraft/mob_models/，由 client/mob/MobModels 读入）
   dev/                                  开发辅助：SelfTest、ClientShots（只有设置了环境变量才运行）
 src/main/resources/                     贴图、结构 NBT 模板、数据包、mods.toml（部分由 tools/ 脚本生成，见下）
 src/generated/resources/                runData 的输出（已提交，打进 jar，不要手改）

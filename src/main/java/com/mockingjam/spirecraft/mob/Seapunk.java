@@ -40,14 +40,14 @@ public class Seapunk extends SeaMonster {
                 if (self.strike(level, target, KICK_DAMAGE, 2.5)) target.knockback(0.8, self.getX() - target.getX(), self.getZ() - target.getZ());
             });
             case SPIN -> new Move(SPIN, 12, 16, 25, SPIN_RADIUS, new int[] {0, 4, 8, 12}, (level, self, target) -> {
-                level.sendParticles(ParticleTypes.BUBBLE, self.getX(), self.getY() + 0.6, self.getZ(), 10, SPIN_RADIUS / 2, 0.3, SPIN_RADIUS / 2, 0.05);
+                level.sendParticles(ParticleTypes.BUBBLE, self.getX(), self.getY() + self.up(0.6), self.getZ(), 10, SPIN_RADIUS / 2, 0.3, SPIN_RADIUS / 2, 0.05);
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(SPIN_RADIUS),
                         e -> e != self && !(e instanceof SpireMonster))) {
                     e.hurtServer(level, self.damageSources().mobAttack(self), SPIN_DAMAGE);
                 }
             });
             default -> Move.of(BURP, 12, 10, 20, 64, (level, self, target) -> {
-                level.sendParticles(ParticleTypes.BUBBLE_POP, self.getX(), self.getY() + 1, self.getZ(), 20, 0.4, 0.4, 0.4, 0.05);
+                level.sendParticles(ParticleTypes.BUBBLE_POP, self.getX(), self.getY() + self.up(1), self.getZ(), 20, 0.4, 0.4, 0.4, 0.05);
                 self.setAbsorptionAmount(self.getAbsorptionAmount() + BURP_ABSORPTION);
                 self.addStrength(1, 20 * 30);
             });

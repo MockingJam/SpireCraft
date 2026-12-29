@@ -41,7 +41,7 @@ public class Myte extends SpireMonster {
     public static Move move(int id) {
         return switch (id) {
             case TOXIC -> Move.of(TOXIC, 14, 6, 20, 10, (level, self, target) ->
-                    self.lob(level, target, new ItemStack(Items.SLIME_BALL), SpireBolt.Kind.ACID, 0.5F, 0.8));
+                    self.lob(level, target, new ItemStack(Items.SLIME_BALL), SpireBolt.Kind.ACID, 0.5F, self.up(0.8)));
             case BITE -> Move.of(BITE, 14, 6, 20, 2.2, (level, self, target) -> self.strike(level, target, BITE_DAMAGE, 2.2));
             default -> Move.of(SUCK, 10, 12, 20, 2.2, (level, self, target) -> {
                 if (self.strike(level, target, SUCK_DAMAGE, 2.2)) self.heal(SUCK_HEAL);

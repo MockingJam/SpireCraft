@@ -2,6 +2,8 @@ package com.mockingjam.spirecraft.mob;
 
 import com.mockingjam.spirecraft.effect.ModEffects;
 import com.mockingjam.spirecraft.weapon.projectile.SpireBolt;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -20,7 +22,11 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
 import java.util.EnumSet;
 
 /**
@@ -39,8 +45,35 @@ public abstract class SpireMonster extends Monster {
     /** Client: tickCount when the synced move last changed (for animation progress). */
     public int moveStartTick;
 
+    /** How much bigger than at the STS2 scale it is (tools/mobs/sizes.js): the numbers in its moves were balanced for that scale. */
+    private final float growth;
+
     protected SpireMonster(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+        growth = MobSizes.growth(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+    }
+
+    /** A height or distance on its body, written for the STS2 scale, at the size it really has. */
+    protected double up(double blocks) {
+        return blocks * growth;
+    }
+
+    /** How much further its blows reach than the numbers in its moves: the half width its body has gained, so that they land in front of it and not inside. */
+    protected double longer() {
+        return Math.max(0, getBbWidth() * (1 - 1 / growth) / 2);
+    }
+
+    /** Only a wall round the middle of its head smothers it: the big ones stand with a shoulder in a pillar or a throne at times. */
+    @Override
+    public boolean isInWall() {
+        if (noPhysics) return false;
+        double w = Math.min(getBbWidth(), 1) * 0.8;
+        AABB head = AABB.ofSize(getEyePosition(), w, 1.0E-6, w);
+        return BlockPos.betweenClosedStream(head).anyMatch(p -> {
+            BlockState state = level().getBlockState(p);
+            return !state.isAir() && state.isSuffocating(level(), p)
+                    && Shapes.joinIsNotEmpty(state.getCollisionShape(level(), p).move(p.getX(), p.getY(), p.getZ()), Shapes.create(head), BooleanOp.AND);
+        });
     }
 
     @Override
@@ -99,7 +132,7 @@ public abstract class SpireMonster extends Monster {
         if (rest > 0) { rest--; return; }
         if (target == null || !target.isAlive()) return;
         if (planned == null) planned = nextMove();
-        if (distanceTo(target) <= planned.range() && (planned.range() > 30 || canStart(planned, target))) {
+        if (distanceTo(target) <= planned.range() + longer() && (planned.range() > 30 || canStart(planned, target))) {
             current = planned;
             moveTicks = 0;
             getNavigation().stop();
@@ -138,7 +171,7 @@ public abstract class SpireMonster extends Monster {
 
     /** Range of the planned move (for the approach goal). */
     protected double plannedRange() {
-        return planned == null ? 2.0 : planned.range();
+        return (planned == null ? 2.0 : planned.range()) + longer();
     }
 
     /** For the self-test: forces a move right now against the given target. */
@@ -150,9 +183,9 @@ public abstract class SpireMonster extends Monster {
     }
 
     // ------------------------------------------------------------------ helpers for moves
-    /** A melee hit that lands if the target is still within reach; returns whether it hit. */
+    /** A melee hit that lands if the target is still within reach (counted from its middle, plus {@link #longer()}); returns whether it hit. */
     public boolean strike(ServerLevel level, LivingEntity target, float damage, double reach) {
-        if (target == null || distanceTo(target) > reach + target.getBbWidth() / 2) return false;
+        if (target == null || distanceTo(target) > reach + longer() + target.getBbWidth() / 2) return false;
         return target.hurtServer(level, damageSources().mobAttack(this), damage);
     }
 

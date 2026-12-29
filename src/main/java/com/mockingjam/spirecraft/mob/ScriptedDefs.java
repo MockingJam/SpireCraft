@@ -195,7 +195,7 @@ public final class ScriptedDefs {
         public final List<MoveDef> moves = new ArrayList<>();
         public Pick[] opener = {}, loop = {};
         public Picker picker;
-        public int slippery, hitCap, shellCap, curlUp, skittish, plating, artifact, suck, sleep, revives, reviveTicks = 60, reviveHealth, fleeAfter, hatchAfter, burrowMove;
+        public int slippery, hitCap, shellCap, curlUp, skittish, plating, artifact, suck, sleep, reviveTicks = 60, reviveHealth, fleeAfter, hatchAfter, burrowMove;
         /** Glory G1: Paper Cuts (each landed hit takes this much max health); Galvanic (players near it carry the effect); immune to fire. */
         public int paperCuts;
         public boolean galvanic, fireproof;
@@ -344,7 +344,6 @@ public final class ScriptedDefs {
                         melee(11).wind(30).reach(4.5F).fx(WITHER, 100).anim(Anim.SLAM).sound(SoundEvents.WITHER_SHOOT), buff().str(1).sound(SoundEvents.SCULK_SHRIEKER_SHRIEK))
                 .pattern(seq(), m(1), m(2), m(3), m(4));
         ALL.get("vantom").slippery = 9;
-        ALL.get("vantom").hover = true;
         ALL.get("vantom").drop(() -> ModItems.INK_BUBBLE.get(), 4, 8).drop(Items.INK_SAC, 4, 8).drop(Items.ECHO_SHARD, 1, 2);
 
         def("kin_priest", "Kin Priest", "同族神官").hp(250).speed(0.24F).armor(4).size(1.8F, 2.6F, 1.5F).boss(BossEvent.BossBarColor.GREEN)
@@ -403,7 +402,6 @@ public final class ScriptedDefs {
         def("haunted_ship", "Haunted Ship", "幽灵船").hp(28).speed(0.22F).size(1.6F, 2.2F, 1)
                 .moves(aoe(0, 10).fx(WEAK, 120).fx2(RINGING).anim(Anim.CALL).particle(ParticleTypes.SOUL).sound(SoundEvents.SOUL_ESCAPE.value()), melee(5.2F).reach(3.2F).wind(16), melee(1.6F).hits(3, 5).anim(Anim.SLAM).reach(3.2F))
                 .pattern(ids(1), m(2), m(3));
-        ALL.get("haunted_ship").hover = true;
         ALL.get("haunted_ship").spawn(6, 1, 1, SEA_SHORE).drop(Items.OAK_PLANKS, 2, 5).drop(Items.STRING, 1, 3).rareDrop(Items.NAUTILUS_SHELL, 0.15F);
 
         def("punch_construct", "Punch Construct", "拳击构装体").hp(25).speed(0.24F).armor(4).size(0.9F, 1.6F, 1)
@@ -428,7 +426,6 @@ public final class ScriptedDefs {
                 .moves(melee(2), melee(2.8F).reach(3), melee(0.4F).hits(3, 4).anim(Anim.SHAKE), buff().str(1).anim(Anim.PUFF))
                 .pattern(seq(any(1, 2, 3, 4)), m(1), m(2), m(3), m(4));
         ALL.get("phantasmal_gardener").skittish = 2;
-        ALL.get("phantasmal_gardener").hover = true;
         ALL.get("phantasmal_gardener").relic = 0;   // four together: the group is the elite, one of them carries the relic chance below
         ALL.get("phantasmal_gardener").spawn(3, 4, 4, STONE_DOCKS).drop(Items.SOUL_SOIL, 0, 1).drop(Items.GLOW_INK_SAC, 0, 1);
 
@@ -516,7 +513,6 @@ public final class ScriptedDefs {
         def("obscura", "The Obscura", "胧光怪").hp(55).speed(0.22F).size(1.0F, 2.2F, 1.2F)
                 .moves(buff().summon("parafright", 1).sound(SoundEvents.ILLUSIONER_PREPARE_MIRROR), shot(4.4F, Items.ENDER_EYE, SpireBolt.Kind.INK), buff().wail().sound(SoundEvents.GHAST_SCREAM), melee(2.8F).absorb(3))
                 .pattern(ids(1), any(2, 3, 4));
-        ALL.get("obscura").hover = true;
         ALL.get("obscura").spawn(8, 1, 1, HIVE).drop(Items.ENDER_PEARL, 0, 1).drop(Items.BLACK_DYE, 0, 2);
         def("parafright", "Parafright", "寄生惧魔").hp(9).speed(0.3F).size(0.8F, 1.4F, 1).moves(melee(6.4F).wind(16).anim(Anim.SLAM)).pattern(seq(), m(1)).minionOf("obscura");
         ALL.get("parafright").illusion = true;
@@ -524,12 +520,12 @@ public final class ScriptedDefs {
         ALL.get("parafright").hover = true;
         ALL.get("parafright").drop(Items.PHANTOM_MEMBRANE, 0, 1);
 
-        def("decimillipede", "Decimillipede", "残杀千足虫").hp(63).speed(0.3F).armor(4).size(1.0F, 0.8F, 1.2F).elite()
-                .moves(melee(2.4F).str(1), melee(2).hits(2, 5), aoe(3.6F, 3).fx(WEAK, 120).particle(ParticleTypes.SNEEZE))
-                .pattern(seq(any(1, 2, 3)), m(1), m(2), m(3));
-        ALL.get("decimillipede").revives = 2;
+        // three lengths joined end to end, each with this health and its own moves (mob/Decimillipede): one struck down grows on again
+        def("decimillipede", "Decimillipede", "残杀千足虫").hp(21).speed(0.3F).armor(4).size(1.0F, 0.8F, 1.2F).elite()
+                .moves(melee(2.4F).str(1), melee(2).hits(2, 5), aoe(3.6F, 3).fx(WEAK, 120).particle(ParticleTypes.SNEEZE));
+        ALL.get("decimillipede").picker = mob -> ((Decimillipede) mob).nextLengthMove();
         ALL.get("decimillipede").reviveHealth = 11;
-        ALL.get("decimillipede").reviveTicks = 40;
+        ALL.get("decimillipede").reviveTicks = 160;
         ALL.get("decimillipede").spawn(3, 1, 1, HIVE).drop(Items.STRING, 2, 4).drop(Items.SPIDER_EYE, 1, 2);
 
         def("infested_prism", "Infested Prism", "感染棱柱").hp(75).speed(0.18F).armor(6).size(1.4F, 2.0F, 1.2F).elite()
@@ -641,7 +637,6 @@ public final class ScriptedDefs {
                         shot(1.2F, Items.SOUL_LANTERN, SpireBolt.Kind.FIRE).hits(3, 6).ignite(3).sound(SoundEvents.BLAZE_SHOOT))
                 .pattern(ids(1), m(2), m(3));
         ALL.get("spectral_knight").aura = HEX;
-        ALL.get("spectral_knight").hover = true;
         def("magi_knight", "Magi Knight", "法师骑士").hp(37).speed(0.24F).armor(6).size(0.8F, 2.2F, 1).elite()
                 .moves(melee(2.4F).absorb(4).sound(SoundEvents.SHIELD_BLOCK.value()), aoe(0, 16).anim(Anim.CALL).particle(ParticleTypes.ENCHANT).sound(SoundEvents.EVOKER_CAST_SPELL),
                         melee(4).anim(Anim.LUNGE), buff().absorb(4).anim(Anim.SHAKE).sound(SoundEvents.ARMOR_EQUIP_CHAIN.value()),

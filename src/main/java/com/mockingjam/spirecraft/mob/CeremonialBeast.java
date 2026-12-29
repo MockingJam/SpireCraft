@@ -99,7 +99,7 @@ public class CeremonialBeast extends SpireMonster {
         removeEffect(ModEffects.holder(ModEffects.STRENGTH));
         startMove(move(STUN));
         level.playSound(null, blockPosition(), SoundEvents.RAVAGER_STUNNED, SoundSource.HOSTILE, 1.5F, 0.8F);
-        level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 2.2, getZ(), 30, 0.6, 0.3, 0.6, 0.1);
+        level.sendParticles(ParticleTypes.CRIT, getX(), getY() + up(2.2), getZ(), 30, 0.6, 0.3, 0.6, 0.1);
     }
 
     @Override

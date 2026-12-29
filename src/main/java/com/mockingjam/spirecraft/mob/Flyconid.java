@@ -52,7 +52,7 @@ public class Flyconid extends SpireMonster {
     public static Move move(int id) {
         return switch (id) {
             case SPORES -> Move.of(SPORES, 20, 10, 30, CLOUD_RADIUS, (level, self, target) -> {
-                level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, self.getX(), self.getY() + 1.5, self.getZ(), 60, CLOUD_RADIUS / 2, 1, CLOUD_RADIUS / 2, 0);
+                level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, self.getX(), self.getY() + self.up(1.5), self.getZ(), 60, CLOUD_RADIUS / 2, 1, CLOUD_RADIUS / 2, 0);
                 for (Player p : level.getEntitiesOfClass(Player.class, self.getBoundingBox().inflate(CLOUD_RADIUS))) self.debuff(p, ModEffects.VULNERABLE, CLOUD_VULNERABLE);
             });
             case FRAIL_SPORE -> Move.of(FRAIL_SPORE, 14, 6, 30, 10, (level, self, target) ->
