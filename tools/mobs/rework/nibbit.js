@@ -1,137 +1,68 @@
-// Nibbit — Act 1 Overgrowth rework polish (Issue #64, docs/REWORK.md M16)
-// STS2 art + M16 feedback: squat teal-turquoise newt/croc — wide flat crocodilian snout with wedge plate,
-// bold interlocking white teeth, bright yellow eyes mounted flush on the sides of the head, dark-teal dorsal
-// tiger bands, lime-green serrated dorsal ridge along back & tail, sleek translucent-blue-feel side fin sails
-// sweeping up & back behind the head, sturdy splayed clawed legs firmly grounded at y = 0, and a strong tapered tail.
-//
-// Required animated bones (SpireMobModel.nibbit): body, head, jaw, tail, tail_tip, leg_fl, leg_fr, leg_bl, leg_br.
-// Size target: STS2 [123, 252] -> ~0.62 tall x 1.26 long blocks (~14 px tall x 35 px long at ~0.68x scale).
-const { S, pat, all, stripes, shine, B, rotBox } = require('../kit2');
+// Nibbit (Act 1, Overgrowth) - rebuilt from the STS2 art, 2026-12-28. Read off the art at 20 px tall, 43 px long:
+//   * a salamander: low wedge head, no neck, the back one high arch (highest point well behind the front legs), the tail
+//     running straight out of the arch down to the ground and ending in a broad flat tip;
+//   * a lime sail along the whole spine, from the back of the head to the tail tip - its brightest mark;
+//   * blue-green teardrop gill fins behind the jaw, lying back along the shoulders;
+//   * a long mouth, a little open, slate inside, small ivory teeth above and below; narrow slanted yellow eyes that glow;
+//   * deep green hide, darker bands over the back, the tail end teal-blue; thick bent legs with four toes.
+// Bones the animation moves (SpireMobModel.nibbit): body, head, jaw, tail, tail_tip, leg_fl, leg_fr, leg_bl, leg_br.
+const { model, solid, stripe3, fade3, mottle3, smooth } = require('../sculpt');
 
-// Teal-turquoise amphibian hide with subtle dark-teal crossbands and soft specular sheen
-const skin = pat(
-  S('#5cd4b2', '#3eb998', '#2c9c80', '#1f7f68', '#156352'),
-  all(stripes('#125648', { period: 4, width: 2, axis: 'x', amount: 0.55, faces: ['east', 'west', 'up'] }), shine(0.55, 0.35))
-);
-const plain = pat(S('#5cd4b2', '#3eb998', '#2c9c80', '#1f7f68', '#156352'), shine(0.45, 0.35));
-const belly = S('#8ae0be', '#66c6a2', '#4aa886', '#368a6c');
-const frill = pat(S('#cef070', '#add84c', '#88ba34', '#669626'), shine(0.5, 0.3));
-const fin = pat(S('#74dcf4', '#4abbe0', '#309ac2', '#227aa2', '#195e86'), shine(0.95, 0.32));
+// the back line of the body: bands run across it, the belly stays plain
+const band = stripe3('#0c4a3c', { at: p => p[2] + Math.abs(p[0]) * 0.5 - (p[1] - 10) * 0.25, period: 5.2, width: 1.5, soft: 1.2, amount: 0.75, where: p => p[1] > 6 && p[2] > -6 });
+const tailTint = fade3('#1b6070', { at: p => p[2], from: 14, to: 21, amount: 0.85 });
+const hide = solid(['#2bab8a', '#1c9076', '#16765f', '#105a49', '#0b4034'], { y: [3, 19], grad: 2.4, start: 0.5, paint: [mottle3(0.45, 5, 3), band, tailTint] });
+const head = solid(['#33b392', '#23a084', '#1c8d74', '#16735e', '#0f5444'], { y: [3, 13], grad: 2.2, start: 0.4, paint: [mottle3(0.35, 4, 5)] });
+const limb = solid(['#2bab8a', '#1f967b', '#187a64', '#11594a'], { y: [0, 9], grad: 2.0, start: 0.6, paint: mottle3(0.4, 3, 8) });
+const sail = solid(['#a4c468', '#8fb35c', '#7a9f52', '#648a48'], { y: [4, 20], grad: 1.6, start: 0.5, paint: stripe3('#5c7f42', { at: p => p[2] - p[1] * 0.3, period: 2.6, width: 0.5, soft: 0.6, amount: 0.7 }) });
+const fin = solid(['#3a9aa4', '#2b8490', '#216e7c', '#1a5a68'], { y: [8, 17], grad: 1.4, start: 0.8, paint: [fade3('#1f9078', { at: p => p[2], from: 1, to: -5, amount: 0.9 }), stripe3('#175562', { at: p => p[2] + p[1], period: 4.5, width: 0.9, amount: 0.5 })] });
+const mouth = solid(['#5a6a78', '#465463', '#333f4c'], { y: [3, 7] }), tooth = solid(['#efe6cc', '#d9ceb0', '#bfb292'], { y: [3, 7] }), nostril = solid(['#0f5a49', '#0c4a3c'], { y: [7, 10] }), claw = solid(['#1a5a4a', '#0e3a30'], { y: [0, 2] });
+const eye = solid(['#ffff9a', '#fdf56e'], { y: [8, 11], glow: true });
 
-// Side eye: bold 3x2 golden-yellow amphibian eye with dark forward-looking pupil & glossy white catchlight
-const sideEye = frontLeft => (x, y) => {
-  if (y < 0 || y > 1 || x < 0 || x > 2) return null;
-  const pupilCol = frontLeft ? 0 : 2;
-  const glintCol = frontLeft ? 1 : 1;
-  if (x === pupilCol) return '#14140c';
-  if (x === glintCol && y === 0) return '#fffcd0';
-  return y === 0 ? '#fae244' : '#dcb818';
-};
-const upperTeeth = (x, y, w, hh) => (y === hh - 1 ? (x % 2 === 0 ? '#f6f0d8' : '#2a0c10') : null);
-const lowerTeeth = (x, y) => (y === 0 ? (x % 2 === 1 ? '#f6f0d8' : '#3a1016') : null);
-const snoutNostrils = (x, y) => (y === 1 && (x === 1 || x === 6) ? '#124c40' : null);
+const m = model();
+m.joint('body', null, [0, 8, 0]);
+// the arch, front to back: every piece a wide low bar and a narrow high one, so that the back is round
+const arch = [[[0, 8.6, -7.5], [0, 10.2, 0], 10, 8], [[0, 10.4, -1.5], [0, 12.0, 6], 11, 10], [[0, 12.1, 5], [0, 12.0, 11.5], 11, 10], [[0, 12.2, 10.5], [0, 9.6, 16], 9, 8]];
+arch.forEach(([a, b, w, d], i) => { m.bar('arch' + i, 'body', a, b, [w, d], hide, { over: 0.6 }); m.bar('flank' + i, 'body', a, b, [w - 2, d + 2], hide, { over: 0.5 }); m.bar('spine' + i, 'body', a, b, [w - 5, d + 3], hide, { over: 0.4 }); });
+// the tail goes on from the arch and flattens
+m.joint('tail', 'body', [0, 9.8, 15.5]);
+m.bar('tail_a', 'tail', [0, 10, 15], [0, 6.9, 19.5], [6, 7], hide, { over: 0.7 });
+m.joint('tail_tip', 'tail', [0, 6.9, 19.4]);
+m.bar('tail_b', 'tail_tip', [0, 7, 19], [0, 4.4, 22.5], [4, 5], hide, { over: 0.6 });
+m.bar('tail_c', 'tail_tip', [0, 4.6, 22.2], [0, 2.9, 24.5], [2, 3], hide, { over: 0.4 });
+// the sail: thin and high, following the back
+const crest = [[0, 13.0, -8], [0, 15.4, -3], [0, 17.6, 2], [0, 18.9, 7], [0, 18.6, 11.5], [0, 16.2, 15]];
+for (let i = 0; i + 1 < crest.length; i++) m.bar('sail' + i, 'body', crest[i], crest[i + 1], [2, 3], sail, { over: 0.5 });
+m.bar('sail_t', 'tail', [0, 16.2, 15], [0, 10.8, 19.4], [2, 3], sail, { over: 0.5 });
+m.bar('sail_u', 'tail_tip', [0, 10.8, 19.4], [0, 6.3, 23.2], [1, 3], sail, { over: 0.4 });
 
-// Sturdy splayed amphibian legs: thick bowed upper thigh + seamlessly joined lower ankle cuff + broad 3-toed foot at y = 0
-const legs = [
-  ['leg_fl', -1, -3],
-  ['leg_fr', 1, -3],
-  ['leg_bl', -1, 3.5],
-  ['leg_br', 1, 3.5],
-].flatMap(([n, s, z]) => [
-  {
-    name: n,
-    parent: 'body',
-    pivot: [s * 4.8, 6, z],
-    cubes: [
-      // Solid lower ankle block & broad splayed 3-toed amphibian foot planted flush on y = 0
-      B([s * 6.5 - 1.5, 1, z - 1.5], [3, 2, 3], plain),
-      B([s * 6.8 - 2.5, 0, z - 3], [5, 1, 5], plain, {
-        detail: { north: x => (x % 2 === 0 ? '#d8e6c4' : '#125648') },
-      }),
-    ],
-  },
-  // Muscular bowed upper leg bridging shoulder/hip smoothly into the ankle cuff (zero gap!)
-  rotBox(n + '_up', n, [s * 5.7, 4.1, z], [3, 5, 3], [0, 0, -s * 24], plain),
-]);
+m.joint('head', 'body', [0, 8.5, -6.5]);
+m.box('head', [-5.5, 5.8, -13.5], [11, 6, 8], head);
+m.box('head', [-4.5, 7, -12.5], [9, 6, 7], head);
+m.tilt('brow', 'head', [0, 9.4, -14.4], [9, 4, 9], [22, 0, 0], head);
+m.box('head', [-4.5, 6, -18.5], [9, 2, 6], head);
+m.box('head', [-4, 4.5, -17.5], [8, 2, 11], mouth);                  // the inside of the open mouth
+m.box('head', [-4.6, 8, -18.6], [2, 1, 1], nostril); m.box('head', [2.6, 8, -18.6], [2, 1, 1], nostril);
+m.card('teeth_f', 'head', [0, 6.2, -18.4], [0, 4.4, -18.4], 9, tooth, { face: [0, 0, -1], mask: u => u % 2 === 0 });
+m.card('teeth_l', 'head', [-4.45, 6.2, -13], [-4.45, 4.4, -13], 11, tooth, { face: [-1, 0, 0], mask: (u, v) => u % 2 === 0 && (v === 0 || u % 4 === 0) });
+m.tilt('eye_l', 'head', [-5.2, 9.9, -12.4], [1, 1, 3], [32, 0, 0], eye);
+m.joint('jaw', 'head', [0, 5.2, -7]);
+m.tilt('jaw_a', 'jaw', [0, 3.0, -11.6], [9, 2, 10], [4, 0, 0], head);
+m.tilt('jaw_b', 'jaw', [0, 2.4, -10.6], [7, 2, 8], [4, 0, 0], head);
+m.card('teeth_g', 'jaw', [0, 3.4, -16.4], [0, 4.9, -16.4], 9, tooth, { face: [0, 0, -1], mask: u => u % 2 === 1 });
+m.card('teeth_ml', 'jaw', [-4.45, 3.6, -11.8], [-4.45, 5.1, -11.8], 9, tooth, { face: [-1, 0, 0], mask: (u, v) => u % 2 === 1 && (v === 0 || u % 4 === 1) });
 
-const bones = [
-  // Muscular arched teal torso with pale mint underside
-  {
-    name: 'body',
-    pivot: [0, 7, 0],
-    cubes: [
-      B([-5, 3, -6], [10, 7, 13], skin, { faceMat: { down: belly } }),
-      B([-4, 10, -5], [8, 1, 11], skin),
-    ],
-  },
-  // Vibrant lime-green dorsal crest sloping cleanly along spine & tail
-  rotBox('ridge', 'body', [0, 11.6, -1], [3, 2, 9], [-6, 0, 0], frill),
-  rotBox('ridge_b', 'ridge', [0, 11.1, 6.5], [2, 2, 7], [10, 0, 0], frill),
-  // Wide crocodilian head with flush side yellow eyes, dark brow, wedge snout & interlocking teeth
-  {
-    name: 'head',
-    parent: 'body',
-    pivot: [0, 7, -6],
-    cubes: [
-      B([-4.5, 5, -14.5], [9, 3, 9], plain, {
-        detail: {
-          north: upperTeeth,
-          east: (x, y) => sideEye(false)(x - 3, y),
-          west: (x, y, w) => sideEye(true)(x - (w - 6), y),
-        },
-      }),
-      B([-4, 8, -9], [8, 3, 4], plain),
-    ],
-  },
-  rotBox('snout', 'head', [0, 8.7, -12.2], [8, 1, 8], [14, 0, 0], plain, {
-    inflate: 0.02,
-    detail: { up: snoutNostrils },
-  }),
-  // Hinged lower jaw with crimson interior & alternating teeth
-  {
-    name: 'jaw',
-    parent: 'head',
-    pivot: [0, 5, -6],
-    cubes: [
-      B([-4, 3, -14], [8, 2, 9], belly, {
-        detail: {
-          up: () => '#6a1a22',
-          north: lowerTeeth,
-        },
-      }),
-    ],
-  },
-  // Sleek sky-cyan gill/fin sails sweeping up, out, and back from behind the head (signature visual anchor!)
-  ...[['fin_l', -1], ['fin_r', 1]].map(([n, s]) => ({
-    name: n,
-    parent: 'body',
-    pivot: [s * 4.5, 9, -5.5],
-    rot: [16, -s * 10, s * 32],
-    cubes: [
-      B([s * 4.5 - 0.5, 8, -5.5], [1, 6, 11], fin),
-      B([s * 4.5 - 0.5, 9, 5.5], [1, 4, 2], fin),
-    ],
-  })),
-  // Muscular tapering tail with matching lime dorsal ridge (compact enough for strong in-game scale!)
-  {
-    name: 'tail',
-    parent: 'body',
-    pivot: [0, 6, 7],
-    rot: [-6, 0, 0],
-    cubes: [B([-3, 3.5, 7], [6, 5, 7], skin)],
-  },
-  rotBox('ridge_t', 'tail', [0, 9, 10.5], [2, 1, 6], [6, 0, 0], frill),
-  {
-    name: 'tail_tip',
-    parent: 'tail',
-    pivot: [0, 5, 14],
-    rot: [-6, 0, 0],
-    cubes: [
-      B([-2, 4, 14], [4, 4, 5], skin),
-      B([-1, 4.5, 19], [2, 2, 4], plain),
-    ],
-  },
-  ...legs,
-];
+// gill fins: rooted behind the jaw, lying back and out
+m.card('fin_l', 'body', [-5.2, 7.6, -7.5], [-9, 16.4, 4.6], 7, fin, { face: [-1, 0.3, 0.1], shape: t => 0.55 + 0.45 * Math.sin(Math.PI * smooth(t)) - (t > 0.85 ? (t - 0.85) * 3 : 0) });
 
-module.exports = { nibbit: { render: 'cutout', bones } };
+// legs: thick upper part, bent, a broad foot with four toes
+for (const [n, hip, knee, ankle] of [['leg_fl', [-4.6, 7.6, -2], [-7, 4.2, -1.2], [-6.8, 1.6, -3]], ['leg_bl', [-4.4, 8.6, 11], [-6.8, 4.6, 10], [-6.4, 1.6, 12.4]]]) {
+  m.joint(n, 'body', hip);
+  m.bar(n + '_up', n, hip, knee, [4, n === 'leg_bl' ? 6 : 5], limb, { over: 1 });
+  m.bar(n + '_low', n, knee, ankle, [3, 4], limb, { over: 0.7 });
+  m.box(n, [ankle[0] - 2.5, 0, ankle[2] - 3], [5, 2, 5], limb);
+  for (let i = 0; i < 3; i++) m.box(n, [ankle[0] - 2.5 + i * 2, 0, ankle[2] - 4], [1, 1, 1], claw);
+}
+m.mirror(/^(leg_[fb]l|fin_l|eye_l|teeth_l|teeth_ml)$/);
+
+module.exports = { nibbit: m.done() };

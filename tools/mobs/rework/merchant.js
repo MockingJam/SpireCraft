@@ -1,183 +1,291 @@
-// The Merchant (STS / STS2 Iconic Shopkeeper NPC), Act 1 Overgrowth rework (issue #64 / #63).
-// STS2 design (MerchantWithProps.png): a friendly, mysterious hooded figure bundled head-to-toe in a voluminous
-// royal-blue blanket-cloak sitting cross-legged on a lush emerald-green patterned rug scattered with woven gold
-// triangles & fringed borders; pale blue bare feet crossed peeking out front; deep pointed blue hood with curved
-// drooping hood_tip framing his iconic smooth pale-ivory moon mask with warm mysterious golden eyes; accompanied on
-// the rug by a plump tied coin satchel, spilled gold coins, a corked crimson potion bottle, and a gold-clasped scroll.
-//
-// Bone tree (SpireMobModel.merchant() hard-requires: body, head, hood_tip):
-//   rug (0,0,0)       — solid 1px-thick emerald woven carpet with gold border, triangle pattern & tasseled fringes (y = 0..1)
-//   body (0,1,0)      — seated cleanly ON TOP of rug (y >= 1, zero z-fighting/clipping!) draped blue cloak, diagonal shawl,
-//                       cozy tucked sleeves, pale-blue crossed feet
-//   ├─ head (0,14,0)  — deep sculpted royal-blue hood cavity + solid 1px moon mask with friendly glowing-warm eyes
-//   │   └─ hood_tip (0,22,2) — curved 2-segment drooping pointed hood tip (animated gently by merchant())
-//   bag (10,1,2)      — plump tied tan coin satchel with crimson merchant seal & spilled gold coins on rug
-//   wares (-9,1,-5)   — corked crimson potion bottle & golden-clasped parchment scroll on front-left of rug
-//
-// Note: SpireMobRenderer.MERCHANT hardcodes glow=false, so eyes are brightly painted (no glow() layer needed).
-// Anti z-fighting: rug occupies y = 0..1, body/bag/wares sit at y >= 1; hood rim, shawl & trim use inflate 0.02..0.05.
-const { S, pat, all, shine, folds, stitched, B, rotBox } = require('../kit2');
+// The Merchant (STS / STS2 Shopkeeper NPC) - rebuilt from scene/merchant.png and scene/merchant_2.png (Round 2).
+// Built at K = 1.45 (~39.5 px tall, 1.6 blocks in-game via sizes.js, ground y = 0, facing -z, viewer's left = x < 0):
+//   1. Voluminous royal-blue blanket-cloak sitting cross-legged with wide rounded arched sleeve hems over both arms,
+//      a delicate thin violet rim glint strictly along the upper shoulder ridges, diagonal front drapes, and a curved
+//      7-panel back draping smoothly onto the rug;
+//   2. Smooth rounded royal-blue hood (highest above the ears, sloping down smoothly to the brow in front, narrower
+//      toward the chin, running continuously into the drooping pointed 'hood_tip') with a thin 2.1 px cloth rim and
+//      dark void showing ONLY below the mask between chin and collar;
+//   3. Sculpted 3D egg-oval cream-ivory mask (m.ball cut: 3) standing ~1.3 px in front of the thin rim and covering
+//      its inner edge across the top and sides, painted with two clean chasing commas: a curved coral-red arch from
+//      left up over the top tapering right, and a curved pointed sage-teal comma from right sweeping to lower middle;
+//   4. Pale icy-cyan cross-legged legs & bare foot beneath the cloak, with both slender pale-cyan forearms emerging in
+//      one unbroken piece from under the wide round sleeve hems and drooping into long tapering spidery fingers;
+//   5. Worn olive-forest green rug (42 x 32 px) with curled front-left corner, staggered mustard-yellow polka dots
+//      across the right half, orange 'FOR SALE' side tab, fanned red '%' tags, tagger gun, snips, and wooden awl.
+// Colours sampled from scene/merchant_2.png and scene/merchant.png:
+//   - Cloak:   lit #3f70c6, mid #2d57a6, shadow #1f3f7e, deep #132856 (thin violet shoulder rim #8e78cc)
+//   - Void:    #0a1830 -> #050c1a
+//   - Mask:    cream #efe8d0 -> #dcd5bc -> #c5bca1, red arch #d46e6a, teal comma #7ab2ac
+//   - Skin:    pale icy cyan #97dce9 -> #7ec7d9 -> #64b0c5 -> #4c94ab
+//   - Rug:     olive green #627d52 -> #556f47 -> #405636, mustard-yellow dots #b4be52
+//   - Wares:   tags #b25645 (% #cdd668), 'FOR SALE' #d6a168, tag gun #58707b, awl wood #8e7b58
+// Bones required by SpireMobModel.merchant(): body, head, hood_tip (plus stationary ground root 'rug').
+const { model, solid, stripe3, mottle3, topLight } = require('../sculpt');
 
-// --- Smooth materials (no per-pixel noise!)
-const blueCloak = pat(
-  S('#6b98e8', '#527fd0', '#3d66b6', '#2b4e96', '#1c3874'),
-  all(folds(4), shine(0.45, 0.32)),
-);
-const blueShawl = pat(
-  S('#7aa6f2', '#5e8ae0', '#466ec4', '#3154a2', '#203c7e'),
-  all(folds(3), shine(0.55, 0.3)),
-);
-const hoodShadow = S('#1a2a4c', '#121d38', '#0a1226', '#060a18');
-const goldTrim = pat(S('#fff09e', '#ecc458', '#c89a34', '#986e1e'), shine(1.2, 0.3));
-const bareFoot = pat(S('#d0edf6', '#add6e8', '#8ab8d0', '#6a98b4'), shine(0.6, 0.35));
-const moonMask = pat(S('#fdf8ee', '#f0e7d4', '#ded2ba', '#c6b69c'), shine(0.7, 0.3));
-const satchelTan = pat(S('#efd9ad', '#d8be8e', '#bc9f6e', '#9a7e52'), all(folds(4), stitched));
-const crimsonSeal = pat(S('#e24c44', '#bc3430', '#922220', '#6a1416'), shine(0.8, 0.3));
-const potionRed = pat(S('#ff7a84', '#e83e4e', '#b82234', '#861424'), shine(1.4, 0.25));
-const corkWood = S('#b48658', '#90663e', '#6c4a2a');
-const scrollPaper = pat(S('#fcf4dc', '#e8dcbe', '#cfbf9c'), folds(3));
+const MX = -2.0;
+const MASK_CY = 31.3;
 
-// --- Rich emerald woven rug pattern (28 x 22): ornate double gold border + staggered golden STS2 triangles!
-const rugMat = pat(
-  S('#5a8848', '#467238', '#345c2c', '#264822', '#1c3618'),
-  (f, x, y, w, h) => {
-    if (f !== 'up' && f !== 'down') return (x % 3 === 0 ? -0.4 : 0.4);       // woven carpet side edge
-    if (x === 0 || y === 0 || x === w - 1 || y === h - 1) return 1.3;        // dark forest outer selvedge
-    if (x === 1 || y === 1 || x === w - 2 || y === h - 2) return { color: '#ecc658', t: 0.92 };
-    if (x === 2 || y === 2 || x === w - 3 || y === h - 3) return 0.75;
-    // staggered crisp golden equilateral triangle motifs across the woven carpet
-    const row = Math.floor((y - 3) / 4);
-    const lx = (x - 3 + (row % 2) * 3) % 6;
-    const ly = (y - 3) % 4;
-    if (ly === 1 && lx === 2) return { color: '#fff29c', t: 0.95 };          // triangle apex
-    if (ly === 2 && lx >= 1 && lx <= 3) return { color: lx === 2 ? '#f0ca5c' : '#d2a63c', t: 0.92 };
-    return (x + y) % 2 === 0 ? 0.12 : -0.1;
-  },
-);
-const rugFringe = pat(S('#f4d678', '#d8b454', '#b49038'), (f, x) => (x % 2 === 0 ? -0.5 : 0.8));
+// ---- materials
+const cloak = solid(['#3f70c6', '#325cb2', '#264a95', '#1b3775', '#122553'], {
+  y: [1, 40], grad: 1.5, start: 0.7,
+  paint: [
+    mottle3(0.35, 6, 3),
+    topLight(0.32),
+    stripe3('#162c60', { at: p => (p[0] - MX) * 0.65 + p[1] * 0.52, period: 6.4, width: 1.4, soft: 1.8, amount: 0.34, where: p => p[1] < 24 }),
+    // Delicate thin violet rim glint strictly along the outer upper shoulder silhouette ridge (zero chest patches or side squares!)
+    (p, n) => {
+      const ax = Math.abs(p[0] - MX);
+      if (p[1] > 17.5 && p[1] < 23.2 && ax > 6.0 && ax < 9.2 && Math.abs(p[2] + 1.0) < 1.4 && n[2] < -0.15 && n[1] > 0.1) {
+        return { color: '#7872c6', t: 0.42 };
+      }
+      return 0;
+    },
+  ],
+});
+const hoodVoid = solid(['#0b1a34', '#071225', '#040b18'], { y: [18, 36], grad: 1.0, start: 0.5 });
+const skin = solid(['#97dce9', '#7ec7d9', '#64b0c5', '#4c94ab', '#38768c'], {
+  y: [1, 14], grad: 1.3, start: 0.62,
+  paint: [mottle3(0.26, 5, 7), topLight(0.38)],
+});
 
-// --- Sculpted 7 x 7 pale-ivory moon mask nestled in deep hood shadow:
-// subtle pastel peach/lavender/sky rim crescent + friendly warm-golden eyes peering through arched dark hollows!
-const maskDetail7 = (x, y) => {
-  const d = Math.hypot(x - 3, y - 3);
-  if (d > 3.55) return '#0d162c';                                            // shadowed hood corner behind round mask
-  if (d > 2.75) {
-    if (x + y < 5) return '#f4cec6';                                         // subtle peach upper-left rim
-    if (x > y) return '#c0daf0';                                             // subtle sky-blue right rim
-    return '#dec6de';                                                        // subtle lavender lower-left rim
+// Smooth cream backing for the 3D oval mask rim (brightened on underside so chin edge stays warm ivory)
+const maskRimMat = solid(['#ebe4cc', '#dcd5bc', '#cac1a6', '#b7ae93'], {
+  y: [25, 37], grad: 0.75, start: 0.35,
+  paint: [mottle3(0.08, 5, 2), (p, n) => (n[1] < -0.25 ? -1.1 : 0)],
+});
+
+// Crisp flat 10 x 12 oval front face with two clean chasing commas (red arch + pointed teal comma, zero bevel seams!)
+const maskFaceMat = solid(['#f2ebd4', '#e6dfc7', '#d6cdb2', '#c4bba0'], {
+  y: [25, 37], grad: 0.8, start: 0.32,
+  paint: [
+    mottle3(0.08, 5, 2),
+    (p) => {
+      const u = (p[0] - MX) / 4.8;          // -1 left .. +1 right across 10 px oval
+      const v = (MASK_CY - p[1]) / 5.8;     // -1 top  .. +1 bottom across 12 px oval
+      const r = Math.hypot(u, v);
+      if (r > 0.90) return { color: '#cfc6ab', t: 0.55 }; // soft curved porcelain rim shading
+
+      let ang = Math.atan2(v, u) * 180 / Math.PI;
+      if (ang < 0) ang += 360;
+
+      // 1) CORAL-RED ARCH: starts cleanly at mid-left (162 deg), runs up over top, tapers smoothly to a point at upper-right (316 deg)!
+      if (ang >= 158 && ang <= 320) {
+        const s = (ang - 158) / (320 - 158);
+        const rMid = 0.67 - 0.05 * s;
+        const halfW = 0.21 * Math.sin(Math.PI * Math.pow(s, 0.78));
+        const d = Math.abs(r - rMid);
+        if (d < halfW) {
+          return { color: d < halfW * 0.6 ? '#d6706c' : '#be5c58', t: 0.96 };
+        }
+      }
+
+      // 2) SAGE-TEAL COMMA: starts cleanly at right edge (-18 deg), swells smoothly down-right & sweeps to a pointed end at lower-middle (122 deg)!
+      const tAng = ang >= 325 ? ang - 360 : ang;
+      if (tAng >= -20 && tAng <= 126) {
+        const s = (tAng + 20) / (126 + 20);
+        const rMid = 0.67 - 0.14 * Math.sin(Math.PI * Math.pow(s, 0.88)) + 0.05 * s;
+        const halfW = 0.25 * Math.sin(Math.PI * Math.pow(s, 0.85));
+        const d = Math.abs(r - rMid);
+        if (d < halfW) {
+          if (u < 0.06 && v > 0.14 && v < 0.48 && r < 0.48) return 0; // crisp inner comma curve
+          return { color: d < halfW * 0.6 ? '#7eb6b0' : '#639791', t: 0.96 };
+        }
+      }
+      return 0;
+    },
+  ],
+});
+
+// Olive-green woven rug with crisp staggered mustard-yellow polka dots across the RIGHT HALF (x > 1.2)
+const rugMat = solid(['#627d52', '#556f47', '#485f3c', '#3b4f31'], {
+  y: [0, 2], grad: 0.85, start: 0.5,
+  paint: [
+    mottle3(0.34, 8, 5),
+    (p, n) => {
+      if (n[1] < 0.5) return 0;
+      if (Math.abs(p[0]) > 19.8 || Math.abs(p[2]) > 14.8) return 0.7;
+      if (p[0] > 1.2 && p[0] < 19.4 && Math.abs(p[2]) < 14.2) {
+        const sx = 4.2, sz = 3.6;
+        const row = Math.round(p[2] / sz);
+        const cx = Math.round((p[0] - (row & 1) * (sx * 0.5)) / sx) * sx + (row & 1) * (sx * 0.5);
+        const cz = row * sz;
+        if (cx > 1.8 && cx < 19.0 && Math.abs(cz) < 13.8) {
+          const d = Math.hypot(p[0] - cx, p[2] - cz);
+          if (d < 1.38) return { color: '#b4be52', t: d < 1.05 ? 0.96 : 0.6 };
+        }
+      }
+      return 0;
+    },
+  ],
+});
+const tagRed = solid(['#b25645', '#994537', '#7c352a'], { y: [1, 3], grad: 0.65, start: 0.5 });
+const forSaleM = solid(['#d6a168', '#be8b54', '#9e703f'], { y: [0, 2], grad: 0.6, start: 0.5 });
+const gunGrey = solid(['#657e89', '#516772', '#3d4f59', '#2a3840'], { y: [1, 4], grad: 1.0, start: 0.5, paint: mottle3(0.28, 4, 3) });
+const gunDark = solid(['#2e3a42', '#1d262c'], { y: [1, 4], grad: 0.6, start: 0.5 });
+const steel = solid(['#bccad0', '#96a6ae', '#6f7f88'], { y: [1, 3], grad: 0.8, start: 0.5 });
+const bronze = solid(['#927a54', '#756140', '#59482e'], { y: [1, 3], grad: 0.8, start: 0.5 });
+const awlWood = solid(['#8e7b58', '#756447', '#5a4d34'], { y: [1, 4], grad: 1.0, start: 0.5, paint: mottle3(0.28, 3, 9) });
+
+const pctDetail = (x, y) => {
+  if ((x === 1 && y === 1) || (x === 2 && y === 3)) return '#cdd668';
+  if ((x === 2 && y === 1) || (x === 1 && y === 2) || (x === 2 && y === 2) || (x === 1 && y === 3)) {
+    return (x + y === 3) ? '#bfc85a' : null;
   }
-  // arched friendly mysterious eyes (warm golden glow inside dark crescent shadow)
-  if (y === 2 && (x === 1 || x === 2)) return x === 1 ? '#fff8c4' : '#f2b830';
-  if (y === 3 && (x === 1 || x === 2)) return x === 2 ? '#1a1620' : '#d89824';
-  if (y === 2 && (x === 4 || x === 5)) return x === 5 ? '#fff8c4' : '#f2b830';
-  if (y === 3 && (x === 4 || x === 5)) return x === 4 ? '#1a1620' : '#d89824';
-  // gentle moon-crescent shading on lower-right cheek
-  if (x + y >= 8 && y >= 4) return '#dfd2b8';
   return null;
 };
+const forSaleDetail = (x, y) => ((x === 1 || x === 2) && (y === 1 || y === 2) ? '#5e3c20' : null);
 
-// --- Coin bag front crimson wax-seal emblem (5 x 5 north face)
-const bagSeal = (x, y) => {
-  if (y >= 2 && y <= 3 && x >= 1 && x <= 3) return (x === 2 && y === 2) ? '#ff8070' : '#c4362e';
-  return null;
-};
+const m = model();
 
-const bones = [
-  // --- Lush 1px-thick emerald & gold woven rug sitting cleanly on ground (y = 0..1)
-  {
-    name: 'rug',
-    pivot: [0, 0, 0],
-    cubes: [
-      B([-14, 0, -11], [28, 1, 22], rugMat),
-      // woven golden fringe tassels along left & right edges (y = 0..1)
-      B([-15, 0, -10.5], [1, 1, 21], rugFringe, { mask: (f, x, y) => (f === 'up' ? y % 2 === 0 : x % 2 === 0) }),
-      B([14, 0, -10.5], [1, 1, 21], rugFringe, { mask: (f, x, y) => (f === 'up' ? y % 2 === 0 : x % 2 === 0) }),
-    ],
-  },
-  // --- Seated Merchant bundled in royal-blue blanket-cloak (wide bell-shaped seated silhouette on rug y >= 1!)
-  {
-    name: 'body',
-    pivot: [0, 1, 0],
-    cubes: [
-      // broad cozy cross-legged draped blanket base flaring gently onto the rug (y = 1..5)
-      B([-8.5, 1, -6.5], [17, 4, 13], blueCloak),
-      B([-7, 5, -5.2], [14, 4, 11], blueCloak),
-      // tucked rounded knees bulging softly under the blanket left & right
-      B([-9.5, 1.2, -5.5], [3, 4, 7], blueShawl, { inflate: 0.02 }),
-      B([6.5, 1.2, -5.5], [3, 4, 7], blueShawl, { inflate: 0.02 }),
-      // sloped rear cloak train flush behind body[0] (z=6.5..9.5, zero overlap!)
-      B([-7.5, 1, 6.5], [15, 3, 3], blueCloak),
-      // draped upper torso tapering gracefully to cozy bundled shoulders (y = 9..14)
-      B([-6, 9, -4.5], [12, 4, 9], blueCloak),
-      B([-5.5, 12.5, -4], [11, 2, 8], blueShawl, { inflate: 0.03 }),         // cozy shoulder wrap
-      // gold-trimmed hem (inflated clear of body[1] x=±7) & tucked sleeves shifted clear of y=9.0!
-      B([-7, 5.1, -5.6], [14, 1, 1], goldTrim, { inflate: 0.03 }),           // decorative front shawl trim
-      B([-6, 5.8, -6.2], [5, 3, 3], blueShawl),                              // tucked left sleeve on lap
-      B([1, 5.8, -6.2], [5, 3, 3], blueShawl),                               // tucked right sleeve on lap
-      // iconic pale-blue bare feet crossed peeking out flush in front of cloak's front edge (z=-8.5..-6.5, y=1, zero overlap!)
-      B([-4.5, 1, -8.5], [4, 2, 2], bareFoot, { detail: { north: (x, y) => (y === 0 && (x === 1 || x === 2) ? '#8ab8d0' : null) } }),
-      B([0.5, 1.3, -8.5], [4, 2, 2], bareFoot, { detail: { north: (x, y) => (y === 0 && (x === 1 || x === 2) ? '#8ab8d0' : null) } }),
-    ],
-  },
-  // angled sweeping blanket shawl fold across front chest & sloped rear cloak draping smoothly onto the rug
-  rotBox('shawl_fold', 'body', [0, 9.5, -4.8], [12, 3, 2], [0, 0, -14], blueShawl, { inflate: 0.02 }),
-  rotBox('cloak_back', 'body', [0, 6.2, 5.8], [13, 9, 2], [20, 0, 0], blueCloak),
-  // --- Deep sculpted royal-blue hood & iconic pale moon mask (turns toward player via head.yRot/xRot!)
-  {
-    name: 'head',
-    parent: 'body',
-    pivot: [0, 14, 0],
-    cubes: [
-      // inner dark hood head core (y=14..22, z=-4..4)
-      B([-4, 14, -4], [8, 8, 8], hoodShadow),
-      // thick sculpted outer royal-blue hood cowl with zero coplanar face overlaps
-      B([-4.5, 22, -5], [9, 2, 10], blueCloak, { inflate: 0.04 }),           // overhanging hood crown & brow (y=22..24)
-      B([-5, 14, -4.8], [2, 8, 9], blueCloak, { inflate: 0.02 }),            // deep hood left drape (z=-4.8..4.2)
-      B([3, 14, -4.8], [2, 8, 9], blueCloak, { inflate: 0.02 }),             // deep hood right drape (z=-4.8..4.2)
-      B([-4.5, 14, 4.25], [9, 8, 1], blueCloak, { inflate: 0.02 }),          // hood back wall cleanly behind drapes
-      B([-4, 13.5, -4.7], [8, 2, 1], blueShawl, { inflate: 0.04 }),          // cozy hood cowl chin rim
-      // solid 1px-thick sculpted pale moon mask nestled inside the deep hood opening
-      B([-3.5, 14.8, -4.4], [7, 7, 1], moonMask, { detail: { north: maskDetail7 } }),
-    ],
-  },
-  // --- Iconic sweeping pointed hood tip drooping gracefully behind the hood (animated gently by merchant()!)
-  {
-    name: 'hood_tip',
-    parent: 'head',
-    pivot: [0, 22, 3.5],
-    rot: [-22, 0, 0],
-    cubes: [
-      B([-3, 19.5, 3], [6, 4, 5], blueCloak),                                // tapered hood cone sweeping back
-    ],
-  },
-  rotBox('hood_tip_mid', 'hood_tip', [0, 20.5, 8.2], [4, 3, 4], [-30, 0, 0], blueShawl),
-  rotBox('hood_tip_end', 'hood_tip', [0, 18.8, 10.6], [2, 2, 3], [-48, 0, 0], blueCloak),
-  // --- Plump tied tan coin satchel & spilled glinting gold coins on right side of rug (100% clear of body & knees!)
-  {
-    name: 'bag',
-    pivot: [11, 1, 3.5],
-    cubes: [
-      B([8.8, 1, 1.8], [5, 5, 5], satchelTan, { detail: { north: bagSeal } }), // plump money pouch clear of body[0] & right knee
-      B([9.8, 5.8, 2.8], [3, 1, 3], crimsonSeal, { inflate: 0.04 }),         // cinched crimson drawstring
-      B([9.3, 6.6, 2.3], [4, 2, 4], satchelTan),                             // ruffled pouch top
-      // spilled glinting gold coins resting cleanly on open front-right of rug
-      B([9.8, 1, -4.5], [2, 1, 2], goldTrim),
-      B([12.2, 1, -5.2], [1, 1, 1], goldTrim),
-      B([11.2, 1, -2], [2, 1, 2], goldTrim),
-    ],
-  },
-  // --- Merchant's wares on front-left corner of rug (100% clear of body & left knee!)
-  {
-    name: 'wares',
-    pivot: [-10, 1, -7.5],
-    cubes: [
-      B([-12.5, 1, -8], [3, 3, 3], potionRed),                               // bulbous crimson Spire potion
-      B([-11.5, 4, -7], [1, 1, 1], corkWood),                                // bottle cork
-      B([-9.5, 1, -9.8], [5, 2, 2], scrollPaper),                            // rolled parchment scroll clear in front of body
-      B([-7.5, 1, -9.8], [1, 2, 2], crimsonSeal, { inflate: 0.06 }),         // crimson scroll ribbon
-      B([-12.5, 1, -3], [2, 1, 2], goldTrim),                                // small golden relic trinket clear left of knee
-    ],
-  },
-];
+// ================================================================ 1. OLIVE-GREEN POLKA-DOT RUG & SHOP WARES (GROUND ROOT)
+m.joint('rug', null, [0, 0, 0]);
+m.box('rug', [-21, 0, -16], [42, 1, 32], rugMat);
+m.tilt('rug_curl', 'rug', [-19.8, 1.3, -14.6], [4, 1, 4], [-26, 18, -24], rugMat);
+m.tilt('for_sale', 'rug', [22.2, 0.6, -2.0], [3, 1, 4], [0, -10, 0], forSaleM, { detail: { up: forSaleDetail } });
 
-module.exports = { merchant: { render: 'cutout', bones } };
+m.tilt('tag_1', 'rug', [-17.0, 1.4, -3.2], [4, 1, 5], [0, 28, 0], tagRed, { detail: { up: pctDetail } });
+m.tilt('tag_2', 'rug', [-15.6, 1.7, -5.0], [4, 1, 5], [0, 14, 0], tagRed, { detail: { up: pctDetail } });
+m.tilt('tag_3', 'rug', [-13.6, 1.4, -7.8], [4, 1, 5], [0, -24, 0], tagRed, { detail: { up: pctDetail } });
+
+m.tilt('gun_body', 'rug', [-15.6, 2.0, 8.2], [5, 2, 7], [0, -32, 0], gunGrey);
+m.tilt('gun_grip', 'rug', [-17.0, 2.0, 11.8], [4, 2, 4], [0, -12, 0], gunGrey);
+m.taper('gun_noz', 'rug', [[-13.6, 1.8, 5.8], [-11.4, 1.5, 3.8]], [1.6, 1.4], [0.9, 0.9], gunDark, { parts: 2 });
+
+m.taper('snip_b1', 'rug', [[15.2, 1.4, 9.8], [12.4, 1.4, 12.0]], [1.1, 0.6], [0.3, 0.3], steel, { parts: 2 });
+m.taper('snip_b2', 'rug', [[15.6, 1.4, 9.4], [13.2, 1.4, 12.8]], [1.1, 0.6], [0.3, 0.3], steel, { parts: 2 });
+m.taper('snip_h1', 'rug', [[15.2, 1.4, 9.8], [18.0, 1.4, 7.4]], [1.0, 0.7], [0.9, 0.7], bronze, { parts: 2 });
+m.taper('snip_h2', 'rug', [[15.6, 1.4, 9.4], [18.6, 1.4, 8.0]], [1.0, 0.7], [0.9, 0.7], bronze, { parts: 2 });
+
+m.taper('awl_h', 'rug', [[13.2, 1.9, -12.6], [15.0, 1.8, -10.8], [16.4, 1.5, -9.4]], [3.4, 2.6], [1.5, 1.4], awlWood, { parts: 3 });
+m.taper('awl_pt', 'rug', [[16.2, 1.4, -9.6], [19.0, 1.2, -6.6]], [0.85, 0.8], [0.22, 0.22], steel, { parts: 3 });
+
+// ================================================================ 2. SEATED ROYAL-BLUE CLOAK BODY & WIDE ROUND SLEEVE HEMS
+m.joint('body', null, [MX, 1.0, 0]);
+
+m.taper('cloak_core', 'body', [
+  [MX, 1.2, 1.4], [MX, 8.8, 1.2], [MX, 17.5, 0.8], [MX, 23.6, 0.5],
+], [18.5, 13.0], [11.6, 9.4], cloak, { parts: 4, ease: 1.05 });
+
+m.taper('sh_l', 'body', [[MX - 4.4, 22.8, -0.2], [MX - 8.2, 16.5, -1.6], [MX - 10.8, 8.4, -2.6], [MX - 11.4, 2.0, -3.2]], [5.4, 8.4], [6.6, 10.6], cloak, { parts: 4 });
+m.taper('sh_r', 'body', [[MX + 4.4, 22.8, -0.2], [MX + 8.2, 16.5, -1.6], [MX + 10.8, 8.4, -2.6], [MX + 11.4, 2.0, -3.2]], [5.4, 8.4], [6.6, 10.6], cloak, { parts: 4 });
+
+// Heavy diagonal chest blanket folds kept cleanly ABOVE/BEHIND the emerging pale-cyan forearms
+m.bar('drape_l', 'body', [MX - 6.0, 21.8, -3.4], [MX - 10.6, 6.4, -6.0], [7, 2], cloak, { ref: [-0.36, 0.1, -0.93] });
+m.bar('drape_c1', 'body', [MX - 4.2, 21.4, -4.2], [MX + 1.4, 6.2, -6.8], [9, 2], cloak, { ref: [-0.14, 0.14, -0.98] });
+m.bar('drape_c2', 'body', [MX + 4.8, 21.6, -3.8], [MX - 2.6, 6.4, -6.4], [9, 2], cloak, { ref: [0.18, 0.14, -0.97] });
+m.bar('drape_r', 'body', [MX + 6.2, 21.8, -3.2], [MX + 11.0, 5.4, -5.6], [7, 2], cloak, { ref: [0.36, 0.1, -0.93] });
+
+// WIDE ROUND ARCHED SLEEVE HEMS overhanging each emerging cyan arm (with dark sleeve interiors!)
+m.taper('slv_hem_l', 'body', [
+  [MX - 12.2, 4.4, -6.0], [MX - 11.6, 9.0, -7.3], [MX - 8.6, 11.0, -8.0], [MX - 5.2, 8.6, -7.4],
+], [2.7, 2.8], [2.5, 2.6], cloak, { parts: 4 });
+m.box('body', [MX - 10.6, 5.2, -7.2], [4, 4, 3], hoodVoid);
+
+m.taper('slv_hem_r', 'body', [
+  [MX + 12.0, 4.2, -5.8], [MX + 10.8, 9.4, -7.3], [MX + 6.8, 11.4, -8.4], [MX + 2.6, 9.4, -7.8],
+], [2.7, 2.8], [2.5, 2.6], cloak, { parts: 4 });
+m.box('body', [MX + 3.6, 5.6, -7.6], [6, 4, 3], hoodVoid);
+
+// Smooth 7-panel curved BACK & FLANK cloak draping seamlessly onto the rug behind him
+const backAngles = [-78, -52, -26, 0, 26, 52, 78];
+backAngles.forEach((deg, i) => {
+  const rad = deg * Math.PI / 180, sx = Math.sin(rad), cz = Math.cos(rad);
+  m.bar('back_' + i, 'body',
+    [MX + sx * 6.4, 22.8 - Math.abs(sx) * 2.0, 1.4 + cz * 4.4],
+    [MX + sx * 12.0, 1.3, 1.0 + cz * 9.8],
+    [7, 2], cloak, { ref: [sx * 0.95, 0.22, cz * 0.95] });
+});
+
+// ================================================================ 3. PALE ICY-CYAN CROSS-LEGGED LEGS & CLEAN UNBROKEN DROOPING ARMS
+m.box('body', [MX - 8, 1.2, -6.8], [16, 5, 4], hoodVoid);
+
+m.taper('c_leg_l', 'body', [
+  [MX - 7.8, 5.2, -4.8], [MX - 9.2, 4.8, -7.4], [MX - 4.8, 3.6, -9.2], [MX + 1.6, 3.0, -9.0],
+], [4.2, 3.8], [2.8, 2.6], skin, { parts: 5 });
+m.taper('c_leg_r', 'body', [
+  [MX + 7.8, 5.2, -4.8], [MX + 9.2, 4.6, -7.2], [MX + 4.0, 3.4, -9.6], [MX - 2.0, 3.8, -9.8],
+], [4.2, 3.8], [2.8, 2.6], skin, { parts: 5 });
+m.tilt('c_foot', 'body', [MX - 3.2, 4.0, -10.1], [4, 2, 3], [0, -14, 8], skin);
+
+// --- Right arm & hand (viewer's left): emerges cleanly from under slv_hem_l onto right knee
+m.taper('arm_l', 'body', [
+  [MX - 8.2, 8.6, -6.4], [MX - 8.8, 7.6, -8.4], [MX - 8.8, 6.4, -9.9], [MX - 8.8, 5.4, -10.5],
+], [2.7, 2.4], [2.4, 1.4], skin, { parts: 4 });
+[[-1.0, -0.25, 3.9], [-0.35, -0.45, 4.6], [0.35, -0.4, 4.3], [1.0, -0.15, 3.5]].forEach(([dx, dz, lenY], i) => {
+  m.taper('lf_' + i, 'body', [
+    [MX - 8.8 + dx, 5.3, -10.6 + dz],
+    [MX - 9.0 + dx * 1.15, 5.3 - lenY * 0.45, -11.2 + dz],
+    [MX - 8.9 + dx * 1.2, 5.3 - lenY * 0.8, -10.9 + dz],
+    [MX - 8.7 + dx * 1.15, 5.3 - lenY, -10.4 + dz],
+  ], [0.75, 0.7], [0.22, 0.22], skin, { parts: 3 });
+});
+m.taper('l_thumb', 'body', [[MX - 7.6, 6.0, -10.1], [MX - 6.7, 4.8, -10.5], [MX - 6.6, 3.6, -10.1]], [0.75, 0.7], [0.24, 0.24], skin, { parts: 2 });
+
+// --- Left arm & hand (viewer's right): emerges IN ONE UNBROKEN PIECE cleanly from UNDER slv_hem_r
+m.taper('arm_r', 'body', [
+  [MX + 6.4, 8.4, -6.8], [MX + 4.0, 7.8, -8.6], [MX + 1.4, 6.8, -10.4], [MX - 0.1, 5.5, -11.2],
+], [2.8, 2.5], [2.4, 1.4], skin, { parts: 4 });
+[[-1.0, -0.2, 4.1], [-0.35, -0.45, 4.8], [0.35, -0.4, 4.5], [1.0, -0.15, 3.7]].forEach(([dx, dz, lenY], i) => {
+  m.taper('rf_' + i, 'body', [
+    [MX - 0.1 + dx, 5.4, -11.3 + dz],
+    [MX - 0.3 + dx * 1.15, 5.4 - lenY * 0.45, -11.9 + dz],
+    [MX - 0.35 + dx * 1.15, 5.4 - lenY * 0.8, -11.6 + dz],
+    [MX - 0.2 + dx * 1.1, 5.4 - lenY, -11.1 + dz],
+  ], [0.75, 0.7], [0.22, 0.22], skin, { parts: 3 });
+});
+m.taper('r_thumb', 'body', [[MX + 1.1, 6.0, -10.9], [MX + 1.9, 4.8, -11.2], [MX + 2.0, 3.6, -10.8]], [0.75, 0.7], [0.24, 0.24], skin, { parts: 2 });
+
+// ================================================================ 4. ROUNDED ORGANIC HOOD, THIN CLOTH RIM, EGG-OVAL 3D MASK & HOOD_TIP
+m.joint('head', 'body', [MX, 22.8, -0.2]);
+
+// Smooth organic hood shell: narrower at neck/chin, widest & highest soft rounded crown above the ears (y ~ 38.4),
+// curving softly forward to a rounded brow arch (rounded in BOTH front FACE view and SIDE view!)
+m.taper('hood_shell', 'head', [
+  [MX, 21.8, 1.6], [MX, 27.0, 1.6], [MX, 33.0, 1.4], [MX, 38.3, 0.4], [MX, 38.0, -2.4], [MX, 36.8, -4.6],
+], [8.8, 7.6], [5.8, 3.2], cloak, { parts: 6, ease: 0.85 });
+// Rounded temple/cheek swells tapering cleanly narrower toward the chin
+m.taper('hood_side_l', 'head', [
+  [MX - 3.0, 22.2, -1.8], [MX - 5.2, 27.8, -2.1], [MX - 5.8, 33.4, -1.3], [MX - 3.6, 37.2, -1.0],
+], [3.6, 6.2], [3.8, 6.8], cloak, { parts: 4 });
+m.taper('hood_side_r', 'head', [
+  [MX + 3.0, 22.2, -1.8], [MX + 5.2, 27.8, -2.1], [MX + 5.8, 33.4, -1.3], [MX + 3.6, 37.2, -1.0],
+], [3.6, 6.2], [3.8, 6.8], cloak, { parts: 4 });
+
+// Dark hollow throat cavity strictly BELOW the mask (between chin y~25.0 and collar y~21.5!)
+m.box('head', [MX - 3.5, 22.0, -5.0], [7, 7, 4], hoodVoid);
+
+// THIN CLOTH RIM (2.1 px wide) hugging snugly behind the mask's top/side edges & curving down to the narrow U-collar!
+m.taper('hood_rim_l', 'head', [
+  [MX, 37.8, -4.7], [MX - 3.8, 36.4, -5.0], [MX - 5.0, 31.4, -5.1], [MX - 4.2, 26.2, -5.1], [MX - 2.3, 22.4, -5.1],
+], [2.1, 2.3], [2.0, 2.2], cloak, { parts: 5 });
+m.taper('hood_rim_r', 'head', [
+  [MX, 37.8, -4.7], [MX + 3.8, 36.4, -5.0], [MX + 5.0, 31.4, -5.1], [MX + 4.2, 26.2, -5.1], [MX + 2.3, 22.4, -5.1],
+], [2.1, 2.3], [2.0, 2.2], cloak, { parts: 5 });
+m.taper('hood_collar', 'head', [
+  [MX - 2.6, 22.6, -5.1], [MX - 1.2, 21.5, -5.3], [MX, 21.2, -5.4], [MX + 1.2, 21.5, -5.3], [MX + 2.6, 22.6, -5.1],
+], [2.1, 2.2], [2.1, 2.2], cloak, { parts: 4 });
+
+// PROTRUDING TRUE-OVAL 3D CREAM MASK:
+// Nested rounded cream oval backing (z = -7.2..-5.0, standing ~1.3 px IN FRONT of the thin cloth rim at -5.9 and
+// covering its inner top & side edges completely!) + crisp 10x12 oval cutout front card holding both chasing commas!
+m.box('head', [MX - 2.0, MASK_CY - 6.0, -7.2], [4, 12, 2], maskRimMat);
+m.box('head', [MX - 4.0, MASK_CY - 5.0, -7.2], [8, 10, 2], maskRimMat, { inflate: -0.15 });
+m.box('head', [MX - 5.0, MASK_CY - 3.0, -7.2], [10, 6, 2], maskRimMat, { inflate: -0.15 });
+m.box('head', [MX - 3.5, MASK_CY - 4.5, -5.6], [7, 9, 2], maskRimMat);
+m.card('mask_face', 'head', [MX, MASK_CY - 6.0, -7.28], [MX, MASK_CY + 6.0, -7.28], 10, maskFaceMat, {
+  face: [0, 0, -1],
+  mask: (u, v, w, h) => {
+    const nx = (u + 0.5 - w / 2) / (w / 2), ny = (v + 0.5 - h / 2) / (h / 2);
+    return nx * nx + ny * ny <= 0.96;
+  },
+});
+
+// LONG DROOPING POINTED HOOD TIP ('hood_tip' bone required & animated by SpireMobModel.merchant()!)
+m.joint('hood_tip', 'head', [MX, 34.6, 3.8]);
+m.taper('tip_curve', 'hood_tip', [
+  [MX, 34.2, 0.8], [MX, 35.0, 5.4], [MX, 33.8, 10.0],   // its top runs on level with the crown of the hood
+  [MX, 30.6, 13.0], [MX, 26.2, 14.2], [MX, 21.8, 13.4],
+], [8.4, 6.6], [0.4, 0.4], cloak, { parts: 10, ease: 1.15 });
+
+module.exports = { merchant: m.done() };

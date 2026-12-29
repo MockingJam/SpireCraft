@@ -1,5 +1,5 @@
-// Builds the phase 8 mob models from tools/mobs/specs.js:
-//   * src/main/java/.../client/model/MobLayers.java  (LayerDefinitions, vanilla Java entity model API)
+// Builds the mob models from tools/mobs/specs.js:
+//   * src/main/resources/assets/spirecraft/mob_models/<mob>.json  (geometry: tools/mobs/geometry.js, read by client/mob/MobModels)
 //   * src/main/resources/assets/spirecraft/textures/entity/<mob>.png (+ <mob>_glow.png for emissive parts)
 //   * <outDir>/<mob>.bb.js — a Blockbench risky_eval script that rebuilds the model for a preview screenshot
 // Usage: node tools/mobs/build_mobs.js [bbOutDir] [name filter]
@@ -8,18 +8,18 @@ const fs = require('fs');
 const path = require('path');
 const { writePng } = require('../png');
 // MOB_SPEC=<file> (a module exporting { name: spec }) and MOB_TEX=<dir/>: preview one draft spec without touching the
-// real textures or MobLayers.java (tools/mobs/preview_one.js; used by the Codex modelling loop).
+// real textures or geometry (tools/mobs/preview_one.js; used by the Codex modelling loop).
 const specs = process.env.MOB_SPEC ? require(require('path').resolve(process.env.MOB_SPEC)) : require('./specs');
-require('./tidy').separate(specs);   // no two overlapping faces in one plane (Z-fighting)
+const { separate, placed, cornerAt, normalOf } = require('./tidy'), { FACES } = require('./scene'), { geometry } = require('./geometry');
+separate(specs);   // no two overlapping faces in one plane (Z-fighting)
 
 const ROOT = REPO_ROOT + '';
 const TEX = process.env.MOB_TEX || ROOT + 'src/main/resources/assets/spirecraft/textures/entity/';
-const JAVA = ROOT + 'src/main/java/com/mockingjam/spirecraft/client/model/MobLayers.java';
+const GEO = ROOT + 'src/main/resources/assets/spirecraft/mob_models/';
 const [bbOut, filter] = process.argv.slice(2);
 
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2246822519) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const f = n => (Number.isInteger(n) ? n.toFixed(1) : String(n)) + 'F';
 const toHex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const lerpHex = (a, b, t) => { const x = hex(a), y = hex(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
 /** 2026-12-22 (user: the mob colours are too vivid, highlights too many and too bright): every non-glowing texel is
@@ -66,9 +66,42 @@ function faces(c) {
     ['west', u + d + w, v + d, d, h], ['south', u + 2 * d + w, v + d, w, h]];
 }
 
+/**
+ * Materials painted in space (sculpt.js solid()): the colour comes from where the pixel is on the finished model, so shading
+ * and markings run on across neighbouring boxes. The ramp is spread over the height of the part; the paint functions are
+ * laid over it in order. The game lights top faces at 1.0, walls at about 0.62 (averaged over the way a mob faces) and
+ * undersides at 0.4: part of that is taken out here, so that the model is not much darker on its sides than the art.
+ */
+const EVEN = 0.6, WALL = 0.62;
+function solidColor(mat, p, n, range) {
+  const o = mat.solid, [lo, hi] = o.y || range;
+  let step = o.start + o.grad * Math.max(0, Math.min(1, (hi - p[1]) / Math.max(1, hi - lo)));
+  const over = [];
+  for (const f of o.paint) { const r = f(p, n); if (typeof r === 'number') step += r; else if (typeof r === 'string') over.push([r, 1]); else if (r) { step += r.step || 0; if (r.color) over.push([r.color, r.t === undefined ? 1 : r.t]); } }
+  let col = rampAt(mat.ramp, step);
+  for (const [c, t] of over) col = lerpHex(col, c, Math.max(0, Math.min(1, t)));
+  if (mat.emissive) return col;
+  const lit = n[1] >= 0 ? WALL + (1 - WALL) * n[1] : WALL + (WALL - 0.4) * n[1], k = Math.pow(0.8 / lit, EVEN);
+  return toHex(hex(col).map(v => v * k));
+}
+/** Where a pixel of a box face is on the finished model: { p: [x, y up, z], n: normal }. */
+function texelAt(pl, face, x, y, fw, fh, plane, mirrored) {
+  const [nrm, c] = FACES[face], s = (x + 0.5) / fw, t = (y + 0.5) / fh;
+  if (pl.pts) {   // a free-form box: between the four corners of the side
+    const q = c.map(k => pl.pts[cornerAt(k)]), m = mirrored ? -1 : 1, n = (!plane && normalOf(q, c)) || [0, 0, 0];
+    const at = [0, 1, 2].map(k => (q[0][k] * (1 - s) + q[1][k] * s) * (1 - t) + (q[3][k] * (1 - s) + q[2][k] * s) * t);
+    return { p: [at[0] * m, 24 - at[1], at[2]], n: [n[0] * m, -n[1], n[2]] };
+  }
+  const g = [0, 1, 2].map(i => (c[0][i] + s * (c[1][i] - c[0][i]) + t * (c[3][i] - c[0][i])) * pl.size[i] / 2);
+  const at = [0, 1, 2].map(k => pl.centre[k] + pl.axes[0][k] * g[0] + pl.axes[1][k] * g[1] + pl.axes[2][k] * g[2]), n = plane ? [0, 0, 0] : [0, 1, 2].map(k => pl.axes[0][k] * nrm[0] + pl.axes[1][k] * nrm[1] + pl.axes[2][k] * nrm[2]);
+  const m = mirrored ? -1 : 1;   // the mirrored half of a model is painted like the first one
+  return { p: [at[0] * m, 24 - at[1], at[2]], n: [n[0] * m, -n[1], n[2]] };
+}
+
 function paint(name, spec) {
   const T = { ...TONE, ...(spec.tone || {}) };
   const cubes = spec.bones.flatMap(b => b.cubes);
+  const where = new Map(placed(spec).map(p => [p.cube, p])), ys = [...where.values()].map(p => 24 - p.centre[1]), range = [Math.min(...ys) - 2, Math.max(...ys) + 2];
   const [W, H] = pack(cubes);
   const img = { w: W, h: H, d: new Uint8Array(W * H * 4) }, glow = { w: W, h: H, d: new Uint8Array(W * H * 4) };
   let hasGlow = false;
@@ -77,13 +110,15 @@ function paint(name, spec) {
   const BASE = { up: 0, north: 1, east: 2, west: 2, south: 3, down: 4 };
   for (const c of cubes) {
     for (const [face, u0, v0, fw, fh] of faces(c)) {
-      if (fw <= 0 || fh <= 0) continue;
+      if (fw <= 0 || fh <= 0 || (c.skip && c.skip.includes(face))) continue;
       const mat = (c.faceMat && c.faceMat[face]) || c.mat;
       const n = mat.ramp.length, plane = c.size.includes(0);
       const mirror = face === 'south' || face === 'west';
       for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
         const mx = mirror ? fw - 1 - x : x;
-        if (c.mask && !c.mask(face, mx, y, fw, fh)) continue;   // transparent
+        // a mirrored box (sculpt.js mirror) is painted as the one it was copied from: left and right faces swapped, x turned round
+        const swap = c.mirrored && (face === 'east' || face === 'west'), F1 = swap ? (face === 'east' ? 'west' : 'east') : face, X1 = c.mirrored ? fw - 1 - x : x, M1 = c.mirrored && !swap ? fw - 1 - mx : mx;
+        if (c.mask && !c.mask(F1, M1, y, fw, fh)) continue;   // transparent
         // both faces of a plane occupy the same spot (drawn no-cull): they must be identical or they z-fight
         let step = plane ? 1 : BASE[face];
         // v4: a smooth top-to-bottom gradient on every vertical face (and on planes, identically on both sides),
@@ -95,10 +130,11 @@ function paint(name, spec) {
         // smooth materials: the faces round off a little towards their side edges (a soft rim of shade)
         if (mat.smooth && !plane && fw >= 4 && (x === 0 || x === fw - 1)) step += face === 'up' ? 0.25 : 0.45;
         let col = null, mix = null;
-        const det = c.detail && c.detail[plane ? (face === 'south' ? 'north' : face === 'west' ? 'east' : face) : face];
-        if (det) { const d = det(plane ? mx : x, y, fw, fh); if (d && typeof d === 'object') mix = d; else col = d; }
+        const F2 = plane ? (F1 === 'south' ? 'north' : F1 === 'west' ? 'east' : F1) : F1, det = c.detail && c.detail[F2];
+        if (det) { const d = det(plane ? M1 : X1, y, fw, fh); if (d && typeof d === 'object') mix = d; else col = d; }
+        if (!col && mat.solid) { const q = texelAt(where.get(c), face, x, y, fw, fh, plane, c.mirrored); col = solidColor(mat, q.p, q.n, range); }
         if (!col && mat.pattern) {
-          const pat = mat.pattern(plane ? (face === 'south' ? 'north' : face === 'west' ? 'east' : face) : face, plane ? mx : x, y, fw, fh);
+          const pat = mat.pattern(F2, plane ? M1 : X1, y, fw, fh);
           if (typeof pat === 'string') col = pat;
           else if (pat && typeof pat === 'object') { if (pat.step) step += pat.step < 0 ? pat.step * HL : pat.step; if (pat.color && !mix) mix = pat; }
           else step += (pat || 0) < 0 ? pat * HL : (pat || 0);
@@ -116,28 +152,9 @@ function paint(name, spec) {
   fs.mkdirSync(TEX, { recursive: true });
   writePng(TEX + name + '.png', img);
   if (hasGlow) writePng(TEX + name + '_glow.png', glow);
+  else fs.rmSync(TEX + name + '_glow.png', { force: true });   // an older model may have shone
   return { W, H, hasGlow, img };
 }
-
-function javaFor(name, spec, W, H) {
-  const byName = Object.fromEntries(spec.bones.map(b => [b.name, b]));
-  const lines = [`    public static LayerDefinition ${camel(name)}() {`, '        MeshDefinition mesh = new MeshDefinition();', '        PartDefinition root = mesh.getRoot();'];
-  for (const b of spec.bones) {
-    const P = b.pivot, parent = b.parent ? byName[b.parent] : null;
-    const off = parent ? [P[0] - parent.pivot[0], parent.pivot[1] - P[1], P[2] - parent.pivot[2]] : [P[0], 24 - P[1], P[2]];
-    const cubes = b.cubes.map(c => {
-      const [w, h, d] = c.size;
-      const box = [c.from[0] - P[0], P[1] - (c.from[1] + h), c.from[2] - P[2], w, h, d].map(f).join(', ');
-      return `.texOffs(${c.uv[0]}, ${c.uv[1]}).addBox(${box}${c.inflate ? `, new CubeDeformation(${f(c.inflate)})` : ''})`;
-    }).join('\n                ');
-    const rot = b.rot ? b.rot.map(a => f(+(a * Math.PI / 180).toFixed(5))) : null;
-    const pose = rot ? `PartPose.offsetAndRotation(${off.map(f).join(', ')}, ${rot.join(', ')})` : `PartPose.offset(${off.map(f).join(', ')})`;
-    lines.push(`        PartDefinition ${camel(b.name)} = ${parent ? camel(parent.name) : 'root'}.addOrReplaceChild("${b.name}", CubeListBuilder.create()\n                ${cubes}, ${pose});`);
-  }
-  lines.push(`        return LayerDefinition.create(mesh, ${W}, ${H});`, '    }');
-  return lines.join('\n');
-}
-const camel = s => s.replace(/-/g, 'm').replace(/_([a-z0-9])/g, (m, c) => c.toUpperCase());   // bone names like 'eye-1' become valid Java names
 
 /** A Blockbench script that rebuilds the model (Blockbench coordinates = spec coordinates) for a screenshot. */
 function bbScript(name, spec, W, H, img) {
@@ -166,38 +183,22 @@ return '${name} built';
 }
 
 const names = Object.keys(specs).filter(n => !filter || n.includes(filter));
-const javaParts = [], meta = [];
+fs.mkdirSync(GEO, { recursive: true });
+const sum = { boxes: 0, joints: 0, drawn: 0, left: 0 };
 for (const name of Object.keys(specs)) {
   const spec = specs[name];
   const { W, H, hasGlow, img } = paint(name, spec);
-  javaParts.push(javaFor(name, spec, W, H));
-  meta.push({ name, translucent: spec.render === 'translucent', glow: hasGlow });
-  if (bbOut && names.includes(name)) fs.writeFileSync(path.join(bbOut, name + '.bb.js'), bbScript(name, spec, W, H, img));
+  if (!process.env.MOB_SPEC) {
+    const g = geometry(name, spec, W, H, hasGlow);
+    fs.writeFileSync(GEO + name + '.json', g.json);
+    for (const k of Object.keys(sum)) sum[k] += g[k];
+  }
+  if (bbOut && names.includes(name)) {
+    fs.writeFileSync(path.join(bbOut, name + '.bb.js'), bbScript(name, spec, W, H, img));
+    if (spec.bones.some(b => b.cubes.some(c => c.shape))) console.log(name + ': Blockbench shows its free-form boxes as plain ones; use review.js');
+  }
   console.log(name, W + 'x' + H, hasGlow ? '(glow)' : '');
 }
 if (process.env.MOB_SPEC) process.exit(0);
-fs.mkdirSync(path.dirname(JAVA), { recursive: true });
-fs.writeFileSync(JAVA, `package com.mockingjam.spirecraft.client.model;
-
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
-
-/** GENERATED by tools/mobs/build_mobs.js from tools/mobs/specs.js — do not edit by hand. */
-@SuppressWarnings("unused")
-public final class MobLayers {
-    private MobLayers() {}
-
-${javaParts.join('\n\n')}
-
-    /** Every layer by mob name, and which are see-through / have a glowing layer (used by the data-driven monsters). */
-    public static final java.util.Map<String, java.util.function.Supplier<LayerDefinition>> BY_NAME = java.util.Map.ofEntries(
-${meta.map(m => `            java.util.Map.entry("${m.name}", MobLayers::${camel(m.name)})`).join(',\n')});
-    public static final java.util.Set<String> TRANSLUCENT = java.util.Set.of(${meta.filter(m => m.translucent).map(m => '"' + m.name + '"').join(', ')});
-    public static final java.util.Set<String> GLOW = java.util.Set.of(${meta.filter(m => m.glow).map(m => '"' + m.name + '"').join(', ')});
-}
-`);
-console.log('wrote', JAVA);
+for (const f of fs.readdirSync(GEO)) if (!specs[f.replace('.json', '')]) fs.unlinkSync(GEO + f);   // a model that is gone
+console.log(`wrote ${Object.keys(specs).length} models to ${GEO}: ${sum.boxes} boxes on ${sum.joints} joints, ${sum.drawn} sides drawn, ${sum.left} inside others left out`);

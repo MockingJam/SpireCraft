@@ -1,217 +1,138 @@
-// Magi Knight (Glory Elite — Knight Gang, issue #65) — rework 2026-12-19.
-// STS2 identity (docs/design/glory.md, specs_glory_v2a.js): tall slender arcane knight —
-//   iconic crenellated stone rook-turret head with carved masonry, corbelled parapet & recessed dark window holding a
-//   glowing lime-green arcane rune, layered tattered brown shoulder capelet with ornate gold diamond brooch, flowing
-//   long tattered cloak (cape, zero Z-fighting), gold-trimmed dark-slate & stitched leather armor, tall cuffed tan
-//   pointed-toe boots grounded at y=0, sculpted crystal-crowned arcane warstaff (weapon on arm_r_low) & arcane ward-buckler (arm_l_low).
-// Animated bones (SCRIPTED): body, head, arm_l (+ _low), arm_r (+ _low), leg_l (+ _low), leg_r (+ _low), cape, weapon.
-const { S, pat, glow, all, shine, plate, folds, stitched, stripes, B, rotBox } = require('../kit2');
-const { ragged } = require('./helpers');
+// Magi Knight (Act 3, Glory, elite) - rebuilt from the STS2 art, 2026-12-29. Read off the art at 45 px tall, 28 px wide:
+//   1. the head is a slender round brass tower: battlement on top (8 merlons), a flaring foot, and in front a tall arched window
+//      (3 px wide, 6 high), black, thin upright bars, and a yellow-green flame burning behind them;
+//   2. a heavy red-brown shoulder cape in thick folds that all run to a diamond brooch (gold rim, green stone) under the neck;
+//   3. a long grey-brown cloak that widens like a tent to the shins, open in front from the brooch down, black inside, its hem cut
+//      into square tabs like the battlement;
+//   4. in the opening a dark tunic, a belt with a buckle, orange-brown trousers;
+//   5. long thin legs in a wide stance: pointed brass knee plates in two layers, slim greaves, shoes whose toes curl up;
+//   6. no arms and no weapon to be seen: they stay under the cloak (thin sleeves with brass gauntlets, seen only when it strikes).
+// Bones the animation moves: body, cape (back and sides of the cloak), head, arm_l, arm_r, leg_l, leg_l_low, leg_r, leg_r_low. _l is x < 0.
+const { model, solid, mottle3, stripe3, sub, add, scl, norm, cross, dot, len } = require('../sculpt');
 
-// ---- Palette: carved warm rook sandstone, rich weathered brown cloak, dark slate armor, burnished gold, glowing arcane lime
-const brickPat = (f, x, y) => {
-  if (f === 'up' || f === 'down') return (x === 0 || y === 0 ? 0.5 : 0);
-  const row = y % 3;
-  if (row === 2) return 0.9;
-  const col = (x + (Math.floor(y / 3) % 2) * 2) % 4;
-  return col === 0 ? 0.65 : (row === 0 ? -0.35 : 0);
+// art coordinates -> model: the art shows it turned by YAW; u = across the picture, v = up, w = toward the viewer; K = finer pixels
+const K = 1.3, YAW = 14, U0 = 13.2, C = Math.cos(YAW * Math.PI / 180), S = Math.sin(YAW * Math.PI / 180), T = [S, 0, -C], FRONT = [0, 0, -1], up = [0, 1, 0];
+const P = (u, v, w = 0) => [((u - U0) * C + w * S) * K, v * K, ((u - U0) * S - w * C) * K];
+const m = model();
+/** One bar from a to b, widths in art pixels (fractions allowed). */
+const rod = (n, par, a, b, [w, d], mat, o = {}) => m.taper(n, par, [a, b], [w * K, d * K], [w * K, d * K], mat, { parts: 1, ref: T, ...o });
+const horn = (n, par, pts, w0, w1, mat, o = {}) => { const k = v => (Array.isArray(v) ? v.map(x => x * K) : v * K); return m.taper(n, par, pts, k(w0), k(w1), mat, { ref: T, ...o }); };
+/** A shell of N slabs round an axis; prof: [distance along the axis, radius] ... in art pixels; bias: 1 = slabs as wide as the wide end of a row, 0 = as the narrow one. */
+const lathe = (n, par, at, dir, prof, N, mat, { th = 1, ref = FRONT, over = 0.1, bias = 0.7 } = {}) => {
+  const y = norm(dir), e1 = norm(sub(ref, scl(y, dot(ref, y)))), e2 = cross(y, e1), step = 2 * Math.PI / N, pt = (h, r, g) => add(add(at, scl(y, h * K)), scl(add(scl(e1, Math.cos(g)), scl(e2, Math.sin(g))), r * K));
+  for (let j = 0; j + 1 < prof.length; j++) for (let i = 0; i < N; i++) {
+    const [h0, r0] = prof[j], [h1, r1] = prof[j + 1], g = i * step, a = pt(h0, r0, g), b = pt(h1, r1, g), d = norm(sub(b, a)), out = add(scl(e1, Math.cos(g)), scl(e2, Math.sin(g))), nrm = norm(sub(out, scl(d, dot(out, d)))), back = scl(nrm, -th * K / 2);
+    rod(n + j + '_' + i, par, add(add(a, back), scl(d, -over * K)), add(add(b, back), scl(d, over * K)), [2 * Math.tan(step / 2) * (bias * Math.max(r0, r1) + (1 - bias) * Math.min(r0, r1)), th], mat, { ref: nrm });
+  }
 };
-const rookStone  = pat(S('#f2e4c4', '#d8c49e', '#b69e7a', '#8e7858', '#68563c'), all(brickPat, shine(0.6, 0.35)));
-const stoneTrim  = pat(S('#e8d8b4', '#c8b28c', '#a28c68', '#7a6648'), shine(0.9, 0.3));
-const cloakBrown = pat(S('#ce9e70', '#ac7c52', '#8c603c', '#6c482a', '#4c321c'), folds(4));
-const cloakDark  = pat(S('#a87a52', '#885e3a', '#684628', '#4a301a', '#322010'), folds(3));
-const cloakGold  = pat(
-  S('#c89668', '#a4764c', '#845a36', '#644226', '#462c18'),
-  all(folds(4), (f, x, y, w, hh) => (f !== 'up' && f !== 'down' && y === hh - 4 ? { color: '#f0c858', t: 0.9 } : 0)),
-);
-const slateArmor = pat(S('#6c748a', '#4e566a', '#383e4e', '#262a36', '#181a22'), plate({ rows: 0, rivet: true }));
-const leather    = pat(S('#986842', '#784e2e', '#5a3820', '#3e2614'), stitched);
-const tanBoot    = pat(S('#f4e2b4', '#dac290', '#b89e6c', '#90784c', '#6a5634'), all(stitched, shine(0.7, 0.35)));
-const gold       = pat(S('#fff6be', '#f6d468', '#d4a438', '#9a6e1e'), shine(1.2, 0.3));
-const darkVoid   = S('#161a18', '#0e1210', '#080a08');
-const runeGlow   = glow(S('#f6ffd8', '#d4ff70', '#8ce02c', '#4ca418'));
-const staffShaft = pat(S('#646a7c', '#464c5c', '#303442', '#1e202a'), stripes('#d4a438', { period: 5, width: 1, amount: 0.65 }));
-
-// Crisp glowing arcane rune cross/star sigil inside the rook turret's dark window embrasure
-const runeDetail = (x, y, w, hh) => {
-  const cx = Math.floor(w / 2), cy = Math.floor(hh / 2);
-  if (x === cx && y === cy) return '#ffffff';
-  if ((x === cx && Math.abs(y - cy) <= 2) || (y === cy && Math.abs(x - cx) <= 1)) return '#d8ff72';
-  if (Math.abs(x - cx) === 1 && Math.abs(y - cy) === 1) return '#78cc28';
-  return '#101610';
+/** A round plate: three boxes make a hexagon, four an octagon. */
+const disc = (n, par, c, nrm, r, th, mat, k = 3, upv = up) => {
+  const d = norm(nrm), a = sub(c, scl(d, th * K / 2)), b = add(c, scl(d, th * K / 2)), u = norm(sub(upv, scl(d, dot(upv, d)))), s = cross(d, u);
+  for (let i = 0; i < k; i++) { const g = Math.PI * i / k; rod(n + (i || ''), par, a, b, [r * 2 * Math.tan(Math.PI / 2 / k), r * 2], mat, { ref: add(scl(u, Math.cos(g)), scl(s, Math.sin(g))) }); }
 };
+const mid = (a, b, t = 0.5) => add(scl(a, 1 - t), scl(b, t));
+/** Cloth over a net of points: cols[i][j], j running down; one slab per mesh, its outside away from the axis of the body. */
+const HEART = P(13.2, 0, -0.5), away = p => [p[0] - HEART[0], 0, p[2] - HEART[2]];
+const skin = (n, par, cols, mat, { th = 0.8 } = {}) => {
+  for (let i = 0; i < cols.length; i++) for (let j = 0; j + 1 < cols[i].length; j++) {
+    const p = cols[i], q = cols[(i + 1) % cols.length], a = mid(p[j], q[j]), b = mid(p[j + 1], q[j + 1]), g0 = sub(q[j], p[j]), g1 = sub(q[j + 1], p[j + 1]), d = norm(sub(b, a));
+    let nrm = norm(cross(add(g0, g1), d)); if (dot(nrm, away(mid(a, b))) < 0) nrm = scl(nrm, -1);
+    const side = cross(d, nrm), w0 = Math.abs(dot(g0, side)), w1 = Math.abs(dot(g1, side)), w = 0.7 * Math.max(w0, w1) + 0.3 * Math.min(w0, w1);
+    rod(n + i + '_' + j, par, add(a, scl(d, -0.2 * K)), add(b, scl(d, 0.2 * K)), [w / K + 0.3, th], mat, { ref: nrm });
+  }
+};
+const Y = (a, b) => [a * K, b * K];
 
-// ---- Tall slender legs in stitched leather breeches & iconic cuffed tan pointed-toe boots (grounded at y=0)
-const legs = [['leg_l', -1], ['leg_r', 1]].flatMap(([n, s]) => {
-  const sx = s * 3.8;
-  return [
-    {
-      name: n, parent: 'body', pivot: [sx, 19, 0], rot: [0, 0, s * -5],
-      cubes: [
-        B([sx - 2.0, 10.5, -2.0], [4, 9, 4], leather),
-        // Gold-trimmed dark-slate thigh poleyn strip
-        B([sx - 1.5, 11.5, -2.5], [3, 6, 1], slateArmor),
-      ],
-    },
-    {
-      name: n + '_low', parent: n, pivot: [sx, 10.5, 0], rot: [0, 0, s * 5],
-      cubes: [
-        // Flared tan boot cuff folded over knee
-        B([sx - 2.5, 8.8, -2.5], [5, 2, 5], tanBoot),
-        // Tall slender tan leather boot shaft
-        B([sx - 2.0, 2.0, -2.0], [4, 7, 4], tanBoot),
-        // Grounded flat tan boot sole (y=0..2, z=-3.5..2.5)
-        B([sx - 2.5, 0, -3.5], [5, 2, 6], tanBoot),
-      ],
-    },
-    // Iconic upturned pointed boot toe tip (angled upward cleanly above y=0, zero Z-fighting!)
-    rotBox(n + '_toe', n + '_low', [sx, 1.6, -4.6], [3, 2, 3], [-24, 0, 0], tanBoot),
-  ];
+const BR = ['#d8b87c', '#c0a068', '#a38553', '#83683d', '#654f2d'];
+const brass = (y, paint = []) => solid(BR, { y: Y(...y), grad: 1.5, start: 0.5, paint: [mottle3(0.4, 4, 3), ...paint] });
+const inside = (p, n) => (dot(n, away(p)) < -0.35 * len(away(p)) ? { color: '#17100a', t: 1 } : 0);   // the lining is black
+const wool = lining => solid(['#927555', '#7e6448', '#6a523b', '#54402d'], { y: Y(9, 32), grad: 1, start: 0.7, paint: [mottle3(0.5, 5, 8), ...lining] });
+const crease = solid(['#5e4733', '#4e3b2a', '#433323'], { y: Y(9, 32) });
+const cape = solid(['#8a5228', '#744420', '#5c3519', '#442711'], { y: Y(28, 39), grad: 1.3, start: 0.5, paint: [mottle3(0.5, 4, 5), inside] });
+const roll = solid(['#9a5f2c', '#814c24', '#683d1c', '#4e2c15'], { y: Y(28, 39), grad: 1.2, start: 0.4, paint: mottle3(0.4, 3, 4) }), shade = solid(['#54331a', '#472a14', '#3a210f'], { y: Y(28, 39) });
+
+// ---------------------------------------------------------------- trunk, belt
+m.joint('body', null, P(12.2, 24.5));
+const tunic = solid(['#4b4130', '#3d3527', '#30291e'], { y: Y(25, 36), paint: mottle3(0.4, 3, 2) }), trews = solid(['#985f2e', '#804d23', '#663b1a', '#4c2b12'], { y: Y(14, 26), grad: 1.2, start: 0.5, paint: mottle3(0.5, 3, 7) });
+rod('trunk', 'body', P(12.2, 25), P(12.8, 35.5), [4.6, 4], tunic, { ref: FRONT }); rod('ribs', 'body', P(12.5, 29), P(12.9, 34.5), [6.4, 4.6], tunic, { ref: FRONT });
+rod('belt', 'body', P(12.1, 24.6), P(12.2, 25.7), [5, 4.5], solid(['#7a4a20', '#63391a', '#4c2b13'], { y: Y(24, 26) }), { ref: FRONT });
+rod('hips', 'body', P(12.1, 22.4), P(12.1, 24.8), [4.7, 4.1], trews, { ref: FRONT });
+const metal = solid(['#c9b691', '#a9966f'], { y: Y(24, 26) }), bk = P(11.3, 25.2, 2.2);
+for (const [i, a, b] of [[0, [-0.65, 0.35], [0.65, 0.35]], [1, [-0.65, -0.35], [0.65, -0.35]], [2, [-0.6, -0.35], [-0.6, 0.35]], [3, [0.6, -0.35], [0.6, 0.35]]]) rod('buckle' + i, 'body', add(bk, [a[0] * K, a[1] * K, 0]), add(bk, [b[0] * K, b[1] * K, 0]), [0.28, 0.5], metal, { ref: FRONT });
+
+// ---------------------------------------------------------------- the tower
+const H0 = P(13.1, 36.3, 0.4), TW = [0, 1, 0], hy = v => add(H0, [0, (v - 36.3) * K, 0]);
+m.joint('head', 'body', hy(36.6));
+const stone = brass([34, 47]);
+lathe('tower', 'head', H0, TW, [[-0.1, 3.4], [1.3, 3.25], [1.9, 2.75], [7.7, 2.42]], 10, stone, { th: 0.9 });
+disc('tower_lid', 'head', hy(43.4), up, 2.1, 0.6, solid(['#4a3a22', '#37290f']), 4, FRONT);
+disc('tower_foot', 'head', hy(36.6), up, 2.9, 0.5, solid(['#1b140b', '#120d07']), 4, FRONT); rod('neck', 'body', P(12.8, 33, 0.8), hy(36.7), [5.2, 5], solid(['#17110a', '#0f0b06']), { ref: FRONT });
+for (let i = 0; i < 8; i++) { const g = (i + 0.5) * Math.PI / 4, o = [Math.sin(g), 0, -Math.cos(g)], c = add(hy(43.8), scl(o, 2.12 * K)); rod('merlon' + i, 'head', c, add(c, [0, 1.15 * K, 0]), [1.05, 0.85], stone, { ref: o }); }
+// the window: a black arch, a raised rim, the flame, the bars
+const F = (x, v, z) => [H0[0] + x * K, v * K, H0[2] - (z + (43 - v) * 0.055) * K], pitch = solid(['#0d0b07', '#080604']), rim = solid(['#e2c48c', '#c8a972', '#a88b58'], { y: Y(37, 44) });
+rod('win', 'head', F(0, 38, 2.2), F(0, 42.3, 2.2), [3.1, 0.9], pitch, { ref: FRONT }); rod('win_b', 'head', F(0, 42.1, 2.2), F(0, 42.9, 2.2), [2.5, 0.9], pitch, { ref: FRONT }); rod('win_c', 'head', F(0, 42.7, 2.2), F(0, 43.4, 2.2), [1.5, 0.9], pitch, { ref: FRONT });
+const arch = [[-1.7, 37.9], [-1.7, 41.9], [-1.25, 43], [-0.45, 43.65], [0.45, 43.65], [1.25, 43], [1.7, 41.9], [1.7, 37.9], [-1.7, 37.9]];
+arch.slice(1).forEach((q, i) => rod('rim' + i, 'head', F(...arch[i], 2.45), F(...q, 2.45), [0.42, 1.1], rim, { ref: FRONT }));
+const flame = (r, y0) => solid(r, { y: Y(y0, 43), glow: true, start: 0.3 }), halo = flame(['#4c7a1c', '#3d6616'], 38), green = flame(['#a6d42a', '#c6ea3c', '#a9d62c'], 39), hot = flame(['#f4ff96', '#fcffc4', '#e6f870'], 39);
+horn('halo', 'head', [F(0.05, 39, 2.7), F(0, 40.7, 2.7), F(-0.05, 42.8, 2.6)], [2, 0.2], [0.6, 0.2], halo, { parts: 5, ref: FRONT, ease: 1.8 });
+horn('flame', 'head', [F(0.05, 40.3, 2.8), F(0.1, 41.2, 2.8), F(-0.1, 42.4, 2.75)], [1.35, 0.3], [0.2, 0.2], green, { parts: 5, ref: FRONT }); horn('flame_low', 'head', [F(0.05, 40.4, 2.8), F(0.05, 39.4, 2.85)], [1.35, 0.3], [0.5, 0.2], green, { parts: 3, ref: FRONT });
+horn('flame_hot', 'head', [F(0.05, 39.8, 2.92), F(0.08, 40.8, 2.92), F(0, 41.8, 2.88)], [0.6, 0.2], [0.15, 0.15], hot, { parts: 3, ref: FRONT });
+const barM = solid(['#5d4a2b', '#4a3a21'], { y: Y(38, 44) });
+for (const [i, x, t] of [[0, -1.12, 42.7], [1, -0.56, 43.3], [2, 0, 43.5], [3, 0.56, 43.3], [4, 1.12, 42.7]]) rod('bar' + i, 'head', F(x, 38, 3), F(x, t, 2.95), [0.2, 0.2], barM, { ref: FRONT });
+
+// ---------------------------------------------------------------- the shoulder cape: soft cloth, widest below the shoulders, the hem drawn in
+const GIRTH = [[28, 6.3, 4.7], [29, 6.7, 4.9], [33.2, 7.2, 5.4], [36, 6.6, 4.9], [37.3, 5.8, 4.2], [38.8, 4, 3]];   // [height, half width, half depth]
+const onCape = (g, v, o = 0) => { const q = g * Math.PI / 180; let j = 0; while (j < GIRTH.length - 2 && GIRTH[j + 1][0] < v) j++; const [a, b] = [GIRTH[j], GIRTH[j + 1]], t = (v - a[0]) / (b[0] - a[0]), r = k => a[k] + (b[k] - a[k]) * t + o; return P(13.4 + r(1) * Math.sin(q), v, -0.6 + r(2) * Math.cos(q)); };
+skin('cp', 'body', [[P(12.6, 34.3, 4.2), P(12.6, 34, 4.8), P(12.6, 33.2, 5.2), P(12.6, 32.4, 5)], ...[[37, 36, 33, 28.9], [38.4, 37, 33.1, 28.3], [38.6, 37.3, 33.3, 28.2], [38.7, 37.3, 33.2, 28.4], [38.8, 37.4, 33.2, 28], [38.7, 37.3, 33.2, 28.5], [38.6, 37.2, 33.2, 29.2], [38.4, 37, 33.2, 29.6], [37, 36, 33, 30.2]].map((q, i) => q.map(v => onCape((i + 1) * 36, v)))], cape, { th: 1 });
+// three long rolls of cloth and the hollows between them: from the brooch over each shoulder, sagging where they meet behind
+[[[33.9, 35.4, 36.6, 36.6, 35.9, 35], roll, 1.9], [[33.6, 34.7, 35.4, 35.1, 34.2, 33.3], shade, 0.9], [[33.4, 34, 34, 33.4, 32.4, 31.6], roll, 1.9], [[33.15, 32.8, 32.4, 31.8, 31, 30.3], shade, 0.9], [[32.9, 31.8, 30.9, 30.3, 29.6, 29.2], roll, 1.8]].forEach(([v, mat, w], i) => {
+  for (const s of [-1, 1]) horn('fold' + i + (s < 0 ? 'l' : 'r'), 'body', [8, 32, 62, 97, 137, 181].map((g, j) => onCape(s * g, v[j], mat === shade ? 0.12 : 0.25)), [0.6, 0.9], [w, mat === shade ? 1 : 1.2], mat, { parts: 9, ref: FRONT, ease: 0.6 });
 });
+horn('collar', 'body', [P(12.6, 34.3, 4.5), P(9.7, 36.8, 3.6), P(8.7, 38.2, 0.6), P(10.4, 39, -2.4), P(13.4, 39.2, -3.4), P(16.4, 38.8, -2.4), P(17.6, 38, 0.6), P(16.1, 36.6, 3.5), P(12.6, 34.3, 4.5)], 1.5, 1.5, roll, { parts: 14 });
+const bd = norm(T), bc = P(12.7, 33.2, 5.7), diag = add([1, 0, 0], up), gold = solid(['#d9b878', '#b8945a'], { y: Y(31, 35) }), gem = solid(['#c6e052', '#a4c03c', '#86a02e'], { y: Y(32, 34.4), glow: true });
+rod('brooch', 'body', add(bc, scl(bd, -0.5 * K)), add(bc, scl(bd, 0.25 * K)), [1.7, 1.7], gold, { ref: diag }); rod('gem', 'body', bc, add(bc, scl(bd, 0.45 * K)), [1.05, 1.05], gem, { ref: diag });
 
-// ---- Layered tattered brown mantle / shoulder flaps (organic draped capelet, zero rigid brick!)
-const mantleFlaps = [
-  rotBox('mantle_l', 'capelet', [-8.4, 29.8, 0], [3, 9, 9], [0, 0, 18], cloakGold, { mask: ragged(3, 13) }),
-  rotBox('mantle_r', 'capelet', [ 8.4, 29.8, 0], [3, 9, 9], [0, 0, -18], cloakGold, { mask: ragged(3, 19) }),
-  rotBox('mantle_fl', 'capelet', [-4.6, 28.5, -4.8], [5, 9, 1], [-10, 14, 6], cloakGold, { mask: ragged(3, 23) }),
-  rotBox('mantle_fr', 'capelet', [ 4.6, 28.5, -4.8], [5, 9, 1], [-10, -14, -6], cloakGold, { mask: ragged(3, 29) }),
-  // Angled lower surcoat tasset panels hanging from the gold-buckled belt
-  rotBox('skirt_fl', 'body', [-4.0, 16.5, -4.3], [4, 7, 1], [-10, 12, 6], slateArmor),
-  rotBox('skirt_fr', 'body', [ 4.0, 16.5, -4.3], [4, 7, 1], [-10, -12, -6], slateArmor),
-  rotBox('skirt_l',  'body', [-6.4, 16.8,  0.0], [1, 7, 6], [0, 0, 14], cloakDark, { mask: ragged(2, 31) }),
-  rotBox('skirt_r',  'body', [ 6.4, 16.8,  0.0], [1, 7, 6], [0, 0, -14], cloakDark, { mask: ragged(2, 37) }),
+// ---------------------------------------------------------------- the long cloak: narrow strips in one piece from under the cape to the hem, turned against each other; front panels on the body, sides and back on `cape`
+m.joint('cape', 'body', P(13.4, 33, -2.5));
+const tent = [   // [under the cape, at the hem], from the left edge of the opening round the back to its right edge
+  [[10.9, 31.6, 4], [4.9, 9.8, 6.4]], [[8.6, 31, 4], [2.3, 11.8, 5.6]], [[6.9, 31, 2.4], [0.8, 14.2, 2.2]], [[6.7, 31, -1.4], [0.6, 15.2, -2.8]], [[9.2, 31, -4.3], [5.2, 12.8, -7.4]], [[14, 31, -4.9], [13.8, 11.6, -8.8]],
+  [[18.8, 31, -3.7], [21.8, 12.4, -7.4]], [[20, 31, -0.4], [27.2, 15, -2.4]], [[19, 31, 2.6], [24.5, 12.2, 3.8]], [[16.6, 31, 4], [20.4, 9.6, 6.4]], [[13.7, 31.8, 4.2], [18.6, 11.4, 6.4]]
 ];
+let strips = 0;
+for (let i = 0; i + 1 < tent.length; i++) {
+  const [A0, D0] = tent[i].map(p => P(...p)), [A1, D1] = tent[i + 1].map(p => P(...p)), chord = sub(D1, D0), n = Math.max(1, Math.round(len(chord) / (1.9 * K))), par = i > 1 && i < 8 ? 'cape' : 'body', back = i > 2 && i < 7, seen = i === 4 || i === 5;
+  for (let k = 0; k < n; k++) {
+    const s = strips++, t = (k + 0.5) / n, a = mid(A0, A1, t), b = mid(D0, D1, t), d = norm(sub(b, a)), end = add(b, scl(d, ((s * 7) % 4 - 1.5) * 0.25 * K)), w = len(chord) / n / K + 0.45;
+    let nrm = norm(cross(chord, d)); if (dot(nrm, away(b)) < 0) nrm = scl(nrm, -1);
+    const side = cross(d, nrm), q = (s % 2 ? 1 : -1) * 13 * Math.PI / 180, face = add(scl(nrm, Math.cos(q)), scl(side, Math.sin(q))), across = cross(d, face);
+    // the black lining ends short of the hem, except behind the legs, where the art shows the hem black too
+    const lining = back ? (p, m) => (p[1] < 25.5 * K ? inside(p, m) : 0) : (p, m) => (p[1] < 25.5 * K && dot(sub(end, p), d) > 1.4 * K && dot(m, face) < -0.9 ? { color: '#17100a', t: 1 } : 0);
+    rod('cl' + s, par, a, end, [w, 0.7], wool([lining]), { ref: face });
+    const c = Math.max(1, Math.round((w - 0.3) / 1.3)); for (let j = 0; j < c; j++) { const x = (j - (c - 1) / 2) * 1.3 * K, e = add(end, scl(across, x)); rod('tab' + s + '_' + j, par, add(e, scl(d, -0.4 * K)), add(e, scl(d, 0.85 * K)), [0.8, 0.62], wool(seen ? [inside] : []), { ref: face }); }
+    if (s % 2) { const o = scl(face, 0.08 * K), x = scl(across, (s % 4 === 1 ? 0.22 : -0.2) * w * K); rod('crease' + s, par, add(add(add(a, scl(d, 1.5 * K)), o), x), add(add(add(end, scl(d, -0.5 * K)), o), x), [0.4, 0.8], crease, { ref: face }); }
+  }
+}
 
-const bones = [
-  // ---- Tall regal torso: leather & gold-trimmed dark-slate battle-mage cuirass
-  {
-    name: 'body', pivot: [0, 19, 0],
-    cubes: [
-      // Pelvis & gold-buckled battle-mage belt
-      B([-5.5, 17.5, -3.5], [11, 3, 7], leather),
-      B([-6.0, 20.5, -4.0], [12, 2, 8], slateArmor),
-      B([-2.0, 20.0, -4.6], [4, 3, 1], gold),
-      // Slender dark-slate & leather cuirass torso
-      B([-5.0, 22.5, -3.5], [10, 4, 7], leather),
-      B([-6.5, 26.5, -4.0], [13, 8, 8], slateArmor),
-      // Gold vertical breastplate trim strip & raised collar ring
-      B([-1.5, 23.0, -4.3], [3, 10, 1], gold),
-      B([-5.0, 34.5, -3.8], [10, 2, 7], stoneTrim),
-    ],
-  },
+// ---------------------------------------------------------------- arms, folded away under the cloak
+for (const [n, s, el, ha] of [['arm_l', P(8.2, 33.4, 0), P(7, 27.4, 0.4), P(6.8, 22.4, 1.6)], ['arm_r', P(18.2, 33.2, 0), P(19.6, 27, 0.4), P(20, 22, 1.6)]]) {
+  m.joint(n, 'body', s);
+  horn(n + '_up', n, [s, el], 2.2, 2, tunic, { parts: 2 }); horn(n + '_low', n, [el, ha], 1.9, 1.7, brass([20, 30]), { parts: 2 }); rod(n + '_cuff', n, mid(el, ha, 0.05), mid(el, ha, 0.3), [2.4, 2.4], brass([20, 30]));
+  rod(n + '_hand', n, ha, add(ha, [0, -1.5 * K, 0]), [1.7, 1.5], tunic); for (let i = 0; i < 3; i++) rod(n + '_f' + i, n, add(ha, [(-0.55 + i * 0.55) * K, -1.3 * K, -0.3 * K]), add(ha, [(-0.55 + i * 0.55) * K, -2.6 * K, -0.6 * K]), [0.48, 0.6], tunic);
+}
 
-  // ---- Broad hooded tattered brown capelet with ornate diamond gold brooch (cleanly draping over shoulders & cloak!)
-  {
-    name: 'capelet', parent: 'body', pivot: [0, 33.5, 0],
-    cubes: [
-      // High draped mantle cowl collar around neck & shoulders (y=32..35, z=-4.6..4.4)
-      B([-7.5, 32.0, -4.6], [15, 3, 9], cloakBrown),
-      // Ornate gold chest brooch clasp + glowing emerald centerpiece jewel
-      B([-2.0, 30.8, -5.8], [4, 4, 1], gold),
-      B([-1.0, 31.8, -6.3], [2, 2, 1], runeGlow),
-    ],
-  },
-  // Rear upper mantle drape angled flush over top of long cloak (width 14 != collar 15 -> zero air gap, zero Z-fighting!)
-  rotBox('mantle_back', 'capelet', [0, 29.8, 5.3], [14, 7, 1], [14, 0, 0], cloakGold, { mask: ragged(3, 41) }),
-  ...mantleFlaps,
+// ---------------------------------------------------------------- legs
+const leg = (n, hip, knee, ankle, shoe, out) => {
+  m.joint(n, 'body', hip); horn(n + '_th', n, [add(hip, [0, 0.8 * K, 0]), knee], [3.3, 3.5], [2.7, 2.9], trews, { parts: 4 });
+  m.joint(n + '_low', n, knee);
+  const low = n + '_low', mat = brass([0, 16]), d = norm(sub(ankle, knee)), f = norm(sub(out, scl(d, dot(out, d)))), sd = cross(d, f), L = len(sub(ankle, knee)) / K, at = (h, z = 0) => add(add(knee, scl(d, h * K)), scl(f, z * K));
+  rod(low + '_kn', low, at(-0.6), at(2.6), [2.1, 2.1], trews, { ref: f });
+  // greave: a calf that swells and narrows, filled; over the knee two overlapping plates close to the leg, each ending in a point
+  lathe(low + '_gv', low, at(1), d, [[0, 1.45], [2.4, 1.5], [5.4, 1.2], [L - 1, 0.82]], 6, mat, { th: 0.8, ref: f, bias: 0.55 }); horn(low + '_core', low, [at(0.8), at(3.6), at(6.4), at(L)], 2.2, 1.35, mat, { parts: 6, ref: f });
+  for (const [k, h, r] of [[0, -0.9, 1.75], [1, 1.4, 1.75]]) { lathe(low + '_pl' + k, low, at(h), d, [[0, r - 0.15], [1.7, r]], 6, mat, { th: 0.6, ref: f }); const c = at(h + 1.7, r - 0.3), g = norm(add(d, sd)); rod(low + '_tip' + k, low, sub(c, scl(g, 0.62 * K)), add(c, scl(g, 0.62 * K)), [1.24, 0.6], mat, { ref: f }); }
+  // the shoe: slim, running into a sharp point that turns up; a round ankle with one seam
+  horn(low + '_shoe', low, shoe, [1.8, 1.8], [0.25, 0.25], mat, { parts: 12, ref: up, ease: 1.5 }); horn(low + '_ank', low, [at(L - 0.6), add(shoe[1], [0, 0.1 * K, 0])], 1.75, 1.6, brass([0, 16], [p => (Math.abs(dot(sub(p, ankle), d) / K - 0.3) < 0.25 ? { color: '#5a4526', t: 0.8 } : 0)]), { parts: 2, ref: f });
+};
+leg('leg_l', P(10.8, 22.8, 0.2), P(8, 14.4, 1.6), P(6.6, 3.4, 0.4), [P(7.6, 1.1, -0.9), P(6.8, 1.1, 0.1), P(4.6, 0.95, 1.6), P(2.6, 1.3, 2.8), P(1, 3.2, 3.4)], [-0.45, 0, -0.9]);
+leg('leg_r', P(13.5, 22.8, 0.2), P(16.6, 14, 1.6), P(20.6, 3, 0), [P(21.4, 1.1, -1.2), P(21, 1.1, -0.2), P(20, 0.95, 2.2), P(18.5, 1.1, 4.2), P(17.1, 2.3, 5.6)], [-0.1, 0, -1]);
 
-  // ---- Long flowing tattered brown royal cloak (tucked cleanly at z=4.2 right into shoulder collar — zero floating gap!)
-  {
-    name: 'cape', parent: 'body', pivot: [0, 33.0, 4.2], rot: [12, 0, 0],
-    cubes: [
-      B([-6.5, 7.0, 4.2], [13, 26, 1], cloakBrown, { mask: ragged(5, 53) }),
-    ],
-  },
-  rotBox('cape_side_l', 'cape', [-7.2, 20.0, 4.6], [3, 22, 1], [4, 18, 8], cloakDark, { mask: ragged(4, 61) }),
-  rotBox('cape_side_r', 'cape', [ 7.2, 20.0, 4.6], [3, 22, 1], [4, -18, -8], cloakDark, { mask: ragged(4, 67) }),
-
-  // ---- Head: ICONIC crenellated stone rook turret with corbelled cornice, 4 merlons & glowing green rune window
-  {
-    name: 'head', parent: 'body', pivot: [0, 36.2, 0],
-    cubes: [
-      // Carved stone rook base plinth collar
-      B([-4.0, 35.8, -4.0], [8, 1, 8], stoneTrim),
-      // Main carved masonry rook turret body (9x7x9 — stately castle-rook proportions!)
-      B([-4.5, 36.8, -4.5], [9, 7, 9], rookStone),
-      // Deep dark recessed gothic embrasure window on front of turret + glowing emerald arcane rune inside!
-      B([-2.5, 37.8, -4.9], [5, 5, 1], darkVoid),
-      B([-1.5, 38.3, -5.2], [3, 4, 1], runeGlow, { detail: { north: runeDetail } }),
-      // Side stone window buttress pilasters framing the dark embrasure
-      B([-4.1, 37.8, -5.1], [1, 5, 1], stoneTrim),
-      B([ 3.1, 37.8, -5.1], [1, 5, 1], stoneTrim),
-      // Flared corbelled machicolation parapet cornice (11x2x11 overhanging turret!)
-      B([-5.5, 43.8, -5.5], [11, 2, 11], stoneTrim),
-      // 4 crisp corner rook battlements / crenellated merlons (3x2x3 at each corner, y=45.8..47.8!)
-      ...[[-5.5, -5.5], [2.5, -5.5], [-5.5, 2.5], [2.5, 2.5]].map(([mx, mz]) => B([mx, 45.8, mz], [3, 2, 3], rookStone)),
-      // Recessed inner turret crown roof ([-2..2], strictly inside merlons -> ZERO overlap!)
-      B([-2.0, 45.8, -2.0], [4, 1, 4], darkVoid),
-    ],
-  },
-
-  // ---- Left arm (outward battle-mage stance bearing gold-trimmed arcane ward-buckler for Shield Bash!)
-  {
-    name: 'arm_l', parent: 'body', pivot: [-9.0, 32.5, 0], rot: [-14, 0, 14],
-    cubes: [
-      B([-11.0, 25.0, -2.0], [4, 7, 4], cloakDark),
-      B([-10.5, 23.0, -1.5], [3, 2, 3], slateArmor),
-    ],
-  },
-  {
-    name: 'arm_l_low', parent: 'arm_l', pivot: [-9.0, 24.0, 0], rot: [-26, 0, 0],
-    cubes: [
-      B([-11.0, 16.5, -2.0], [4, 7, 4], slateArmor),
-      B([-11.5, 17.5, -2.5], [5, 2, 5], gold),
-      B([-10.5, 13.5, -1.5], [3, 3, 3], leather),
-    ],
-  },
-  // Compact ornate gold-rimmed arcane ward-buckler strapped cleanly to left forearm
-  {
-    name: 'ward', parent: 'arm_l_low', pivot: [-12.2, 18.0, 0], rot: [0, 10, 8],
-    cubes: [
-      B([-12.8, 13.5, -3.5], [1, 9, 7], slateArmor),
-      B([-13.3, 14.5, -2.5], [1, 7, 5], gold),
-      B([-13.7, 16.5, -1.5], [1, 3, 3], runeGlow),
-    ],
-  },
-
-  // ---- Right arm (outward battle-mage stance gripping sculpted crystal-crowned arcane warstaff!)
-  {
-    name: 'arm_r', parent: 'body', pivot: [9.0, 32.5, 0], rot: [-16, 0, -14],
-    cubes: [
-      B([7.0, 25.0, -2.0], [4, 7, 4], cloakDark),
-      B([7.5, 23.0, -1.5], [3, 2, 3], slateArmor),
-    ],
-  },
-  {
-    name: 'arm_r_low', parent: 'arm_r', pivot: [9.0, 24.0, 0], rot: [-24, 0, 0],
-    cubes: [
-      B([7.0, 16.5, -2.0], [4, 7, 4], slateArmor),
-      B([6.5, 17.5, -2.5], [5, 2, 5], gold),
-      B([7.5, 13.5, -1.5], [3, 3, 3], leather),
-    ],
-  },
-  // Sculpted gold-and-slate arcane warstaff crowned with glowing lime Magic-Bomb crystal orb (rz=+18 clears turret cleanly!)
-  {
-    name: 'weapon', parent: 'arm_r_low', pivot: [9.0, 15.0, -0.5], rot: [50, 0, 18],
-    cubes: [
-      // Pointed gold butt-cap & banded dark-slate warstaff shaft (cleanly clears ground!)
-      B([8.0, 4.0, -1.5], [2, 2, 2], gold),
-      B([8.5, 6.0, -1.0], [1, 29, 1], staffShaft),
-      // Flared ornate gold staff head socket
-      B([7.5, 35.0, -2.0], [3, 2, 3], gold),
-      B([8.0, 37.0, -1.5], [2, 2, 2], slateArmor),
-      // Radiant glowing emerald-lime arcane Magic-Bomb crystal orb hovering inside gold prongs!
-      B([7.5, 40.2, -2.0], [3, 3, 3], runeGlow),
-      B([8.0, 39.7, -1.5], [2, 4, 2], runeGlow),
-    ],
-  },
-  // 4 sculpted angled gold cradle prongs framing the glowing arcane crystal orb
-  rotBox('staff_prong_l', 'weapon', [6.2, 39.8, -0.5], [1, 5, 1], [0, 0, -24], gold),
-  rotBox('staff_prong_r', 'weapon', [11.8, 39.8, -0.5], [1, 5, 1], [0, 0,  24], gold),
-  rotBox('staff_prong_f', 'weapon', [9.0, 39.8, -3.3], [1, 5, 1], [24, 0,  0], gold),
-  rotBox('staff_prong_b', 'weapon', [9.0, 39.8,  2.3], [1, 5, 1], [-24, 0, 0], gold),
-
-  ...legs,
-];
-
-module.exports = { magi_knight: { render: 'cutout', glow: true, bones } };
+module.exports = { magi_knight: m.done() };
